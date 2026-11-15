@@ -49,6 +49,7 @@ public class ApplicationIT extends AbstractPythonTest {
     public static final String STATELESS_SPA = getPathToScript("/sul/spa.py");
     public static final String STATELESS_SBA = getPathToScript("/sul/sba.py");
     public static final String STATEFUL = getPathToScript("/sul/stateful.py");
+    public static final String CLI_EQO = getPathToScript("/eqo/it.py");
 
     private static String getPathToScript(String script) {
         final URL resource = Objects.requireNonNull(ApplicationIT.class.getResource(script));
@@ -198,6 +199,20 @@ public class ApplicationIT extends AbstractPythonTest {
         Assert.assertTrue(statistics.getCount(CounterAdaptiveQueryOracle.KEY_SYMBOL.withId(AbstractRunner.LEARNER_KEY))
                                     .isPresent());
         statistics.clear();
+    }
+
+    @Test
+    public void testCLIEQO() throws IOException {
+        checkProceduralExecution(new String[] {PROGRAM,
+                                               "--args",
+                                               STATELESS_SPA,
+                                               "-lTTT",
+                                               "-tSPA",
+                                               "-eCLI",
+                                               "--eqo-cli-path",
+                                               PROGRAM,
+                                               "--eqo-cli-args",
+                                               CLI_EQO}, "/ser/spa.dot");
     }
 
     private void checkRegularExecution(String[] params, @Nullable String resource) throws IOException {

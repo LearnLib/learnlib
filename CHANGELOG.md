@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 [Full changelog](https://github.com/LearnLib/learnlib/compare/learnlib-19.0.0...HEAD)
 
+### Added
+
+* Added the `CLIEQOracle` and `StdInEQOracle` equivalence oracles which allow delegating the search for counterexamples to external binaries. These have also been included as options in the `learnlib-cli` artifact.
+
 ### Removed
 
 * The archetype `de.learnlib.archtypes:basic` has been removed.

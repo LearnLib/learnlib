@@ -15,16 +15,21 @@
  */
 package de.learnlib.cli.factory;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
+import de.learnlib.cli.option.EQOParams.CLIMethod;
 import de.learnlib.cli.option.EQOracle;
 import de.learnlib.cli.option.Options;
 import de.learnlib.oracle.AdaptiveMembershipOracle;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
+import de.learnlib.oracle.equivalence.CLIEQOracle;
 import de.learnlib.oracle.equivalence.EQOracleChain;
 import de.learnlib.oracle.equivalence.KWayStateCoverEQOracle;
 import de.learnlib.oracle.equivalence.KWayTransitionCoverEQOracle;
@@ -32,6 +37,7 @@ import de.learnlib.oracle.equivalence.RandomWMethodEQOracle;
 import de.learnlib.oracle.equivalence.RandomWordsEQOracle;
 import de.learnlib.oracle.equivalence.RandomWpMethodEQOracle;
 import de.learnlib.oracle.equivalence.SampleSetEQOracle;
+import de.learnlib.oracle.equivalence.StdInEQOracle;
 import de.learnlib.oracle.equivalence.WMethodEQOracle;
 import de.learnlib.oracle.equivalence.WpMethodEQOracle;
 import de.learnlib.oracle.equivalence.vpa.RandomWellMatchedWordsEQOracle;
@@ -45,6 +51,7 @@ import net.automatalib.automaton.procedural.SBA;
 import net.automatalib.automaton.procedural.SPA;
 import net.automatalib.automaton.procedural.SPMM;
 import net.automatalib.automaton.vpa.OneSEVPA;
+import net.automatalib.serialization.InputModelSerializer;
 import net.automatalib.util.automaton.fsa.NFAs;
 import net.automatalib.word.Word;
 
@@ -57,9 +64,11 @@ public final class EQOFactory {
         // prevent instantiation
     }
 
-    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, D>, D> EQOracleChain<M, String, D> getRegularOracles(
+    static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, D>, D, T extends CLIEQOracle.OutputTransformer<String, D> & StdInEQOracle.OutputTransformer<String, D>> EQOracleChain<M, String, D> getRegularOracles(
             Options options,
-            MembershipOracle<String, D> mqo) {
+            MembershipOracle<String, D> mqo,
+            InputModelSerializer<String, ? super M> serializer,
+            Function<Options, T> transformerBuilder) {
         final EQOracleChain<M, String, D> chain = new EQOracleChain<>();
 
         for (EQOracle e : options.eqos) {
@@ -107,6 +116,7 @@ public final class EQOFactory {
                                                                  options.eqoParams.kWayTransition.generationMethod,
                                                                  computeBatchSize(options));
                 case SAMPLE -> buildSampleSetOracle(options, mqo);
+                case CLI -> buildCLIOracle(options, serializer, transformerBuilder);
             };
             chain.addOracle(eqo);
         }
@@ -114,15 +124,35 @@ public final class EQOFactory {
         return chain;
     }
 
-    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Word<O>>, O> EQOracleChain<M, String, Word<O>> getAdaptiveOracles(
+    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Boolean>> EQOracleChain<M, String, Boolean> getRegularAcceptorOracles(
             Options options,
-            AdaptiveMembershipOracle<String, O> mqo) {
-        return getRegularOracles(options, new Adaptive2MembershipWrapper<>(mqo));
+            MembershipOracle<String, Boolean> mqo,
+            InputModelSerializer<String, M> serializer) {
+        return getRegularOracles(options, mqo, serializer, AcceptorOutputTransformer::new);
+    }
+
+    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Word<String>>> EQOracleChain<M, String, Word<String>> getRegularOutputOracles(
+            Options options,
+            MembershipOracle<String, Word<String>> mqo,
+            InputModelSerializer<String, M> serializer) {
+        return getRegularOracles(options, mqo, serializer, WordOutputTransformer::new);
+    }
+
+    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Word<String>>> EQOracleChain<M, String, Word<String>> getAdaptiveOracles(
+            Options options,
+            AdaptiveMembershipOracle<String, String> mqo,
+            InputModelSerializer<String, M> serializer) {
+        return getRegularOracles(options,
+                                 new Adaptive2MembershipWrapper<>(mqo),
+                                 serializer,
+                                 WordOutputTransformer::new);
     }
 
     public static EQOracleChain<NFA<?, String>, String, Boolean> getNFAOracles(Options options,
-                                                                               MembershipOracle<String, Boolean> mqo) {
-        final EQOracleChain<? super DFA<?, String>, String, Boolean> chain = getRegularOracles(options, mqo);
+                                                                               MembershipOracle<String, Boolean> mqo,
+                                                                               InputModelSerializer<String, ? super NFA<?, String>> serializer) {
+        final EQOracleChain<? super DFA<?, String>, String, Boolean> chain =
+                getRegularOracles(options, mqo, serializer, AcceptorOutputTransformer::new);
         final EQOracleChain<NFA<?, String>, String, Boolean> result = new EQOracleChain<>();
 
         for (EquivalenceOracle<? super DFA<?, String>, String, Boolean> eqo : chain.getOracles()) {
@@ -135,7 +165,8 @@ public final class EQOFactory {
     }
 
     public static EQOracleChain<SBA<?, String>, String, Boolean> getSBAOracles(Options options,
-                                                                               MembershipOracle<String, Boolean> mqo) {
+                                                                               MembershipOracle<String, Boolean> mqo,
+                                                                               InputModelSerializer<String, SBA<?, String>> serializer) {
         final EQOracleChain<SBA<?, String>, String, Boolean> chain = new EQOracleChain<>();
 
         for (EQOracle e : options.eqos) {
@@ -146,6 +177,7 @@ public final class EQOFactory {
                                                                                    computeBatchSize(options));
                 case RANDOM -> buildRandomWellMatchedOracle(options, mqo);
                 case SAMPLE -> buildSampleSetOracle(options, mqo);
+                case CLI -> buildCLIOracle(options, serializer, AcceptorOutputTransformer::new);
                 default -> throw new UnsupportedCombinationException(options, e);
             };
             chain.addOracle(eqo);
@@ -155,7 +187,8 @@ public final class EQOFactory {
     }
 
     public static EQOracleChain<SPA<?, String>, String, Boolean> getSPAOracles(Options options,
-                                                                               MembershipOracle<String, Boolean> mqo) {
+                                                                               MembershipOracle<String, Boolean> mqo,
+                                                                               InputModelSerializer<String, SPA<?, String>> serializer) {
         final EQOracleChain<SPA<?, String>, String, Boolean> chain = new EQOracleChain<>();
 
         for (EQOracle e : options.eqos) {
@@ -170,6 +203,7 @@ public final class EQOFactory {
                                                                                      computeBatchSize(options));
                 case RANDOM -> buildRandomWellMatchedOracle(options, mqo);
                 case SAMPLE -> buildSampleSetOracle(options, mqo);
+                case CLI -> buildCLIOracle(options, serializer, AcceptorOutputTransformer::new);
                 default -> throw new UnsupportedCombinationException(options, e);
             };
             chain.addOracle(eqo);
@@ -178,18 +212,20 @@ public final class EQOFactory {
         return chain;
     }
 
-    public static <O> EQOracleChain<SPMM<?, String, ?, O>, String, Word<O>> getSPMMOracles(Options options,
-                                                                                           MembershipOracle<String, Word<O>> mqo) {
-        final EQOracleChain<SPMM<?, String, ?, O>, String, Word<O>> chain = new EQOracleChain<>();
+    public static EQOracleChain<SPMM<?, String, ?, String>, String, Word<String>> getSPMMOracles(Options options,
+                                                                                                 MembershipOracle<String, Word<String>> mqo,
+                                                                                                 InputModelSerializer<String, SPMM<?, String, ?, String>> serializer) {
+        final EQOracleChain<SPMM<?, String, ?, String>, String, Word<String>> chain = new EQOracleChain<>();
 
         for (EQOracle e : options.eqos) {
-            EquivalenceOracle<? super SPMM<?, String, ?, O>, String, Word<O>> eqo = switch (e) {
+            EquivalenceOracle<? super SPMM<?, String, ?, String>, String, Word<String>> eqo = switch (e) {
                 case W -> new de.learnlib.oracle.equivalence.spmm.WMethodEQOracle<>(mqo,
                                                                                     options.eqoParams.wMethod.lookahead,
                                                                                     options.eqoParams.wMethod.expectedSize,
                                                                                     computeBatchSize(options));
                 case RANDOM -> buildRandomWellMatchedOracle(options, mqo);
                 case SAMPLE -> buildSampleSetOracle(options, mqo);
+                case CLI -> buildCLIOracle(options, serializer, WordOutputTransformer::new);
                 default -> throw new UnsupportedCombinationException(options, e);
             };
             chain.addOracle(eqo);
@@ -199,13 +235,15 @@ public final class EQOFactory {
     }
 
     public static EQOracleChain<OneSEVPA<?, String>, String, Boolean> getVPAOracles(Options options,
-                                                                                    MembershipOracle<String, Boolean> mqo) {
+                                                                                    MembershipOracle<String, Boolean> mqo,
+                                                                                    InputModelSerializer<String, OneSEVPA<?, String>> serializer) {
         final EQOracleChain<OneSEVPA<?, String>, String, Boolean> chain = new EQOracleChain<>();
 
         for (EQOracle e : options.eqos) {
             EquivalenceOracle<? super OneSEVPA<?, String>, String, Boolean> eqo = switch (e) {
                 case RANDOM -> buildRandomWellMatchedOracle(options, mqo);
                 case SAMPLE -> buildSampleSetOracle(options, mqo);
+                case CLI -> buildCLIOracle(options, serializer, AcceptorOutputTransformer::new);
                 default -> throw new UnsupportedCombinationException(options, e);
             };
             chain.addOracle(eqo);
@@ -246,6 +284,42 @@ public final class EQOFactory {
         return sampleSetOracle;
     }
 
+    private static <A, D, T extends CLIEQOracle.OutputTransformer<String, D> & StdInEQOracle.OutputTransformer<String, D>> EquivalenceOracle<A, String, D> buildCLIOracle(
+            Options options,
+            InputModelSerializer<String, ? super A> serializer,
+            Function<Options, T> transformerBuilder) {
+        verifyPath(options.eqoParams.cliMethod.path);
+
+        if (options.eqoParams.cliMethod.stdin) {
+            return new StdInEQOracle<>(buildCLIEQOCommandLine(options, options.eqoParams.cliMethod.path),
+                                       serializer,
+                                       transformerBuilder.apply(options));
+        } else {
+            return new CLIEQOracle<>(buildCLIEQOCommandLine(options, options.eqoParams.cliMethod.path),
+                                     serializer,
+                                     transformerBuilder.apply(options));
+        }
+    }
+
+    private static List<String> buildCLIEQOCommandLine(Options options, File file) {
+        verifyPath(file);
+        final String absolutePath = file.getAbsolutePath();
+        if (options.eqoParams.cliMethod.additionalArguments == null) {
+            return Collections.singletonList(absolutePath);
+        } else {
+            final List<String> cmd = new ArrayList<>(options.eqoParams.cliMethod.additionalArguments.size() + 1);
+            cmd.add(absolutePath);
+            cmd.addAll(options.eqoParams.cliMethod.additionalArguments);
+            return cmd;
+        }
+    }
+
+    private static void verifyPath(File file) {
+        if (file == null || !file.exists()) {
+            throw new IllegalArgumentException(String.format("Specified EQO '%s' does not exist", file));
+        }
+    }
+
     private static int computeBatchSize(Options options) {
         if (options.sul.size() == 1) {
             return 1;
@@ -254,10 +328,74 @@ public final class EQOFactory {
         }
     }
 
+    @FunctionalInterface
+    public interface EQOCreator<M, I, D, OR> {
+
+        EquivalenceOracle<M, I, D> create(Options options, OR oracle, InputModelSerializer<I, M> serializer);
+    }
+
     private static final class UnsupportedCombinationException extends IllegalArgumentException {
 
         UnsupportedCombinationException(Options options, EQOracle eqo) {
             super(String.format("Type '%s' does not support oracle '%s'", options.type, eqo));
+        }
+    }
+
+    private abstract static class AbstractOutputTransformer<D>
+            implements CLIEQOracle.OutputTransformer<String, D>, StdInEQOracle.OutputTransformer<String, D> {
+
+        protected final Pattern inputSplitter;
+        protected final Pattern outputSplitter;
+
+        private AbstractOutputTransformer(Options options) {
+            final CLIMethod method = options.eqoParams.cliMethod;
+            this.inputSplitter = Pattern.compile(method.inputDelimiter);
+            this.outputSplitter = Pattern.compile(method.outputDelimiter);
+        }
+
+        @Override
+        public Word<String> transformInput(String output) {
+            final String in = getInputOrOutput(output, 0);
+            return Word.fromSymbols(inputSplitter.split(in));
+        }
+
+        protected String getInputOrOutput(String output, int idx) {
+            final String[] split = outputSplitter.split(output);
+
+            if (split.length != 2) {
+                throw new IllegalArgumentException(String.format(
+                        "Output '%s' could not be split into two parts using '%s'.",
+                        output,
+                        outputSplitter.pattern()));
+            }
+
+            return split[idx].trim();
+        }
+    }
+
+    private static final class AcceptorOutputTransformer extends AbstractOutputTransformer<Boolean> {
+
+        private AcceptorOutputTransformer(Options options) {
+            super(options);
+        }
+
+        @Override
+        public Boolean transformOutput(String output) {
+            final String out = getInputOrOutput(output, 1);
+            return Boolean.parseBoolean(out);
+        }
+    }
+
+    private static final class WordOutputTransformer extends AbstractOutputTransformer<Word<String>> {
+
+        private WordOutputTransformer(Options options) {
+            super(options);
+        }
+
+        @Override
+        public Word<String> transformOutput(String output) {
+            final String out = getInputOrOutput(output, 1);
+            return Word.fromSymbols(inputSplitter.split(out));
         }
     }
 

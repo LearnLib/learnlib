@@ -15,6 +15,7 @@
  */
 package de.learnlib.cli.option;
 
+import java.io.File;
 import java.util.List;
 
 import net.automatalib.util.automaton.conformance.KWayStateCoverTestsIterator.CombinationMethod;
@@ -25,6 +26,8 @@ import picocli.CommandLine.Option;
 
 public class EQOParams {
 
+    @ArgGroup(validate = false)
+    public CLIMethod cliMethod = new CLIMethod();
     @ArgGroup(validate = false)
     public KWayStateMethod kWayState = new KWayStateMethod();
     @ArgGroup(validate = false)
@@ -41,6 +44,30 @@ public class EQOParams {
     public WMethod wMethod = new WMethod();
     @ArgGroup(validate = false)
     public WpMethod wpMethod = new WpMethod();
+
+    public static class CLIMethod {
+
+        @Option(names = "--eqo-cli-path", paramLabel = "<path>", descriptionKey = "param.eqo.cli.path")
+        public File path;
+
+        @Option(names = "--eqo-cli-args", paramLabel = "<string>", descriptionKey = "param.eqo.cli.additionalArguments")
+        public List<String> additionalArguments;
+
+        @Option(names = "--eqo-cli-stdin", defaultValue = "false", descriptionKey = "param.eqo.cli.stdin")
+        public boolean stdin;
+
+        @Option(names = "--eqo-cli-delim-output",
+                defaultValue = "/",
+                paramLabel = "<string>",
+                descriptionKey = "param.eqo.cli.delim.output")
+        public String outputDelimiter;
+
+        @Option(names = "--eqo-cli-delim-input",
+                defaultValue = "\\s",
+                paramLabel = "<string>",
+                descriptionKey = "param.eqo.cli.delim.input")
+        public String inputDelimiter;
+    }
 
     public static class KWayStateMethod {
 

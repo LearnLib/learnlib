@@ -17,6 +17,7 @@ package de.learnlib.cli.option;
 
 public enum EQOracle {
 
+    CLI,
     KWAY_S,
     KWAY_T,
     RANDOM,

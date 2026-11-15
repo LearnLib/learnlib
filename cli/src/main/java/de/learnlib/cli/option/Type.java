@@ -31,7 +31,7 @@ public enum Type {
             return new PresetRunner<>(AlphabetFactory::getRegularAlphabet,
                                       MQOFactory::getAcceptorOracle,
                                       LearnerFactory::getDFALearner,
-                                      EQOFactory::getRegularOracles,
+                                      EQOFactory::getRegularAcceptorOracles,
                                       SerializerFactory::getDFASerializer);
         }
     },
@@ -48,7 +48,7 @@ public enum Type {
                 return new PresetRunner<>(AlphabetFactory::getRegularAlphabet,
                                           MQOFactory::getTransducerOracle,
                                           LearnerFactory::getMealyLearner,
-                                          EQOFactory::getRegularOracles,
+                                          EQOFactory::getRegularOutputOracles,
                                           SerializerFactory::getMealySerializer);
             }
         }
