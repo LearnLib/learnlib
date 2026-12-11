@@ -1,4 +1,4 @@
-name: Attach artifacts to GitHub release
+name: learnlib-cli
 on:
   release:
     types: [published]
