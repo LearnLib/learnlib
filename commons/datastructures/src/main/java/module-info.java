@@ -38,6 +38,7 @@ open module de.learnlib.datastructure {
     requires static org.checkerframework.checker.qual;
 
     exports de.learnlib.datastructure.discriminationtree;
+    exports de.learnlib.datastructure.discriminationtree.helper;
     exports de.learnlib.datastructure.discriminationtree.iterators;
     exports de.learnlib.datastructure.discriminationtree.model;
     exports de.learnlib.datastructure.list;

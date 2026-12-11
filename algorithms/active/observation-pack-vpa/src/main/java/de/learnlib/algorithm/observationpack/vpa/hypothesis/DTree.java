@@ -16,11 +16,14 @@
 package de.learnlib.algorithm.observationpack.vpa.hypothesis;
 
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.function.Predicate;
 
+import de.learnlib.datastructure.discriminationtree.helper.IntrusiveDTVisualizationHelper;
 import de.learnlib.datastructure.discriminationtree.model.AbstractDiscriminationTree;
 import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.query.DefaultQuery;
+import net.automatalib.visualization.VisualizationHelper;
 import net.automatalib.word.Word;
 
 /**
@@ -64,4 +67,8 @@ public class DTree<I> extends AbstractDiscriminationTree<ContextPair<I>, I, Bool
         return n -> n.isInner() && (hard || !n.isTemp());
     }
 
+    @Override
+    public VisualizationHelper<DTNode<I>, Entry<Boolean, DTNode<I>>> getVisualizationHelper() {
+        return new IntrusiveDTVisualizationHelper<>();
+    }
 }

@@ -16,11 +16,11 @@
 package de.learnlib.algorithm.ttt.base;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import de.learnlib.datastructure.discriminationtree.helper.IntrusiveDTVisualizationHelper;
 import de.learnlib.datastructure.discriminationtree.model.AbstractDiscriminationTree;
 import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.query.DefaultQuery;
@@ -92,37 +92,7 @@ public class BaseTTTDiscriminationTree<I, D>
 
     @Override
     public VisualizationHelper<AbstractBaseDTNode<I, D>, Entry<D, AbstractBaseDTNode<I, D>>> getVisualizationHelper() {
-        return new VisualizationHelper<>() {
-
-            @Override
-            public boolean getNodeProperties(AbstractBaseDTNode<I, D> node, Map<String, String> properties) {
-                if (node.isLeaf()) {
-                    properties.put(NodeAttrs.SHAPE, NodeShapes.BOX);
-                    properties.put(NodeAttrs.LABEL, String.valueOf(node.getData()));
-                } else {
-                    properties.put(NodeAttrs.LABEL, node.getDiscriminator().toString());
-                    if (!node.isTemp()) {
-                        properties.put(NodeAttrs.SHAPE, NodeShapes.OVAL);
-                    } else if (node.isBlockRoot()) {
-                        properties.put(NodeAttrs.SHAPE, NodeShapes.DOUBLEOCTAGON);
-                    } else {
-                        properties.put(NodeAttrs.SHAPE, NodeShapes.OCTAGON);
-                    }
-                }
-
-                return true;
-            }
-
-            @Override
-            public boolean getEdgeProperties(AbstractBaseDTNode<I, D> src,
-                                             Map.Entry<D, AbstractBaseDTNode<I, D>> edge,
-                                             AbstractBaseDTNode<I, D> tgt,
-                                             Map<String, String> properties) {
-                properties.put(EdgeAttrs.LABEL, String.valueOf(edge.getValue().getParentOutcome()));
-
-                return true;
-            }
-        };
+        return new IntrusiveDTVisualizationHelper<>();
     }
 
 }
