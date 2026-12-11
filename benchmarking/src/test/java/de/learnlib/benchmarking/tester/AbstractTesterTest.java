@@ -1,0 +1,191 @@
+package de.learnlib.benchmarking.tester;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+
+import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.api.HypothesisEndpoint;
+import de.learnlib.benchmarking.api.LearnerEndpoint;
+import de.learnlib.benchmarking.api.StatisticsEndpoint;
+import de.learnlib.benchmarking.api.TesterEndpoint;
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
+import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.factory.option.EQOParams;
+import de.learnlib.factory.option.Learner;
+import io.avaje.http.client.HttpException;
+import io.avaje.jex.http.HttpStatus;
+import net.automatalib.exception.FormatException;
+import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+public abstract class AbstractTesterTest<SPEC, CEOUT> {
+
+    private StatisticsEndpoint statisticsEndpoint;
+
+    private TesterEndpoint<CEOUT, ?> testerEndpointModel;
+    private TesterEndpoint<?, ?> testerEndpointOther;
+    private LearnerEndpoint<?, CEOUT, ?, ?> learnerEndpoint;
+    private HypothesisEndpoint<SPEC> hypothesisEndpoint;
+
+    private ExperimentOutput experiment;
+
+    @BeforeClass // don't override in child
+    public final void beforeAbstractClass() {
+        this.statisticsEndpoint = ServerLifecycleListener.getClient().create(StatisticsEndpoint.class);
+
+        this.testerEndpointModel = getTesterEndpointModel();
+        this.testerEndpointOther = getTesterEndpointOther();
+        this.learnerEndpoint = getLearnerEndpoint();
+        this.hypothesisEndpoint = getHypothesisEndpoint();
+    }
+
+    protected abstract TesterEndpoint<CEOUT, ?> getTesterEndpointModel();
+
+    protected abstract TesterEndpoint<?, ?> getTesterEndpointOther();
+
+    protected abstract LearnerEndpoint<?, CEOUT, ?, ?> getLearnerEndpoint();
+
+    protected abstract HypothesisEndpoint<SPEC> getHypothesisEndpoint();
+
+    protected abstract String getModel();
+
+    protected abstract Collection<String> getInputs();
+
+    protected abstract SPEC getInitialHypothesis() throws IOException, FormatException;
+
+    protected abstract SPEC getFinalHypothesis() throws IOException, FormatException;
+
+    protected abstract List<List<String>> getNonCounterexamples();
+
+    protected abstract List<String> getCounterexample();
+
+    protected abstract boolean testCounterexampleInput(CEOUT counterexample);
+
+    protected abstract boolean testCounterexampleOutput(CEOUT counterexample);
+
+    @Test
+    public void testCreateExperiment() throws IOException, FormatException {
+        var experiment = testerEndpointModel.createExperiment(new TesterExperimentInput(getModel(), Learner.TTT));
+
+        Assert.assertNotNull(experiment);
+        Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(getInputs()));
+        Assert.assertTrue(experiment.id() > 0);
+
+        this.experiment = experiment;
+    }
+
+    @Test(dependsOnMethods = "testCreateExperiment")
+    public void testTypeMismatch() {
+        var e2 = Assert.expectThrows(HttpException.class,
+                                     () -> testerEndpointOther.checkForCounterexamples(experiment.id(),
+                                                                                       Collections.emptyList()));
+        Assert.assertEquals(e2.statusCode(), HttpStatus.BAD_REQUEST_400.status());
+        Assert.assertEquals(e2.bodyAsString(), TypeMismatchException.MSG);
+    }
+
+    @Test(dependsOnMethods = "testCreateExperiment")
+    public void testKindMismatch() throws IOException, FormatException {
+        var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(getModel(),
+                                                                                            new EQOConfig(Collections.emptyList(),
+                                                                                                          new EQOParams())));
+
+        var e1 = Assert.expectThrows(HttpException.class,
+                                     () -> hypothesisEndpoint.getHypothesis(learnerExperiment.id()));
+        Assert.assertEquals(e1.statusCode(), HttpStatus.NOT_FOUND_404.status());
+        Assert.assertEquals(e1.bodyAsString(), ExperimentNotFoundException.MSG);
+
+        var e2 = Assert.expectThrows(HttpException.class,
+                                     () -> testerEndpointOther.checkForCounterexamples(learnerExperiment.id(),
+                                                                                       Collections.emptyList()));
+        Assert.assertEquals(e2.statusCode(), HttpStatus.NOT_FOUND_404.status());
+        Assert.assertEquals(e2.bodyAsString(), ExperimentNotFoundException.MSG);
+    }
+
+    @Test(dependsOnMethods = "testCreateExperiment")
+    public void testFetchInitialHypothesis() throws IOException, FormatException {
+        final var hypothesis = hypothesisEndpoint.getHypothesis(experiment.id());
+
+        Assert.assertNotNull(hypothesis);
+        Assert.assertEquals(hypothesis, getInitialHypothesis());
+
+        final var statistics = statisticsEndpoint.getStatistics(experiment.id());
+
+        Assert.assertTrue(statistics.numberOfLearnerQueries() > 0);
+        Assert.assertTrue(statistics.numberOfLearnerSymbols() > 0);
+        Assert.assertEquals(statistics.numberOfTesterQueries(), 0);
+        Assert.assertEquals(statistics.numberOfTesterSymbols(), 0);
+    }
+
+    @Test(dependsOnMethods = "testFetchInitialHypothesis")
+    public void testInitialEquivalence() throws IOException, FormatException {
+        Assert.assertFalse(hypothesisEndpoint.testEquivalence(experiment.id(), getInitialHypothesis()));
+    }
+
+    @Test(dependsOnMethods = "testInitialEquivalence")
+    public void testPostQueries() throws ExecutionException, InterruptedException, IOException, FormatException {
+
+        var statistics = statisticsEndpoint.getStatistics(experiment.id());
+
+        final var oldLearnerQueries = statistics.numberOfLearnerQueries();
+        final var oldLearnerSymbols = statistics.numberOfLearnerSymbols();
+
+        var nonCEs = getNonCounterexamples();
+        var newNumberOfTesterQueries = 0;
+        var newNumberOfTesterSymbols = 0;
+
+        for (List<String> nonCE : nonCEs) {
+            newNumberOfTesterQueries++;
+            newNumberOfTesterSymbols += nonCE.size();
+        }
+
+        var counterexample = testerEndpointModel.checkForCounterexamples(experiment.id(), nonCEs);
+
+        Assert.assertNull(counterexample);
+
+        statistics = statisticsEndpoint.getStatistics(experiment.id());
+
+        Assert.assertEquals(statistics.numberOfLearnerQueries(), oldLearnerQueries);
+        Assert.assertEquals(statistics.numberOfLearnerSymbols(), oldLearnerSymbols);
+        Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries);
+        Assert.assertEquals(statistics.numberOfTesterSymbols(), newNumberOfTesterSymbols);
+
+        final var inputs = getCounterexample();
+        counterexample = testerEndpointModel.checkForCounterexamples(experiment.id(),
+                                                                     Arrays.asList(nonCEs.get(0),
+                                                                                   inputs,
+                                                                                   nonCEs.get(1)));
+
+        Assert.assertNotNull(counterexample);
+        Assert.assertTrue(testCounterexampleInput(counterexample));
+        Assert.assertTrue(testCounterexampleOutput(counterexample));
+
+        // query hyp here, so that refinement has finished and stats have been committed.
+        final var hypothesis = hypothesisEndpoint.getHypothesis(experiment.id());
+
+        Assert.assertNotNull(hypothesis);
+        Assert.assertEquals(hypothesis, getFinalHypothesis());
+
+        statistics = statisticsEndpoint.getStatistics(experiment.id());
+
+        Assert.assertTrue(statistics.numberOfLearnerQueries() > oldLearnerQueries);
+        Assert.assertTrue(statistics.numberOfLearnerSymbols() > oldLearnerSymbols);
+        Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries + 2);
+        Assert.assertEquals(statistics.numberOfTesterSymbols(),
+                            newNumberOfTesterSymbols + nonCEs.get(0).size() + inputs.size());
+    }
+
+    @Test(dependsOnMethods = "testPostQueries")
+    public void testFinalEquivalence() throws IOException, FormatException {
+        Assert.assertTrue(hypothesisEndpoint.testEquivalence(experiment.id(), getFinalHypothesis()));
+    }
+}

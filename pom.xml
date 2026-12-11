@@ -249,6 +249,7 @@ limitations under the License.
         <deploy-plugin.version>3.1.4</deploy-plugin.version>
         <enforcer-plugin.version>3.6.3</enforcer-plugin.version>
         <failsafe-plugin.version>${surefire-plugin.version}</failsafe-plugin.version>
+        <gmavenplus-plugin.version>4.3.1</gmavenplus-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
         <info-reports-plugin.version>3.9.0</info-reports-plugin.version>
         <install-plugin.version>3.1.4</install-plugin.version>
@@ -272,14 +273,23 @@ limitations under the License.
 
         <!-- dependency versions -->
         <automatalib.version>14.0.0-SNAPSHOT</automatalib.version>
+        <avaje-applog.version>1.2</avaje-applog.version>
+        <avaje-http.version>3.13</avaje-http.version>
+        <avaje-inject.version>12.8</avaje-inject.version>
+        <avaje-jex.version>3.7</avaje-jex.version>
+        <avaje-jsonb.version>3.17</avaje-jsonb.version>
         <build-tools.version>0.1.1</build-tools.version>
         <cacio.version>1.18</cacio.version>
         <checkerframework.version>4.2.1</checkerframework.version>
         <checkstyle.version>12.3.0</checkstyle.version>
+        <eclipselink.version>5.0.2</eclipselink.version>
         <extra-enforcer-rules.version>1.10.0</extra-enforcer-rules.version>
         <fory.version>1.4.0</fory.version>
         <jaxb-api.version>2.3.1</jaxb-api.version>
+        <groovy.version>6.0.0</groovy.version>
+        <hsqldb.version>2.7.4</hsqldb.version>
         <logback.version>1.5.35</logback.version>
+        <lombok.version>1.18.48</lombok.version>
         <metainf-services.version>1.11</metainf-services.version>
         <mockito.version>5.22.0</mockito.version>
         <mutiny.version>3.3.0</mutiny.version>
@@ -289,6 +299,7 @@ limitations under the License.
         <reactor.version>3.8.6</reactor.version>
         <rxjava.version>3.1.12</rxjava.version>
         <slf4j.version>2.0.18</slf4j.version>
+        <swagger.version>3.0.0</swagger.version>
         <testng.version>7.12.0</testng.version>
 
         <!-- Javadoc links -->
@@ -460,6 +471,11 @@ limitations under the License.
             <dependency>
                 <groupId>de.learnlib</groupId>
                 <artifactId>learnlib-datastructures</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.learnlib</groupId>
+                <artifactId>learnlib-factory</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -647,9 +663,23 @@ limitations under the License.
             </dependency>
 
             <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>${swagger.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <dependency>
                 <groupId>org.kohsuke.metainf-services</groupId>
                 <artifactId>metainf-services</artifactId>
                 <version>${metainf-services.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
                 <scope>provided</scope>
             </dependency>
 
@@ -706,6 +736,70 @@ limitations under the License.
                 <groupId>info.picocli</groupId>
                 <artifactId>picocli</artifactId>
                 <version>${picocli.version}</version>
+            </dependency>
+
+            <!-- database -->
+            <dependency>
+                <groupId>org.eclipse.persistence</groupId>
+                <artifactId>org.eclipse.persistence.jpa</artifactId>
+                <version>${eclipselink.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.hsqldb</groupId>
+                <artifactId>hsqldb</artifactId>
+                <version>${hsqldb.version}</version>
+            </dependency>
+
+            <!-- avaje -->
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-applog-slf4j</artifactId>
+                <version>${avaje-applog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-http-api</artifactId>
+                <version>${avaje-http.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-http-client</artifactId>
+                <version>${avaje-http.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-http-client-generator</artifactId>
+                <version>${avaje-http.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-inject</artifactId>
+                <version>${avaje-inject.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-inject-aop</artifactId>
+                <version>${avaje-inject.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-jex</artifactId>
+                <version>${avaje-jex.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-jex-static-content</artifactId>
+                <version>${avaje-jex.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-jsonb</artifactId>
+                <version>${avaje-jsonb.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-json-core</artifactId>
+                <version>${avaje-jsonb.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -850,7 +944,7 @@ limitations under the License.
                         <preparationProfiles>integration-tests,code-analysis</preparationProfiles>
                         <goals>deploy site site:stage scm-publish:publish-scm</goals>
                         <!-- explicitly disable preparationProfiles until https://issues.apache.org/jira/browse/MRELEASE-1124 is fixed-->
-                        <releaseProfiles>release,bundles,!examples,!cli,!integration-tests,!code-analysis</releaseProfiles>
+                        <releaseProfiles>release,bundles,!examples,!benchmarking,!cli,!integration-tests,!code-analysis</releaseProfiles>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -1271,8 +1365,9 @@ limitations under the License.
                             <publishingServerId>sonatype</publishingServerId>
                             <checksums>required</checksums>
                             <excludeArtifacts>
-                                <excludeArtifact>learnlib-examples</excludeArtifact>
+                                <excludeArtifact>learnlib-benchmarking</excludeArtifact>
                                 <excludeArtifact>learnlib-cli</excludeArtifact>
+                                <excludeArtifact>learnlib-examples</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>
@@ -1340,6 +1435,17 @@ limitations under the License.
             </activation>
             <modules>
                 <module>cli</module>
+            </modules>
+        </profile>
+        <profile>
+            <!-- define module in a profile so that we can disable it during a release -->
+            <id>benchmarking</id>
+            <activation>
+                <!-- earlier versions of Java's web server are terribly slow -->
+                <jdk>[25,)</jdk>
+            </activation>
+            <modules>
+                <module>benchmarking</module>
             </modules>
         </profile>
     </profiles>

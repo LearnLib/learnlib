@@ -24,8 +24,9 @@ import java.io.PrintWriter;
 import de.learnlib.cli.Application;
 import de.learnlib.cli.ApplicationIT;
 import de.learnlib.cli.option.Options;
-import de.learnlib.cli.option.Output;
 import de.learnlib.cli.util.Util;
+import de.learnlib.factory.SerializerFactory;
+import de.learnlib.factory.option.Output;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.fsa.NFA;
@@ -83,7 +84,8 @@ public class SerializationFactoryTest {
     @Test(dataProvider = "dfa")
     public void testDFASerializers(String[] args, String resource) throws IOException {
         final Options options = Util.parseOptions(cmd, args);
-        final InputModelSerializer<String, DFA<?, String>> dfaSerializer = SerializerFactory.getDFASerializer(options);
+        final InputModelSerializer<String, DFA<?, String>> dfaSerializer =
+                SerializerFactory.getDFASerializer(options.format);
         final CompactDFA<String> dfa = Util.getExampleDFA();
 
         testSerializer(dfaSerializer, dfa, dfa.getInputAlphabet(), resource);
@@ -114,10 +116,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getMealySerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getMealySerializer(options.format));
         } else {
             final InputModelSerializer<String, MealyMachine<?, String, ?, String>> mealySerializer =
-                    SerializerFactory.getMealySerializer(options);
+                    SerializerFactory.getMealySerializer(options.format);
             final CompactMealy<String, String> mealy = Util.getExampleMealy();
 
             testSerializer(mealySerializer, mealy, mealy.getInputAlphabet(), resource);
@@ -149,10 +151,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getNFASerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getNFASerializer(options.format));
         } else {
             final InputModelSerializer<String, NFA<?, String>> nfaSerializer =
-                    SerializerFactory.getNFASerializer(options);
+                    SerializerFactory.getNFASerializer(options.format);
             final CompactNFA<String> nfa = Util.getExampleNFA();
 
             testSerializer(nfaSerializer, nfa, nfa.getInputAlphabet(), resource);
@@ -184,10 +186,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getSBASerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getSBASerializer(options.format));
         } else {
             final InputModelSerializer<String, SBA<?, String>> sbaSerializer =
-                    SerializerFactory.getSBASerializer(options);
+                    SerializerFactory.getSBASerializer(options.format);
             final SBA<?, String> sba = Util.getExampleSBA();
 
             testSerializer(sbaSerializer, sba, sba.getInputAlphabet(), resource);
@@ -219,10 +221,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getSPASerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getSPASerializer(options.format));
         } else {
             final InputModelSerializer<String, SPA<?, String>> spaSerializer =
-                    SerializerFactory.getSPASerializer(options);
+                    SerializerFactory.getSPASerializer(options.format);
             final SPA<?, String> spa = Util.getExampleSPA();
 
             testSerializer(spaSerializer, spa, spa.getInputAlphabet(), resource);
@@ -254,10 +256,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getSPMMSerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getSPMMSerializer(options.format));
         } else {
             final InputModelSerializer<String, SPMM<?, String, ?, String>> spmmSerializer =
-                    SerializerFactory.getSPMMSerializer(options);
+                    SerializerFactory.getSPMMSerializer(options.format);
             final SPMM<?, String, ?, String> spmm = Util.getExampleSPMM();
 
             testSerializer(spmmSerializer, spmm, spmm.getInputAlphabet(), resource);
@@ -289,10 +291,10 @@ public class SerializationFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (shouldFail) {
-            Assert.assertThrows(() -> SerializerFactory.getVPASerializer(options));
+            Assert.assertThrows(() -> SerializerFactory.getVPASerializer(options.format));
         } else {
             final InputModelSerializer<String, OneSEVPA<?, String>> vpaSerializer =
-                    SerializerFactory.getVPASerializer(options);
+                    SerializerFactory.getVPASerializer(options.format);
             final OneSEVPA<?, String> vpa = Util.getExampleVPA();
 
             testSerializer(vpaSerializer, vpa, vpa.getInputAlphabet(), resource);

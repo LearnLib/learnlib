@@ -1,0 +1,108 @@
+package de.learnlib.benchmarking.util.service;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.entity.DBExperiment;
+import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.util.runner.RunnerJob;
+import de.learnlib.factory.EQOFactory;
+import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.oracle.EquivalenceOracle;
+import de.learnlib.oracle.MembershipOracle;
+import io.avaje.jsonb.JsonType;
+import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManagerFactory;
+import net.automatalib.alphabet.VPAlphabet;
+import net.automatalib.automaton.vpa.OneSEVPA;
+import net.automatalib.exception.FormatException;
+import net.automatalib.serialization.InputModelData;
+import net.automatalib.serialization.json.OneSEVPASerializationProvider;
+import net.automatalib.serialization.json.model.OneSEVPASpecification;
+import net.automatalib.serialization.json.model.input.VPAInputs;
+import net.automatalib.util.automaton.vpa.OneSEVPAs;
+
+@Singleton
+public class ModelServiceVPA
+        extends AbstractModelService<OneSEVPA<?, String>, Boolean, VPAlphabet<String>, VPAInputs, OneSEVPASpecification> {
+
+    private final JsonType<VPAInputs> alphabetParser;
+    private final JsonType<OneSEVPASpecification> hypothesisParser;
+
+    public ModelServiceVPA(JsonType<EQOConfig> eqoSerializer,
+                           JsonType<VPAInputs> alphabetParser,
+                           JsonType<OneSEVPASpecification> hypothesisParser) {
+        super(Path.of("vpa"), eqoSerializer);
+        this.alphabetParser = alphabetParser;
+        this.hypothesisParser = hypothesisParser;
+    }
+
+    @Override
+    public OneSEVPASpecification hypToSpec(OneSEVPA<?, String> hyp, VPAlphabet<String> alphabet) {
+        return OneSEVPASpecification.fromOneSEVPA(hyp, alphabet);
+    }
+
+    @Override
+    public String hypToJson(OneSEVPA<?, String> hyp, VPAlphabet<String> alphabet) {
+        return hypothesisParser.toJson(hypToSpec(hyp, alphabet));
+    }
+
+    @Override
+    public OneSEVPASpecification jsonToSpec(String json) {
+        return hypothesisParser.fromJson(json);
+    }
+
+    @Override
+    public EquivalenceOracle<OneSEVPA<?, String>, String, Boolean> getEQO(EQOConfig eqoConfig,
+                                                                          MembershipOracle<String, Boolean> mqo) {
+        return EQOFactory.getVPAOracles(eqoConfig.oracles(), eqoConfig.params(), mqo, new DummySerializer<>());
+    }
+
+    @Override
+    public Runnable createExperimentRunner(EntityManagerFactory emf,
+                                           DBRunnerExperiment experiment,
+                                           EQOConfig eqoConfig, Learner learner) {
+        return new RunnerJob<>(experiment,
+                               readFromPath(experiment),
+                               getAlphabet(experiment),
+                               emf,
+                               mqo -> getEQO(eqoConfig, mqo),
+                               LearnerFactory.getVPALearner(learner),
+                               this::hypToJson);
+    }
+
+    @Override
+    public Constructor<VPAlphabet<String>, OneSEVPA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> getLearnerConstructor(
+            Learner learner) {
+        return LearnerFactory.getVPALearner(learner);
+    }
+
+    @Override
+    protected VPAlphabet<String> getAlphabet(DBExperiment experiment) {
+        return alphabetParser.fromJson(experiment.getAlphabetAsJson()).toAlphabet();
+    }
+
+    @Override
+    public VPAInputs getInputs(String model) throws IOException, FormatException {
+        return new VPAInputs((VPAlphabet<String>) readVPA(model).alphabet);
+    }
+
+    @Override
+    protected boolean testEquivalence(OneSEVPA<?, String> sul, OneSEVPA<?, String> hyp, VPAlphabet<String> inputs) {
+        return OneSEVPAs.testEquivalence(sul, hyp, inputs);
+    }
+
+    @Override
+    public InputModelData<String, ? extends OneSEVPA<?, String>> readFromPath(String path)
+            throws IOException, FormatException {
+        return readVPA(path);
+    }
+
+    public static InputModelData<String, ? extends OneSEVPA<?, String>> readVPA(String path)
+            throws IOException, FormatException {
+        return OneSEVPASerializationProvider.getInstance().readModel(ROOT.resolve(path).toFile());
+    }
+}

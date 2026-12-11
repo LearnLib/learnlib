@@ -37,6 +37,7 @@ open module de.learnlib.cli {
     requires de.learnlib.algorithm.ttt.vpa;
     requires de.learnlib.api;
     requires de.learnlib.common.util;
+    requires de.learnlib.common.factory;
     requires de.learnlib.filter.cache;
     requires de.learnlib.filter.statistic;
     requires de.learnlib.oracle.equivalence;

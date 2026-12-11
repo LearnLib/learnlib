@@ -24,8 +24,11 @@ import java.util.function.Function;
 
 import de.learnlib.Resumable;
 import de.learnlib.algorithm.LearningAlgorithm;
-import de.learnlib.cli.factory.EQOFactory.EQOCreator;
 import de.learnlib.cli.option.Options;
+import de.learnlib.factory.EQOFactory.EQOCreator;
+import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.factory.option.Output;
 import de.learnlib.logging.Category;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.statistic.Statistics;
@@ -48,15 +51,15 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
 
     private final Function<Options, A> alphabetCreator;
     private final BiFunction<Options, ? super A, OR> mqoCreator;
-    private final Function<Options, Constructor<A, M, I, D, OR>> learnerCreator;
+    private final Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator;
     private final EQOCreator<M, I, D, OR> eqoCreator;
-    private final Function<Options, InputModelSerializer<I, M>> serializerCreator;
+    private final Function<Output, InputModelSerializer<I, M>> serializerCreator;
 
     public AbstractRunner(Function<Options, A> alphabetCreator,
                           BiFunction<Options, ? super A, OR> mqoCreator,
-                          Function<Options, Constructor<A, M, I, D, OR>> learnerCreator,
+                          Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator,
                           EQOCreator<M, I, D, OR> eqoCreator,
-                          Function<Options, InputModelSerializer<I, M>> serializerCreator) {
+                          Function<Output, InputModelSerializer<I, M>> serializerCreator) {
         this.alphabetCreator = alphabetCreator;
         this.mqoCreator = mqoCreator;
         this.learnerCreator = learnerCreator;
@@ -78,7 +81,7 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
         }
 
         final LearningAlgorithm<M, I, D> learner =
-                learnerCreator.apply(options).constructLearner(alphabet, learnerOracle);
+                learnerCreator.apply(options.learner).constructLearner(alphabet, learnerOracle);
 
         final OR eqoOracle;
         if (options.statistics) {
@@ -87,8 +90,8 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
             eqoOracle = mqo;
         }
 
-        final InputModelSerializer<I, M> serializer = serializerCreator.apply(options);
-        final EquivalenceOracle<M, I, D> eqo = eqoCreator.create(options, eqoOracle, serializer);
+        final InputModelSerializer<I, M> serializer = serializerCreator.apply(options.format);
+        final EquivalenceOracle<M, I, D> eqo = eqoCreator.create(options.eqos, options.eqoParams, eqoOracle, serializer);
         final Experiment<M, I, D> experiment = buildExperiment(learner, eqo, alphabet, serializer, options);
 
         final M hyp = experiment.run();

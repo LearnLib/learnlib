@@ -1,0 +1,66 @@
+package de.learnlib.benchmarking.impl.learner;
+
+import java.io.IOException;
+import java.util.List;
+
+import de.learnlib.benchmarking.api.LearnerEndpointSPA;
+import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
+import de.learnlib.benchmarking.entity.DBLearnerExperiment;
+import de.learnlib.benchmarking.util.filter.Transactional;
+import de.learnlib.benchmarking.util.service.ModelServiceSPA;
+import de.learnlib.factory.option.Type;
+import io.avaje.http.api.Controller;
+import io.avaje.jsonb.JsonType;
+import jakarta.inject.Provider;
+import jakarta.persistence.EntityManager;
+import net.automatalib.automaton.procedural.SPA;
+import net.automatalib.exception.FormatException;
+import net.automatalib.serialization.json.model.SPASpecification;
+import net.automatalib.serialization.json.model.input.ProceduralInputs;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+@Controller
+public class LearnerEndpointSPAImpl
+        extends AbstractAcceptorLearnerEndpoint<SPA<?, String>, ProceduralInputs, ProceduralExperimentOutput>
+        implements LearnerEndpointSPA {
+
+    private final Provider<EntityManager> entityManager;
+    private final ModelServiceSPA modelServiceSPA;
+
+    public LearnerEndpointSPAImpl(Provider<EntityManager> em,
+                                  JsonType<EQOConfig> eqoSerializer,
+                                  JsonType<ProceduralInputs> alphabetSerializer,
+                                  ModelServiceSPA modelServiceSPA) {
+        super(em, modelServiceSPA, eqoSerializer, alphabetSerializer, Type.SPA);
+        this.entityManager = em;
+        this.modelServiceSPA = modelServiceSPA;
+    }
+
+    @Override
+    protected ProceduralExperimentOutput toExperimentOutput(long id, ProceduralInputs alphabet) {
+        return new ProceduralExperimentOutput(id, alphabet);
+    }
+
+    @Override
+    @Transactional
+    public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
+            throws IOException, FormatException {
+        final ProceduralInputs inputs = modelServiceSPA.getInputs(data.model());
+        return super.createExperiment(data, inputs);
+    }
+
+    @Override
+    @Transactional
+    public List<Boolean> answerQueries(long id, List<List<String>> queries) {
+        return super.answerQueries(entityManager.get().find(DBLearnerExperiment.class, id), queries);
+    }
+
+    @Override
+    @Transactional
+    public @Nullable AcceptorResponseDTO findCounterExample(long id, SPASpecification hypothesis) {
+        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toSPA());
+    }
+}

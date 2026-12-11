@@ -1,0 +1,109 @@
+package de.learnlib.benchmarking.util.service;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.entity.DBExperiment;
+import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.util.runner.RunnerJob;
+import de.learnlib.factory.EQOFactory;
+import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.oracle.EquivalenceOracle;
+import de.learnlib.oracle.MembershipOracle;
+import io.avaje.jsonb.JsonType;
+import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManagerFactory;
+import net.automatalib.alphabet.ProceduralInputAlphabet;
+import net.automatalib.automaton.procedural.SBA;
+import net.automatalib.exception.FormatException;
+import net.automatalib.serialization.InputModelData;
+import net.automatalib.serialization.json.SBASerializationProvider;
+import net.automatalib.serialization.json.model.SBASpecification;
+import net.automatalib.serialization.json.model.input.ProceduralInputs;
+import net.automatalib.util.automaton.procedural.SBAs;
+
+@Singleton
+public class ModelServiceSBA
+        extends AbstractModelService<SBA<?, String>, Boolean, ProceduralInputAlphabet<String>, ProceduralInputs, SBASpecification> {
+
+    private final JsonType<ProceduralInputs> alphabetParser;
+    private final JsonType<SBASpecification> hypothesisParser;
+
+    public ModelServiceSBA(JsonType<EQOConfig> eqoSerializer,
+                           JsonType<ProceduralInputs> alphabetParser,
+                           JsonType<SBASpecification> hypothesisParser) {
+        super(Path.of("sba"), eqoSerializer);
+        this.alphabetParser = alphabetParser;
+        this.hypothesisParser = hypothesisParser;
+    }
+
+    @Override
+    public SBASpecification hypToSpec(SBA<?, String> hyp, ProceduralInputAlphabet<String> alphabet) {
+        return SBASpecification.fromSBA(hyp, alphabet);
+    }
+
+    @Override
+    public String hypToJson(SBA<?, String> hyp, ProceduralInputAlphabet<String> alphabet) {
+        return hypothesisParser.toJson(hypToSpec(hyp, alphabet));
+    }
+
+    @Override
+    public SBASpecification jsonToSpec(String json) {
+        return hypothesisParser.fromJson(json);
+    }
+
+    @Override
+    public EquivalenceOracle<SBA<?, String>, String, Boolean> getEQO(EQOConfig eqoConfig,
+                                                                     MembershipOracle<String, Boolean> mqo) {
+        return EQOFactory.getSBAOracles(eqoConfig.oracles(), eqoConfig.params(), mqo, new DummySerializer<>());
+    }
+
+    @Override
+    public Runnable createExperimentRunner(EntityManagerFactory emf,
+                                           DBRunnerExperiment experiment,
+                                           EQOConfig eqoConfig,
+                                           Learner learner) {
+        return new RunnerJob<>(experiment,
+                               readFromPath(experiment),
+                               getAlphabet(experiment),
+                               emf,
+                               mqo -> getEQO(eqoConfig, mqo),
+                               LearnerFactory.getSBALearner(learner),
+                               this::hypToJson);
+    }
+
+    @Override
+    public Constructor<ProceduralInputAlphabet<String>, SBA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> getLearnerConstructor(
+            Learner learner) {
+        return LearnerFactory.getSBALearner(learner);
+    }
+
+    @Override
+    protected ProceduralInputAlphabet<String> getAlphabet(DBExperiment experiment) {
+        return alphabetParser.fromJson(experiment.getAlphabetAsJson()).toAlphabet();
+    }
+
+    @Override
+    public ProceduralInputs getInputs(String model) throws IOException, FormatException {
+        return new ProceduralInputs((ProceduralInputAlphabet<String>) readSBA(model).alphabet);
+    }
+
+    @Override
+    protected boolean testEquivalence(SBA<?, String> sul, SBA<?, String> hyp, ProceduralInputAlphabet<String> inputs) {
+        return SBAs.testEquivalence(sul, hyp, inputs);
+    }
+
+    @Override
+    public InputModelData<String, ? extends SBA<?, String>> readFromPath(String path)
+            throws IOException, FormatException {
+        return readSBA(path);
+    }
+
+    public static InputModelData<String, ? extends SBA<?, String>> readSBA(String path)
+            throws IOException, FormatException {
+        return SBASerializationProvider.getInstance().readModel(ROOT.resolve(path).toFile());
+    }
+}

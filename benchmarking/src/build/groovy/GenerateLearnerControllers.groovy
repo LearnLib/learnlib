@@ -1,0 +1,34 @@
+import org.apache.maven.project.MavenProject
+
+MavenProject getProject() { binding.variables['project'] as MavenProject }
+
+def specs = [
+        [suffix: 'DFA', path: '/learner/dfa', mqout: 'List<Boolean>', ceout: 'AcceptorResponseDTO', spec: 'DFASpecification', expout: 'RegularExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.AcceptorResponseDTO', 'net.automatalib.serialization.json.model.DFASpecification', 'de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
+        [suffix: 'NFA', path: '/learner/nfa', mqout: 'List<Boolean>', ceout: 'AcceptorResponseDTO', spec: 'NFASpecification', expout: 'RegularExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.AcceptorResponseDTO', 'net.automatalib.serialization.json.model.NFASpecification', 'de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
+        [suffix: 'Mealy', path: '/learner/mealy', mqout: 'List<List<String>>', ceout: 'TransducerResponseDTO', spec: 'MealySpecification', expout: 'RegularExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.TransducerResponseDTO', 'net.automatalib.serialization.json.model.MealySpecification', 'de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
+        [suffix: 'SBA', path: '/learner/sba', mqout: 'List<Boolean>', ceout: 'AcceptorResponseDTO', spec: 'SBASpecification', expout: 'ProceduralExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.AcceptorResponseDTO', 'net.automatalib.serialization.json.model.SBASpecification', 'de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput']],
+        [suffix: 'SPA', path: '/learner/spa', mqout: 'List<Boolean>', ceout: 'AcceptorResponseDTO', spec: 'SPASpecification', expout: 'ProceduralExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.AcceptorResponseDTO', 'net.automatalib.serialization.json.model.SPASpecification', 'de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput']],
+        [suffix: 'SPMM', path: '/learner/spmm', mqout: 'List<List<String>>', ceout: 'TransducerResponseDTO', spec: 'SPMMSpecification', expout: 'ProceduralExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.TransducerResponseDTO', 'net.automatalib.serialization.json.model.SPMMSpecification', 'de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput']],
+        [suffix: 'VPA', path: '/learner/vpa', mqout: 'List<Boolean>', ceout: 'AcceptorResponseDTO', spec: 'OneSEVPASpecification', expout: 'VisiblyExperimentOutput', imports: ['java.util.List', 'de.learnlib.benchmarking.dto.AcceptorResponseDTO', 'net.automatalib.serialization.json.model.OneSEVPASpecification', 'de.learnlib.benchmarking.dto.experiment.output.VisiblyExperimentOutput']],
+]
+
+def baseFile = new File(project.build.sourceDirectory as String, '/de/learnlib/benchmarking/api/LearnerEndpoint.java')
+def outDir = new File(project.build.directory as String, 'generated-sources/controllers/de/learnlib/benchmarking/api/')
+outDir.mkdirs()
+
+def baseCode = baseFile.getText('UTF-8')
+
+specs.each { spec ->
+    def generated = baseCode
+            .replace('public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOutput>',
+                    """${spec.imports.collect { "import ${it};" }.join('\n')}
+                       @io.avaje.http.api.Path("${spec.path}")
+                       public interface LearnerEndpoint${spec.suffix} extends LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT>""")
+            .replace('MQOUT', "${spec.mqout}")
+            .replace('CEOUT', "${spec.ceout}")
+            .replace('SPEC', "${spec.spec}")
+            .replace('EXPOUT', "${spec.expout}")
+            .replace('//<TAG>', "@io.swagger.v3.oas.annotations.tags.Tag(name = \"learner:${spec.suffix}\")")
+
+    new File(outDir, "LearnerEndpoint${spec.suffix}.java").setText(generated, 'UTF-8')
+}

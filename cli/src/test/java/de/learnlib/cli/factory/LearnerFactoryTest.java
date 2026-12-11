@@ -49,16 +49,17 @@ import de.learnlib.algorithm.ttt.mealy.TTTLearnerMealy;
 import de.learnlib.algorithm.ttt.vpa.TTTLearnerVPA;
 import de.learnlib.cli.Application;
 import de.learnlib.cli.ApplicationIT;
-import de.learnlib.cli.option.Learner;
 import de.learnlib.cli.option.Options;
 import de.learnlib.cli.util.AcceptorNullOracle;
 import de.learnlib.cli.util.AdaptiveNullOracle;
-import de.learnlib.cli.util.Constructor.AdaptiveConstructor;
-import de.learnlib.cli.util.Constructor.DFAConstructor;
-import de.learnlib.cli.util.Constructor.MealyConstructor;
-import de.learnlib.cli.util.Constructor.PresetConstructor;
 import de.learnlib.cli.util.TransducerNullOracle;
 import de.learnlib.cli.util.Util;
+import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.adapter.Constructor.AdaptiveConstructor;
+import de.learnlib.factory.adapter.Constructor.DFAConstructor;
+import de.learnlib.factory.adapter.Constructor.MealyConstructor;
+import de.learnlib.factory.adapter.Constructor.PresetConstructor;
+import de.learnlib.factory.option.Learner;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.alphabet.VPAlphabet;
@@ -130,9 +131,9 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getDFALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getDFALearner(options.learner));
         } else {
-            final DFAConstructor<Alphabet<String>, String> dfaConstructor = LearnerFactory.getDFALearner(options);
+            final DFAConstructor<Alphabet<String>, String> dfaConstructor = LearnerFactory.getDFALearner(options.learner);
             final DFALearner<String> learner =
                     dfaConstructor.constructLearner(Alphabets.fromArray(), new AcceptorNullOracle());
             Assert.assertTrue(clazz.isInstance(learner));
@@ -188,10 +189,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getMealyLearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getMealyLearner(options.learner));
         } else {
             final MealyConstructor<Alphabet<String>, String, String> mealyConstructor =
-                    LearnerFactory.getMealyLearner(options);
+                    LearnerFactory.getMealyLearner(options.learner);
             final MealyLearner<String, String> learner =
                     mealyConstructor.constructLearner(Alphabets.fromArray(), new TransducerNullOracle());
             Assert.assertTrue(clazz.isInstance(learner));
@@ -247,10 +248,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getAdaptiveLearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getAdaptiveLearner(options.learner));
         } else {
             final AdaptiveConstructor<Alphabet<String>, MealyMachine<?, String, ?, String>, String, String>
-                    adaptiveConstructor = LearnerFactory.getAdaptiveLearner(options);
+                    adaptiveConstructor = LearnerFactory.getAdaptiveLearner(options.learner);
             final LearningAlgorithm<MealyMachine<?, String, ?, String>, String, Word<String>> learner =
                     adaptiveConstructor.constructLearner(Alphabets.fromArray(), new AdaptiveNullOracle());
             Assert.assertTrue(clazz.isInstance(learner));
@@ -305,10 +306,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getNFALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getNFALearner(options.learner));
         } else {
             final PresetConstructor<Alphabet<String>, NFA<?, String>, String, Boolean> nfaConstructor =
-                    LearnerFactory.getNFALearner(options);
+                    LearnerFactory.getNFALearner(options.learner);
             final LearningAlgorithm<NFA<?, String>, String, Boolean> learner =
                     nfaConstructor.constructLearner(Alphabets.fromArray(), new AcceptorNullOracle());
             Assert.assertTrue(clazz.isInstance(learner));
@@ -363,10 +364,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options.learner));
         } else {
             final PresetConstructor<ProceduralInputAlphabet<String>, SBA<?, String>, String, Boolean> sbaConstructor =
-                    LearnerFactory.getSBALearner(options);
+                    LearnerFactory.getSBALearner(options.learner);
             final LearningAlgorithm<SBA<?, String>, String, Boolean> learner =
                     sbaConstructor.constructLearner(new DefaultProceduralInputAlphabet<>(Alphabets.fromArray(),
                                                                                          Alphabets.fromArray(),
@@ -423,10 +424,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options.learner));
         } else {
             final PresetConstructor<ProceduralInputAlphabet<String>, SPA<?, String>, String, Boolean> spaConstructor =
-                    LearnerFactory.getSPALearner(options);
+                    LearnerFactory.getSPALearner(options.learner);
             final LearningAlgorithm<SPA<?, String>, String, Boolean> learner =
                     spaConstructor.constructLearner(new DefaultProceduralInputAlphabet<>(Alphabets.fromArray(),
                                                                                          Alphabets.fromArray(),
@@ -484,10 +485,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getSBALearner(options.learner));
         } else {
             final PresetConstructor<ProceduralInputAlphabet<String>, SPMM<?, String, ?, String>, String, Word<String>>
-                    spmmConstructor = LearnerFactory.getSPMMLearner(options);
+                    spmmConstructor = LearnerFactory.getSPMMLearner(options.learner);
             final LearningAlgorithm<SPMM<?, String, ?, String>, String, Word<String>> learner =
                     spmmConstructor.constructLearner(new DefaultProceduralInputAlphabet<>(Alphabets.fromArray(),
                                                                                           Alphabets.fromArray(),
@@ -545,10 +546,10 @@ public class LearnerFactoryTest {
         final Options options = Util.parseOptions(cmd, args);
 
         if (Exception.class.isAssignableFrom(clazz)) {
-            Assert.assertThrows(() -> LearnerFactory.getVPALearner(options));
+            Assert.assertThrows(() -> LearnerFactory.getVPALearner(options.learner));
         } else {
             final PresetConstructor<VPAlphabet<String>, OneSEVPA<?, String>, String, Boolean> vpaConstructor =
-                    LearnerFactory.getVPALearner(options);
+                    LearnerFactory.getVPALearner(options.learner);
             final LearningAlgorithm<OneSEVPA<?, String>, String, Boolean> learner =
                     vpaConstructor.constructLearner(new DefaultVPAlphabet<>(Alphabets.fromArray(),
                                                                             Alphabets.fromArray(),

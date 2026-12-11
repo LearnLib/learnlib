@@ -1,0 +1,91 @@
+package de.learnlib.benchmarking.tester;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+
+import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.api.HypothesisEndpoint;
+import de.learnlib.benchmarking.api.HypothesisEndpointMealy;
+import de.learnlib.benchmarking.api.LearnerEndpoint;
+import de.learnlib.benchmarking.api.LearnerEndpointMealy;
+import de.learnlib.benchmarking.api.TesterEndpointDFA;
+import de.learnlib.benchmarking.api.TesterEndpointMealy;
+import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.learner.MealyLearnerTest;
+import net.automatalib.exception.FormatException;
+import net.automatalib.serialization.dot.DOTParsers;
+import net.automatalib.serialization.json.model.MealySpecification;
+import org.testng.Assert;
+
+public class MealyTesterTest extends AbstractTesterTest<MealySpecification, TransducerResponseDTO> {
+
+    @Override
+    protected TesterEndpointMealy getTesterEndpointModel() {
+        return ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
+    }
+
+    @Override
+    protected TesterEndpointDFA getTesterEndpointOther() {
+        return ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
+    }
+
+    @Override
+    protected LearnerEndpoint<?, TransducerResponseDTO, ?, ?> getLearnerEndpoint() {
+        return ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
+    }
+
+    @Override
+    protected HypothesisEndpoint<MealySpecification> getHypothesisEndpoint() {
+        return ServerLifecycleListener.getClient().create(HypothesisEndpointMealy.class);
+    }
+
+    @Override
+    protected String getModel() {
+        return MealyLearnerTest.MODEL;
+    }
+
+    @Override
+    protected Collection<String> getInputs() {
+        return MealyLearnerTest.DATA.alphabet;
+    }
+
+    @Override
+    protected MealySpecification getInitialHypothesis() throws IOException, FormatException {
+        try (var is = MealyTesterTest.class.getResourceAsStream("/init_mealy.dot")) {
+            Assert.assertNotNull(is);
+            var data = DOTParsers.mealy().readModel(is);
+            return MealySpecification.fromMealy(data.model, data.alphabet);
+        }
+    }
+
+    @Override
+    protected MealySpecification getFinalHypothesis() throws IOException, FormatException {
+        try (var is = MealyTesterTest.class.getResourceAsStream("/final_mealy.dot")) {
+            Assert.assertNotNull(is);
+            var data = DOTParsers.mealy().readModel(is);
+            return MealySpecification.fromMealy(data.model, data.alphabet);
+        }
+    }
+
+    @Override
+    protected List<List<String>> getNonCounterexamples() {
+        return Arrays.asList(List.of("5ct?", "5ct?"), List.of("button?", "button?", "button?", "button?"));
+    }
+
+    @Override
+    protected List<String> getCounterexample() {
+        return Arrays.asList("5ct?", "10ct?", "button?");
+    }
+
+    @Override
+    protected boolean testCounterexampleInput(TransducerResponseDTO counterexample) {
+        return counterexample.input().equals(getCounterexample());
+    }
+
+    @Override
+    protected boolean testCounterexampleOutput(TransducerResponseDTO counterexample) {
+        return counterexample.output().equals(Arrays.asList("-", "5ct!", "coffee!"));
+    }
+}
