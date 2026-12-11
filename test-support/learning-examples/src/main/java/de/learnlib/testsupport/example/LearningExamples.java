@@ -163,11 +163,12 @@ public final class LearningExamples {
     }
 
     public static List<OneSEVPALearningExample<?>> createOneSEVPAExamples() {
-        return Collections.singletonList(ExampleRandomOneSEVPA.createExample(new Random(RANDOM_SEED),
-                                                                             VP_ALPHABET,
-                                                                             RANDOM_SIZE,
-                                                                             ACCEPTANCE_PROB,
-                                                                             RETURN_PROB));
+        return Arrays.asList(de.learnlib.testsupport.example.vpa.ExamplePalindrome.createExample(),
+                             ExampleRandomOneSEVPA.createExample(new Random(RANDOM_SEED),
+                                                                 VP_ALPHABET,
+                                                                 RANDOM_SIZE,
+                                                                 ACCEPTANCE_PROB,
+                                                                 RETURN_PROB));
     }
 
 }

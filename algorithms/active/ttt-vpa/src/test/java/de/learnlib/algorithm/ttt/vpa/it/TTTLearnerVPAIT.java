@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.algorithm.ttt.dfa.it;
+package de.learnlib.algorithm.ttt.vpa.it;
 
 import de.learnlib.acex.AbstractNamedAcexAnalyzer;
 import de.learnlib.acex.AcexAnalyzers;

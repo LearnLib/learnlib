@@ -35,6 +35,7 @@ open module de.learnlib.testsupport.example {
     requires net.automatalib.common.util;
     requires net.automatalib.core;
     requires net.automatalib.serialization.dot;
+    requires net.automatalib.serialization.json;
     requires net.automatalib.serialization.learnlibv2;
     requires net.automatalib.util;
     requires org.slf4j;

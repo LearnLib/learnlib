@@ -110,11 +110,13 @@ public class TTTLearnerVPA<I> extends OPLearnerVPA<I> {
             }
         }
 
+        final State<HypLoc<I>> result;
         if (lastDet < suffix.length()) {
-            determinize(lastDetState.determinize(), suffix.subWord(lastDet));
+            result = determinize(lastDetState.determinize(), suffix.subWord(lastDet));
+        } else {
+            result = lastDetState.determinize();
         }
-        DeterministicAcceptorTS<State<HypLoc<I>>, I> semantics = hypothesis.getSemantics();
-        return semantics.getSuccessor(baseState, suffix);
+        return result;
     }
 
     @Override
@@ -621,7 +623,7 @@ public class TTTLearnerVPA<I> extends OPLearnerVPA<I> {
         initializeLocation(newLoc);
     }
 
-    protected void determinize(State<HypLoc<I>> state, Word<I> suffix) {
+    protected State<HypLoc<I>> determinize(State<HypLoc<I>> state, Word<I> suffix) {
         DeterministicAcceptorTS<State<HypLoc<I>>, I> semantics = hypothesis.getSemantics();
         State<HypLoc<I>> curr = state;
         for (I sym : suffix) {
@@ -634,6 +636,7 @@ public class TTTLearnerVPA<I> extends OPLearnerVPA<I> {
             }
             curr = semantics.getSuccessor(curr, sym);
         }
+        return curr;
     }
 
     private static final class SplitQuery<I> extends Query<I, Boolean> {

@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 * The archetype `de.learnlib.archtypes:basic` has been removed.
 
+### Fixed
+
+* Fixed a bug in the `ttt-vpa` learner when traversing potentially non-finalized transitions during counterexample analysis.
+
 
 ## [19.0.0] - 2026-08-12
 
