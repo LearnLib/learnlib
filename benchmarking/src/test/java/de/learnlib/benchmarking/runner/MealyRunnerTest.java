@@ -31,7 +31,7 @@ public class MealyRunnerTest extends AbstractRunnerTest<MealySpecification> {
 
     @Factory(dataProvider = "configs")
     public MealyRunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -42,11 +42,6 @@ public class MealyRunnerTest extends AbstractRunnerTest<MealySpecification> {
     @Override
     protected Type getType() {
         return Type.MEALY;
-    }
-
-    @Override
-    protected String getModel() {
-        return MealyLearnerTest.MODEL;
     }
 
     @Override

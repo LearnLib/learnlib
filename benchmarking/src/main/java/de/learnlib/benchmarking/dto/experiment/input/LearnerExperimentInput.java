@@ -16,9 +16,10 @@
 package de.learnlib.benchmarking.dto.experiment.input;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.factory.option.Format;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
 
 @Json
 @Import(EQOConfig.class)
-public record LearnerExperimentInput(String model, EQOConfig eqoConfig) {}
+public record LearnerExperimentInput(String model, Format modelFormat, EQOConfig eqoConfig) {}

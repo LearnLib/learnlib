@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.util.service;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
@@ -24,7 +23,9 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.ParserFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
@@ -35,7 +36,7 @@ import net.automatalib.alphabet.VPAlphabet;
 import net.automatalib.automaton.vpa.OneSEVPA;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
-import net.automatalib.serialization.json.OneSEVPASerializationProvider;
+import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
 import net.automatalib.util.automaton.vpa.OneSEVPAs;
@@ -47,10 +48,7 @@ public class ModelServiceVPA
     private final JsonType<VPAInputs> alphabetParser;
     private final JsonType<OneSEVPASpecification> hypothesisParser;
 
-    public ModelServiceVPA(JsonType<EQOConfig> eqoSerializer,
-                           JsonType<VPAInputs> alphabetParser,
-                           JsonType<OneSEVPASpecification> hypothesisParser) {
-        super(Path.of("vpa"), eqoSerializer);
+    public ModelServiceVPA(JsonType<VPAInputs> alphabetParser, JsonType<OneSEVPASpecification> hypothesisParser) {
         this.alphabetParser = alphabetParser;
         this.hypothesisParser = hypothesisParser;
     }
@@ -79,7 +77,8 @@ public class ModelServiceVPA
     @Override
     public Runnable createExperimentRunner(EntityManagerFactory emf,
                                            DBRunnerExperiment experiment,
-                                           EQOConfig eqoConfig, Learner learner) {
+                                           EQOConfig eqoConfig,
+                                           Learner learner) {
         return new RunnerJob<>(experiment,
                                readFromPath(experiment),
                                getAlphabet(experiment),
@@ -101,8 +100,8 @@ public class ModelServiceVPA
     }
 
     @Override
-    public VPAInputs getInputs(String model) throws IOException, FormatException {
-        return new VPAInputs((VPAlphabet<String>) readVPA(model).alphabet);
+    public VPAInputs getInputs(String model, Format format) throws IOException, FormatException {
+        return new VPAInputs((VPAlphabet<String>) readVPA(model, format).alphabet);
     }
 
     @Override
@@ -111,13 +110,16 @@ public class ModelServiceVPA
     }
 
     @Override
-    public InputModelData<String, ? extends OneSEVPA<?, String>> readFromPath(String path)
-            throws IOException, FormatException {
-        return readVPA(path);
+    protected InputModelDeserializer<String, OneSEVPA<?, String>> getDeserializer(Format format) {
+        return getParser(format);
     }
 
-    public static InputModelData<String, ? extends OneSEVPA<?, String>> readVPA(String path)
+    public static InputModelData<String, ? extends OneSEVPA<?, String>> readVPA(String path, Format format)
             throws IOException, FormatException {
-        return OneSEVPASerializationProvider.getInstance().readModel(ROOT.resolve(path).toFile());
+        return getParser(format).readModel(ROOT.resolve(path).toFile());
+    }
+
+    private static InputModelDeserializer<String, OneSEVPA<?, String>> getParser(Format format) {
+        return ParserFactory.getVPADeserializer(format);
     }
 }

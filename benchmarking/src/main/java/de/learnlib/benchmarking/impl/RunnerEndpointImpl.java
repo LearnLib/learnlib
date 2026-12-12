@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.impl;
 
 import java.io.IOException;
-import java.time.ZonedDateTime;
 
 import de.learnlib.benchmarking.api.RunnerEndpoint;
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
@@ -24,6 +23,7 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment.Status;
 import de.learnlib.benchmarking.util.filter.Transactional;
 import de.learnlib.benchmarking.util.runner.RunnerManager;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Type;
 import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
@@ -47,12 +47,13 @@ public class RunnerEndpointImpl implements RunnerEndpoint {
     @Override
     @Transactional
     public long createExperiment(RunnerExperimentInput data) throws IOException, FormatException {
-        final String model = data.model();
         final Type type = data.type();
+        final String model = data.model();
+        final Format format = data.modelFormat();
         final DBRunnerExperiment experiment = new DBRunnerExperiment(type,
                                                                      model,
-                                                                     ZonedDateTime.now(),
-                                                                     runnerManager.inputsAsJson(type, model),
+                                                                     format,
+                                                                     runnerManager.inputsAsJson(type, model, format),
                                                                      Status.RUNNING);
         @SuppressWarnings("PMD.CloseResource") // this call doesn't open a new resource
         final EntityManager em = entityManager.get();

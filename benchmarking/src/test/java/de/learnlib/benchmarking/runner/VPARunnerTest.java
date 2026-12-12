@@ -35,7 +35,7 @@ public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
 
     @Factory(dataProvider = "configs")
     public VPARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, VPALearnerTest.MODEL, VPALearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -47,11 +47,6 @@ public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
     @Override
     protected Type getType() {
         return Type.VPA;
-    }
-
-    @Override
-    protected String getModel() {
-        return VPALearnerTest.MODEL;
     }
 
     @Override

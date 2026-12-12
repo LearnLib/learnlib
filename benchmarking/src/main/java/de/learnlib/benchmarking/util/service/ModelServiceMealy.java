@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.util.service;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
@@ -24,7 +23,9 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.ParserFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
@@ -35,7 +36,7 @@ import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.transducer.MealyMachine;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
-import net.automatalib.serialization.dot.DOTParsers;
+import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import net.automatalib.util.automaton.Automata;
@@ -48,10 +49,7 @@ public class ModelServiceMealy
     private final JsonType<RegularInputs> alphabetParser;
     private final JsonType<MealySpecification> hypothesisParser;
 
-    public ModelServiceMealy(JsonType<EQOConfig> eqoSerializer,
-                             JsonType<RegularInputs> alphabetParser,
-                             JsonType<MealySpecification> hypothesisParser) {
-        super(Path.of("mealy"), eqoSerializer);
+    public ModelServiceMealy(JsonType<RegularInputs> alphabetParser, JsonType<MealySpecification> hypothesisParser) {
         this.alphabetParser = alphabetParser;
         this.hypothesisParser = hypothesisParser;
     }
@@ -106,8 +104,8 @@ public class ModelServiceMealy
     }
 
     @Override
-    public RegularInputs getInputs(String model) throws IOException, FormatException {
-        return new RegularInputs(readMealy(model).alphabet);
+    public RegularInputs getInputs(String model, Format format) throws IOException, FormatException {
+        return new RegularInputs(readMealy(model, format).alphabet);
     }
 
     @Override
@@ -118,13 +116,18 @@ public class ModelServiceMealy
     }
 
     @Override
-    public InputModelData<String, ? extends MealyMachine<?, String, ?, String>> readFromPath(String path)
-            throws IOException, FormatException {
-        return readMealy(path);
+    protected InputModelDeserializer<String, MealyMachine<?, String, ?, String>> getDeserializer(Format format) {
+        return getParser(format);
     }
 
-    public static InputModelData<String, ? extends MealyMachine<?, String, ?, String>> readMealy(String path)
+    public static InputModelData<String, ? extends MealyMachine<?, String, ?, String>> readMealy(String path,
+                                                                                                 Format format)
             throws IOException, FormatException {
-        return DOTParsers.mealy().readModel(ROOT.resolve(path).toFile());
+        return getParser(format).readModel(ROOT.resolve(path).toFile());
     }
+
+    private static InputModelDeserializer<String, MealyMachine<?, String, ?, String>> getParser(Format format) {
+        return ParserFactory.getMealyDeserializer(format);
+    }
+
 }

@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.util.service.ModelServiceMealy;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle.MealyEquivalenceOracle;
 import de.learnlib.query.DefaultQuery;
@@ -48,11 +49,12 @@ public class MealyLearnerTest
         extends AbstractLearnerTest<MealyMachine<?, String, ?, String>, MealySpecification, Alphabet<String>, RegularExperimentOutput> {
 
     public static final String MODEL = "mealy/CoffeeMealyMachine.dot";
+    public static final Format FORMAT = Format.DOT;
     public static final InputModelData<String, ? extends MealyMachine<?, String, ?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceMealy.readMealy(MODEL);
+            DATA = ModelServiceMealy.readMealy(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -60,7 +62,7 @@ public class MealyLearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validMealyLearners")
     public MealyLearnerTest(Learner learner) {
-        super(learner, MODEL, DATA.alphabet);
+        super(learner, MODEL, FORMAT, DATA.alphabet);
     }
 
     @Override
@@ -72,14 +74,14 @@ public class MealyLearnerTest
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
-        return endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, config));
+        return endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, FORMAT, config));
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
-        return endpoint.createExperiment(new TesterExperimentInput(MODEL, Learner.TTT));
+        return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 
     @Override

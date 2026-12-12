@@ -31,7 +31,7 @@ public class NFARunnerTest extends AbstractRunnerTest<NFASpecification> {
 
     @Factory(dataProvider = "configs")
     public NFARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, NFALearnerTest.MODEL, NFALearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -42,11 +42,6 @@ public class NFARunnerTest extends AbstractRunnerTest<NFASpecification> {
     @Override
     protected Type getType() {
         return Type.NFA;
-    }
-
-    @Override
-    protected String getModel() {
-        return NFALearnerTest.MODEL;
     }
 
     @Override

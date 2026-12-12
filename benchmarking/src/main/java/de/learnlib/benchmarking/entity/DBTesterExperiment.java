@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.entity;
 
 import java.time.ZonedDateTime;
 
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import jakarta.persistence.Entity;
@@ -41,12 +42,8 @@ public class DBTesterExperiment extends AbstractDBExperiment {
     @Enumerated(EnumType.STRING)
     private Learner learner;
 
-    public DBTesterExperiment(Type type,
-                              String model,
-                              ZonedDateTime timestamp,
-                              String alphabetAsJson,
-                              Learner learner) {
-        super(type, model, timestamp, alphabetAsJson, new DBStatistics());
+    public DBTesterExperiment(Type type, String model, Format modelFormat, String alphabetAsJson, Learner learner) {
+        super(type, model, modelFormat, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
         this.learner = learner;
     }
 

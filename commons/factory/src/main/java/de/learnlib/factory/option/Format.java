@@ -15,10 +15,11 @@
  */
 package de.learnlib.factory.option;
 
-public enum Output {
+public enum Format {
     AUT,
     BA,
     DOT,
+    JSON,
     LEARNLIBV2,
     MATA,
     TAF,

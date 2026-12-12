@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.entity;
 
 import java.time.ZonedDateTime;
 
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Type;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -41,6 +42,9 @@ public abstract class AbstractDBExperiment extends DBIdentified {
     private Type type;
 
     private String model;
+
+    @Enumerated(EnumType.STRING)
+    private Format modelFormat;
 
     private ZonedDateTime timestamp;
 

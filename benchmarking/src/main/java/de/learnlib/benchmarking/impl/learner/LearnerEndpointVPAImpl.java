@@ -62,7 +62,7 @@ public class LearnerEndpointVPAImpl
     @Override
     @Transactional
     public VisiblyExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
-        final VPAInputs inputs = modelServiceVPA.getInputs(data.model());
+        final VPAInputs inputs = modelServiceVPA.getInputs(data.model(), data.modelFormat());
         return super.createExperiment(data, inputs);
     }
 

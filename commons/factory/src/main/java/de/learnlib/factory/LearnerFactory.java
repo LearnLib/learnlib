@@ -75,7 +75,7 @@ public final class LearnerFactory {
             case RIVEST_SCHAPIRE -> RivestSchapireDFAAdapter::new;
             case TTT -> TTTLearnerDFAAdapter::new;
             case TTT_LAMBDA -> TTTLambdaDFAAdapter::new;
-            default -> throw new UnsupportedCombinationException(learner, Type.DFA);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(learner, Type.DFA));
         };
     }
 
@@ -91,7 +91,7 @@ public final class LearnerFactory {
             case SPARSE -> SparseLearnerAdapter::new;
             case TTT -> TTTLearnerMealyAdapter::new;
             case TTT_LAMBDA -> TTTLambdaMealyAdapter::new;
-            default -> throw new UnsupportedCombinationException(learner, Type.MEALY);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(learner, Type.MEALY));
         };
     }
 
@@ -99,7 +99,7 @@ public final class LearnerFactory {
         return switch (learner) {
             case ADT -> ADTLearner::new;
             case L_SHARP -> LSharpMealy::new;
-            default -> throw new UnsupportedCombinationException(learner, Type.MEALY);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(learner, Type.MEALY));
         };
     }
 
@@ -107,7 +107,7 @@ public final class LearnerFactory {
         if (learner == Learner.NL_STAR) {
             return NLStarLearner::new;
         }
-        throw new UnsupportedCombinationException(learner, Type.NFA);
+        throw new UnsupportedCombinationException(buildErrorMsg(learner, Type.NFA));
     }
 
     public static <I> PresetConstructor<ProceduralInputAlphabet<I>, SBA<?, I>, I, Boolean> getSBALearner(Learner learner) {
@@ -132,14 +132,11 @@ public final class LearnerFactory {
                     (alphabet, mqo) -> new OPLearnerVPABuilder<I>().withAlphabet(alphabet).withOracle(mqo).create();
             case TTT ->
                     (alphabet, mqo) -> new TTTLearnerVPABuilder<I>().withAlphabet(alphabet).withOracle(mqo).create();
-            default -> throw new UnsupportedCombinationException(learner, Type.VPA);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(learner, Type.VPA));
         };
     }
 
-    private static final class UnsupportedCombinationException extends IllegalArgumentException {
-
-        UnsupportedCombinationException(Learner learner, Type type) {
-            super(String.format("Learner '%s' does not support type '%s'", learner, type));
-        }
+    private static String buildErrorMsg(Learner learner, Type type) {
+        return String.format("Learner '%s' does not support type '%s'", learner, type);
     }
 }

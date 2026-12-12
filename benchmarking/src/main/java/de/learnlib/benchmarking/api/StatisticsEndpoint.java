@@ -21,7 +21,7 @@ import io.avaje.http.api.Path;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Path("statistics")
-@SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be function due to generated subclasses
+@SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be functional due to generated subclasses
 public interface StatisticsEndpoint {
 
     @Get("{id}")

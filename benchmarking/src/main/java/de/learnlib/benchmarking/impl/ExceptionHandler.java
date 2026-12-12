@@ -20,6 +20,7 @@ import java.net.HttpURLConnection;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.factory.UnsupportedCombinationException;
 import io.avaje.http.api.Controller;
 import io.avaje.http.api.MediaType;
 import io.avaje.http.api.Produces;
@@ -36,6 +37,12 @@ public class ExceptionHandler {
     @io.avaje.http.api.ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
     public String exceptionCtx(TypeMismatchException ex) {
+        return ex.getMessage();
+    }
+
+    @io.avaje.http.api.ExceptionHandler
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
+    public String exceptionCtx(UnsupportedCombinationException ex) {
         return ex.getMessage();
     }
 

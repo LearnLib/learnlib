@@ -36,7 +36,7 @@ public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
 
     @Factory(dataProvider = "configs")
     public SPARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, SPALearnerTest.MODEL, SPALearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -47,11 +47,6 @@ public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
     @Override
     protected Type getType() {
         return Type.SPA;
-    }
-
-    @Override
-    protected String getModel() {
-        return SPALearnerTest.MODEL;
     }
 
     @Override

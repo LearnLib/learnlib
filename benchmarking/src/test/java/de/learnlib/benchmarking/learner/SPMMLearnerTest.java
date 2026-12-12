@@ -35,6 +35,7 @@ import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -57,11 +58,12 @@ public class SPMMLearnerTest
         extends AbstractLearnerTest<SPMM<?, String, ?, String>, SPMMSpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
 
     public static final String MODEL = "spmm/palindrome.json";
+    public static final Format FORMAT = Format.JSON;
     public static final InputModelData<String, ? extends SPMM<?, String, ?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceSPMM.readSPMM(MODEL);
+            DATA = ModelServiceSPMM.readSPMM(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -69,7 +71,7 @@ public class SPMMLearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validSPMMLearners")
     public SPMMLearnerTest(Learner learner) {
-        super(learner, MODEL, (ProceduralInputAlphabet<String>) DATA.alphabet);
+        super(learner, MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
     }
 
     @BeforeClass
@@ -86,14 +88,17 @@ public class SPMMLearnerTest
     protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointSPA.class);
-        return endpoint.createExperiment(new LearnerExperimentInput(SPALearnerTest.MODEL, config));
+        return endpoint.createExperiment(new LearnerExperimentInput(SPALearnerTest.MODEL,
+                                                                    SPALearnerTest.FORMAT,
+                                                                    config));
     }
 
     @Override
     protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
-        var experiment = endpoint.createExperiment(new RunnerExperimentInput(Type.SPMM, MODEL, Learner.TTT, config));
+        var experiment =
+                endpoint.createExperiment(new RunnerExperimentInput(Type.SPMM, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,
                                               new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
     }

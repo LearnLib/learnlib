@@ -27,8 +27,8 @@ import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.cli.option.Options;
 import de.learnlib.factory.EQOFactory.EQOCreator;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
-import de.learnlib.factory.option.Output;
 import de.learnlib.logging.Category;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.statistic.Statistics;
@@ -53,13 +53,13 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
     private final BiFunction<Options, ? super A, OR> mqoCreator;
     private final Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator;
     private final EQOCreator<M, I, D, OR> eqoCreator;
-    private final Function<Output, InputModelSerializer<I, M>> serializerCreator;
+    private final Function<Format, InputModelSerializer<I, M>> serializerCreator;
 
     public AbstractRunner(Function<Options, A> alphabetCreator,
                           BiFunction<Options, ? super A, OR> mqoCreator,
                           Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator,
                           EQOCreator<M, I, D, OR> eqoCreator,
-                          Function<Output, InputModelSerializer<I, M>> serializerCreator) {
+                          Function<Format, InputModelSerializer<I, M>> serializerCreator) {
         this.alphabetCreator = alphabetCreator;
         this.mqoCreator = mqoCreator;
         this.learnerCreator = learnerCreator;

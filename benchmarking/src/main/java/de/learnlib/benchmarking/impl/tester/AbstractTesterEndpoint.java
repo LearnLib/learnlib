@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.impl.tester;
 
 import java.io.IOException;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,10 +33,11 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.concept.SuffixOutput;
+import net.automatalib.ts.simple.SimpleTS;
 import net.automatalib.word.Word;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, D, EQOUT, SPEC, IN, EXPOUT extends ExperimentOutput> {
+public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, D>, D, EQOUT, SPEC, IN, EXPOUT extends ExperimentOutput> {
 
     private final Provider<EntityManager> entityManager;
     private final RunnerManager runnerManager;
@@ -65,7 +65,7 @@ public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, 
         final String model = data.model();
         final DBTesterExperiment experiment = new DBTesterExperiment(type,
                                                                      model,
-                                                                     ZonedDateTime.now(),
+                                                                     data.modelFormat(),
                                                                      alphabetSerializer.toJson(inputs),
                                                                      data.learner());
 

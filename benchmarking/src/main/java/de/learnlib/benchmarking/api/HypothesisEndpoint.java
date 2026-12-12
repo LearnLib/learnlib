@@ -64,7 +64,7 @@ public interface HypothesisEndpoint<HYP> {
     @Post("{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
     @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the type of the experiment does not match the hypothesis type")
+                     description = "if the type of the experiment model does not match the hypothesis type")
     boolean testEquivalence(long id, HYP hypothesis) throws IOException, FormatException;
 
 }

@@ -35,6 +35,7 @@ import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
 import de.learnlib.factory.option.EQOParams;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import io.avaje.http.client.HttpException;
 import io.avaje.jex.http.HttpStatus;
@@ -74,6 +75,8 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     protected abstract String getModel();
 
+    protected abstract Format getFormat();
+
     protected abstract Collection<String> getInputs();
 
     protected abstract SPEC getInitialHypothesis() throws IOException, FormatException;
@@ -90,7 +93,8 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     @Test
     public void testCreateExperiment() throws IOException, FormatException {
-        var experiment = testerEndpointModel.createExperiment(new TesterExperimentInput(getModel(), Learner.TTT));
+        var experiment =
+                testerEndpointModel.createExperiment(new TesterExperimentInput(getModel(), getFormat(), Learner.TTT));
 
         Assert.assertNotNull(experiment);
         Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(getInputs()));
@@ -111,6 +115,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     @Test(dependsOnMethods = "testCreateExperiment")
     public void testKindMismatch() throws IOException, FormatException {
         var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(getModel(),
+                                                                                            getFormat(),
                                                                                             new EQOConfig(Collections.emptyList(),
                                                                                                           new EQOParams())));
 

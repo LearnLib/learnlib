@@ -27,7 +27,7 @@ import net.automatalib.exception.FormatException;
  * The endpoint for all experiment related requests.
  */
 @Path("run")
-@SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be function due to generated subclasses
+@SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be functional due to generated subclasses
 public interface RunnerEndpoint {
 
     @Post

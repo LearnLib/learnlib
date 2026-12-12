@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.util.service.ModelServiceNFA;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.query.DefaultQuery;
@@ -49,11 +50,12 @@ public class NFALearnerTest
         extends AbstractLearnerTest<NFA<?, String>, NFASpecification, Alphabet<String>, RegularExperimentOutput> {
 
     public static final String MODEL = "dfa/AngluinDFA.dot";
+    public static final Format FORMAT = Format.DOT;
     public static final InputModelData<String, ? extends NFA<?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceNFA.readNFA(MODEL);
+            DATA = ModelServiceNFA.readNFA(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -61,7 +63,7 @@ public class NFALearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validNFALearners")
     public NFALearnerTest(Learner learner) {
-        super(learner, MODEL, DATA.alphabet);
+        super(learner, MODEL, FORMAT, DATA.alphabet);
     }
 
     @Override
@@ -73,14 +75,14 @@ public class NFALearnerTest
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
-        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL, config));
+        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, config));
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
-        return endpoint.createExperiment(new TesterExperimentInput(MODEL, Learner.TTT));
+        return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 
     @Override

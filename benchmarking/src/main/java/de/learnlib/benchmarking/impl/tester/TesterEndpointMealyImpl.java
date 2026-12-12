@@ -70,7 +70,7 @@ public class TesterEndpointMealyImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException, FormatException {
-        final RegularInputs inputs = modelServiceMealy.getInputs(data.model());
+        final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.modelFormat());
         return super.createExperiment(data, inputs);
     }
 

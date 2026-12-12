@@ -21,8 +21,8 @@ import java.util.function.Function;
 import de.learnlib.cli.option.Options;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
-import de.learnlib.factory.option.Output;
 import de.learnlib.filter.statistic.oracle.CounterOracle;
 import de.learnlib.oracle.MembershipOracle;
 import net.automatalib.alphabet.Alphabet;
@@ -37,7 +37,7 @@ public class PresetRunner<A extends Alphabet<I>, M extends SimpleTS<?, I> & Fini
                         BiFunction<Options, ? super A, MembershipOracle<I, D>> mqoCreator,
                         Function<Learner, Constructor<A, M, I, D, MembershipOracle<I, D>>> learnerCreator,
                         EQOFactory.EQOCreator<M, I, D, MembershipOracle<I, D>> eqoCreator,
-                        Function<Output, InputModelSerializer<I, M>> serializerCreator) {
+                        Function<Format, InputModelSerializer<I, M>> serializerCreator) {
         super(alphabetCreator, mqoCreator, learnerCreator, eqoCreator, serializerCreator);
     }
 

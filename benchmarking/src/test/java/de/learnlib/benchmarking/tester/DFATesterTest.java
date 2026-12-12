@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
 import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
 import de.learnlib.benchmarking.learner.DFALearnerTest;
+import de.learnlib.factory.option.Format;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.DFASpecification;
@@ -59,6 +60,11 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     @Override
     protected String getModel() {
         return DFALearnerTest.MODEL;
+    }
+
+    @Override
+    protected Format getFormat() {
+        return DFALearnerTest.FORMAT;
     }
 
     @Override

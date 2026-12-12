@@ -36,7 +36,7 @@ public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
 
     @Factory(dataProvider = "configs")
     public SPMMRunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, SPMMLearnerTest.MODEL, SPMMLearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -47,11 +47,6 @@ public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
     @Override
     protected Type getType() {
         return Type.SPMM;
-    }
-
-    @Override
-    protected String getModel() {
-        return SPMMLearnerTest.MODEL;
     }
 
     @Override

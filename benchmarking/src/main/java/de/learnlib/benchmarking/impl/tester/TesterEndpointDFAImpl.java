@@ -69,7 +69,7 @@ public class TesterEndpointDFAImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException, FormatException {
-        RegularInputs inputs = modelServiceDFA.getInputs(data.model());
+        RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.modelFormat());
         return super.createExperiment(data, inputs);
     }
 

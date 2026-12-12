@@ -34,6 +34,7 @@ import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -55,11 +56,12 @@ public class VPALearnerTest
         extends AbstractLearnerTest<OneSEVPA<?, String>, OneSEVPASpecification, VPAlphabet<String>, VisiblyExperimentOutput> {
 
     public static final String MODEL = "vpa/palindrome.json";
+    public static final Format FORMAT = Format.JSON;
     public static final InputModelData<String, ? extends OneSEVPA<?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceVPA.readVPA(MODEL);
+            DATA = ModelServiceVPA.readVPA(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -67,7 +69,7 @@ public class VPALearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validVPALearners")
     public VPALearnerTest(Learner learner) {
-        super(learner, MODEL, (VPAlphabet<String>) DATA.alphabet);
+        super(learner, MODEL, FORMAT, (VPAlphabet<String>) DATA.alphabet);
     }
 
     @Override
@@ -79,7 +81,9 @@ public class VPALearnerTest
     protected VisiblyExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
-        var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, config));
+        var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
+                                                                              DFALearnerTest.FORMAT,
+                                                                              config));
         return new VisiblyExperimentOutput(experiment.id(),
                                            new VPAInputs(experiment.alphabet().symbols().subList(0, 1),
                                                          experiment.alphabet().symbols().subList(1, 2),
@@ -90,7 +94,8 @@ public class VPALearnerTest
     protected VisiblyExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
-        var experiment = endpoint.createExperiment(new RunnerExperimentInput(Type.VPA, MODEL, Learner.TTT, config));
+        var experiment =
+                endpoint.createExperiment(new RunnerExperimentInput(Type.VPA, MODEL, FORMAT, Learner.TTT, config));
         return new VisiblyExperimentOutput(experiment, new VPAInputs((VPAlphabet<String>) DATA.alphabet));
     }
 

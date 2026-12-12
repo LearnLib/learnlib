@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.util.service;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
@@ -24,7 +23,9 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.ParserFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
@@ -35,7 +36,7 @@ import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.automaton.procedural.SPA;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
-import net.automatalib.serialization.json.SPASerializationProvider;
+import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.SPASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SPAs;
@@ -47,10 +48,8 @@ public class ModelServiceSPA
     private final JsonType<ProceduralInputs> alphabetParser;
     private final JsonType<SPASpecification> hypothesisParser;
 
-    public ModelServiceSPA(JsonType<EQOConfig> eqoSerializer,
-                           JsonType<ProceduralInputs> alphabetParser,
+    public ModelServiceSPA(JsonType<ProceduralInputs> alphabetParser,
                            JsonType<SPASpecification> hypothesisParser) {
-        super(Path.of("spa"), eqoSerializer);
         this.alphabetParser = alphabetParser;
         this.hypothesisParser = hypothesisParser;
     }
@@ -102,8 +101,8 @@ public class ModelServiceSPA
     }
 
     @Override
-    public ProceduralInputs getInputs(String model) throws IOException, FormatException {
-        return new ProceduralInputs((ProceduralInputAlphabet<String>) readSPA(model).alphabet);
+    public ProceduralInputs getInputs(String model, Format format) throws IOException, FormatException {
+        return new ProceduralInputs((ProceduralInputAlphabet<String>) readSPA(model, format).alphabet);
     }
 
     @Override
@@ -112,13 +111,16 @@ public class ModelServiceSPA
     }
 
     @Override
-    public InputModelData<String, ? extends SPA<?, String>> readFromPath(String path)
-            throws IOException, FormatException {
-        return readSPA(path);
+    protected InputModelDeserializer<String, SPA<?, String>> getDeserializer(Format format) {
+        return getParser(format);
     }
 
-    public static InputModelData<String, ? extends SPA<?, String>> readSPA(String path)
+    public static InputModelData<String, ? extends SPA<?, String>> readSPA(String path, Format format)
             throws IOException, FormatException {
-        return SPASerializationProvider.getInstance().readModel(ROOT.resolve(path).toFile());
+        return getParser(format).readModel(ROOT.resolve(path).toFile());
+    }
+
+    private static InputModelDeserializer<String, SPA<?, String>> getParser(Format format) {
+        return ParserFactory.getSPADeserializer(format);
     }
 }

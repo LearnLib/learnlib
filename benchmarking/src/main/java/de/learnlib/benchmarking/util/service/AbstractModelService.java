@@ -36,37 +36,34 @@ import de.learnlib.benchmarking.util.ForyService;
 import de.learnlib.benchmarking.util.LRUCache;
 import de.learnlib.benchmarking.util.SimCountOracle;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.query.DefaultQuery;
-import io.avaje.jsonb.JsonType;
 import jakarta.persistence.EntityManagerFactory;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.SuffixOutput;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
+import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.InputModelSerializer;
+import net.automatalib.ts.simple.SimpleTS;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D, A extends Alphabet<String>, IN, SPEC> {
+public abstract class AbstractModelService<M extends SimpleTS<?, String> & SuffixOutput<String, D>, D, A extends Alphabet<String>, IN, SPEC> {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractModelService.class);
     private static final int POOL_SIZE = 64;
     protected static final Path ROOT = Path.of(System.getProperty("de.learnlib.systems.root", "systems/"));
 
     private final Map<String, InputModelData<String, M>> cache;
-    private final JsonType<EQOConfig> eqoSerializer;
 
-    public AbstractModelService(Path prefix, JsonType<EQOConfig> eqoSerializer) {
+    public AbstractModelService() {
         this.cache = new ConcurrentHashMap<>(new LRUCache<>(POOL_SIZE));
-        this.eqoSerializer = eqoSerializer;
-
-        final Path startPath = ROOT.resolve(prefix);
-
-        try (Stream<Path> stream = Files.walk(startPath)) {
+        try (Stream<Path> stream = Files.walk(ROOT)) {
             stream.filter(Files::isRegularFile).map(ROOT::relativize).forEach(n -> LOGGER.info("Found model '{}'", n));
         } catch (IOException e) {
             LOGGER.error("Error while walking the directory", e);
@@ -76,12 +73,13 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
     public M readFromPath(AbstractDBExperiment experiment) {
 
         final String model = experiment.getModel();
-        InputModelData<String, ? extends M> entry = cache.get(model);
+        InputModelData<String, M> entry = cache.get(model);
 
         if (entry == null) {
+            final InputModelDeserializer<String, M> deserializer = getDeserializer(experiment.getModelFormat());
             try {
-                entry = readFromPath(model);
-                cache.put(model, new InputModelData<>(entry.model, entry.alphabet));
+                entry = deserializer.readModel(ROOT.resolve(model).toFile());
+                cache.put(model, entry);
             } catch (IOException | FormatException e) {
                 throw new ModelNotLoadableException(model, e);
             }
@@ -89,8 +87,6 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
         return entry.model;
     }
-
-    public abstract InputModelData<String, ? extends M> readFromPath(String path) throws IOException, FormatException;
 
     public SPEC hypToSpec(@Nullable AbstractDBExperiment experiment) throws IOException {
         if (experiment instanceof DBTesterExperiment testerExperiment) {
@@ -108,10 +104,6 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
     public abstract SPEC jsonToSpec(String json);
 
-    public EquivalenceOracle<M, String, D> getEQO(String eqoConfig, MembershipOracle<String, D> mqo) {
-        return getEQO(eqoSerializer.fromJson(eqoConfig), mqo);
-    }
-
     public abstract EquivalenceOracle<M, String, D> getEQO(EQOConfig eqoConfig, MembershipOracle<String, D> mqo);
 
     public abstract Runnable createExperimentRunner(EntityManagerFactory emf,
@@ -123,7 +115,8 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
     public void startLearner(DBTesterExperiment experiment) {
         final A alphabet = getAlphabet(experiment);
-        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor = getLearnerConstructor(experiment.getLearner());
+        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor =
+                getLearnerConstructor(experiment.getLearner());
         final SimCountOracle<M, String, D> mqo = new SimCountOracle<>(readFromPath(experiment));
         final LearningAlgorithm<M, String, D> learner = constructor.constructLearner(alphabet, mqo);
 
@@ -140,7 +133,8 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
     public M getHypothesis(DBTesterExperiment experiment) throws IOException {
         final A alphabet = getAlphabet(experiment);
-        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor = getLearnerConstructor(experiment.getLearner());
+        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor =
+                getLearnerConstructor(experiment.getLearner());
         final SimCountOracle<M, String, D> mqo = new SimCountOracle<>(readFromPath(experiment));
         final LearningAlgorithm<M, String, D> learner = constructor.constructLearner(alphabet, mqo);
 
@@ -155,7 +149,8 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
     public void refineHypothesis(DBTesterExperiment experiment, DefaultQuery<String, D> counterexample) {
         final A alphabet = getAlphabet(experiment);
-        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor = getLearnerConstructor(experiment.getLearner());
+        final Constructor<A, M, String, D, MembershipOracle<String, D>> constructor =
+                getLearnerConstructor(experiment.getLearner());
         final SimCountOracle<M, String, D> mqo = new SimCountOracle<>(readFromPath(experiment));
         final LearningAlgorithm<M, String, D> learner = constructor.constructLearner(alphabet, mqo);
 
@@ -179,9 +174,11 @@ public abstract class AbstractModelService<M extends SuffixOutput<String, D>, D,
 
     protected abstract A getAlphabet(AbstractDBExperiment experiment);
 
-    public abstract IN getInputs(String model) throws IOException, FormatException;
+    public abstract IN getInputs(String model, Format format) throws IOException, FormatException;
 
     protected abstract boolean testEquivalence(M sul, M hyp, A alphabet);
+
+    protected abstract InputModelDeserializer<String, M> getDeserializer(Format format);
 
     protected static class DummySerializer<I, M> implements InputModelSerializer<I, M> {
 

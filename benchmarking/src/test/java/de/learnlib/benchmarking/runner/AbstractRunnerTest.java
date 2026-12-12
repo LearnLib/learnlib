@@ -35,6 +35,7 @@ import de.learnlib.factory.option.EQOParams.RandomWpMethod;
 import de.learnlib.factory.option.EQOParams.WMethod;
 import de.learnlib.factory.option.EQOParams.WpMethod;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import io.avaje.http.client.HttpException;
@@ -48,6 +49,8 @@ import org.testng.annotations.Test;
 public abstract class AbstractRunnerTest<SPEC> {
 
     private final Learner learner;
+    private final String model;
+    private final Format format;
     private final EQOracle eqo;
 
     private StatisticsEndpoint statisticsEndpoint;
@@ -56,8 +59,10 @@ public abstract class AbstractRunnerTest<SPEC> {
 
     private long experimentId;
 
-    protected AbstractRunnerTest(Learner learner, EQOracle eqo) {
+    protected AbstractRunnerTest(Learner learner, String model, Format format, EQOracle eqo) {
         this.learner = learner;
+        this.model = model;
+        this.format = format;
         this.eqo = eqo;
     }
 
@@ -84,7 +89,7 @@ public abstract class AbstractRunnerTest<SPEC> {
         var config = buildConfig(eqo);
 
         this.experimentId =
-                runnerEndpoint.createExperiment(new RunnerExperimentInput(getType(), getModel(), learner, config));
+                runnerEndpoint.createExperiment(new RunnerExperimentInput(getType(), model, format, learner, config));
         Assert.assertTrue(experimentId > 0);
 
         try {
@@ -124,8 +129,6 @@ public abstract class AbstractRunnerTest<SPEC> {
     }
 
     protected abstract Type getType();
-
-    protected abstract String getModel();
 
     protected abstract HypothesisEndpoint<SPEC> getHypothesisEndpoint();
 

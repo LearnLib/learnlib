@@ -34,6 +34,7 @@ import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -55,11 +56,12 @@ public class SPALearnerTest
         extends AbstractLearnerTest<SPA<?, String>, SPASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
 
     public static final String MODEL = "spa/palindrome.json";
+    public static final Format FORMAT = Format.JSON;
     public static final InputModelData<String, ? extends SPA<?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceSPA.readSPA(MODEL);
+            DATA = ModelServiceSPA.readSPA(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -67,7 +69,7 @@ public class SPALearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validSPALearners")
     public SPALearnerTest(Learner learner) {
-        super(learner, MODEL, (ProceduralInputAlphabet<String>) DATA.alphabet);
+        super(learner, MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
     }
 
     @Override
@@ -79,7 +81,9 @@ public class SPALearnerTest
     protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
-        var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, config));
+        var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
+                                                                              DFALearnerTest.FORMAT,
+                                                                              config));
         return new ProceduralExperimentOutput(experiment.id(),
                                               new ProceduralInputs(experiment.alphabet().symbols().subList(0, 1),
                                                                    experiment.alphabet().symbols().subList(1, 2),
@@ -90,7 +94,8 @@ public class SPALearnerTest
     protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
-        var experiment = endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, Learner.TTT, config));
+        var experiment =
+                endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,
                                               new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
     }

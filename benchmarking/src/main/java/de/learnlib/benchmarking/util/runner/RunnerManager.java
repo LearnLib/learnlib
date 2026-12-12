@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.util.service.ModelServiceSBA;
 import de.learnlib.benchmarking.util.service.ModelServiceSPA;
 import de.learnlib.benchmarking.util.service.ModelServiceSPMM;
 import de.learnlib.benchmarking.util.service.ModelServiceVPA;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import io.avaje.jsonb.JsonType;
@@ -112,34 +113,34 @@ public class RunnerManager {
         EXECUTOR_SERVICE.submit(runnable);
     }
 
-    public String inputsAsJson(Type type, String model) throws IOException, FormatException {
+    public String inputsAsJson(Type type, String model, Format modelFormat) throws IOException, FormatException {
         return switch (type) {
             case DFA -> {
-                final RegularInputs dataDFA = modelServiceDFA.getInputs(model);
+                final RegularInputs dataDFA = modelServiceDFA.getInputs(model, modelFormat);
                 yield regularSerializer.toJson(dataDFA);
             }
             case NFA -> {
-                final RegularInputs dataNFA = modelServiceNFA.getInputs(model);
+                final RegularInputs dataNFA = modelServiceNFA.getInputs(model, modelFormat);
                 yield regularSerializer.toJson(dataNFA);
             }
             case MEALY -> {
-                final RegularInputs dataMealy = modelServiceMealy.getInputs(model);
+                final RegularInputs dataMealy = modelServiceMealy.getInputs(model, modelFormat);
                 yield regularSerializer.toJson(dataMealy);
             }
             case SBA -> {
-                final ProceduralInputs dataSBA = modelServiceSBA.getInputs(model);
+                final ProceduralInputs dataSBA = modelServiceSBA.getInputs(model, modelFormat);
                 yield proceduralSerializer.toJson(dataSBA);
             }
             case SPA -> {
-                final ProceduralInputs dataSPA = modelServiceSPA.getInputs(model);
+                final ProceduralInputs dataSPA = modelServiceSPA.getInputs(model, modelFormat);
                 yield proceduralSerializer.toJson(dataSPA);
             }
             case SPMM -> {
-                final ProceduralInputs dataSPMM = modelServiceSPMM.getInputs(model);
+                final ProceduralInputs dataSPMM = modelServiceSPMM.getInputs(model, modelFormat);
                 yield proceduralSerializer.toJson(dataSPMM);
             }
             case VPA -> {
-                final VPAInputs dataVPA = modelServiceVPA.getInputs(model);
+                final VPAInputs dataVPA = modelServiceVPA.getInputs(model, modelFormat);
                 yield vpaSerializer.toJson(dataVPA);
             }
         };

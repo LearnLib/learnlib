@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.entity;
 
 import java.time.ZonedDateTime;
 
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Type;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -42,8 +43,8 @@ public class DBRunnerExperiment extends AbstractDBExperiment {
     @Setter
     private String finalHypothesisAsJson;
 
-    public DBRunnerExperiment(Type type, String model, ZonedDateTime timestamp, String alphabetAsJson, Status status) {
-        super(type, model, timestamp, alphabetAsJson, new DBStatistics());
+    public DBRunnerExperiment(Type type, String model, Format modelFormat, String alphabetAsJson, Status status) {
+        super(type, model, modelFormat, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
         this.status = status;
     }
 

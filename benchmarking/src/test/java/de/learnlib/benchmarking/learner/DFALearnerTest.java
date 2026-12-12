@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.util.service.ModelServiceDFA;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle.DFAEquivalenceOracle;
 import de.learnlib.query.DefaultQuery;
@@ -48,11 +49,12 @@ public class DFALearnerTest
         extends AbstractLearnerTest<DFA<?, String>, DFASpecification, Alphabet<String>, RegularExperimentOutput> {
 
     public static final String MODEL = "dfa/AngluinDFA.dot";
+    public static final Format FORMAT = Format.DOT;
     public static final InputModelData<String, ? extends DFA<?, String>> DATA;
 
     static {
         try {
-            DATA = ModelServiceDFA.readDFA(MODEL);
+            DATA = ModelServiceDFA.readDFA(MODEL, FORMAT);
         } catch (IOException | FormatException e) {
             throw new RuntimeException(e);
         }
@@ -60,7 +62,7 @@ public class DFALearnerTest
 
     @Factory(dataProviderClass = Util.class, dataProvider = "validDFALearners")
     public DFALearnerTest(Learner learner) {
-        super(learner, MODEL, DATA.alphabet);
+        super(learner, MODEL, FORMAT, DATA.alphabet);
     }
 
     @Override
@@ -72,14 +74,14 @@ public class DFALearnerTest
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
-        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL, config));
+        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, config));
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
-        return endpoint.createExperiment(new TesterExperimentInput(MODEL, Learner.TTT));
+        return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 
     @Override

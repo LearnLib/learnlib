@@ -15,7 +15,6 @@
  */
 package de.learnlib.benchmarking.impl.learner;
 
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,9 +36,10 @@ import jakarta.persistence.EntityManager;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.SuffixOutput;
 import net.automatalib.serialization.InputModelData;
+import net.automatalib.ts.simple.SimpleTS;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>, D, IN, MQOUT, EQOUT, EXPOUT extends ExperimentOutput> {
+public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, D>, D, IN, MQOUT, EQOUT, EXPOUT extends ExperimentOutput> {
 
     private final Provider<EntityManager> entityManager;
     protected final AbstractModelService<M, D, ?, ?, ?> modelService;
@@ -68,7 +68,7 @@ public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>,
     protected EXPOUT createExperiment(LearnerExperimentInput data, IN alphabet) {
         final DBLearnerExperiment experiment = new DBLearnerExperiment(type,
                                                                        data.model(),
-                                                                       ZonedDateTime.now(),
+                                                                       data.modelFormat(),
                                                                        alphabetSerializer.toJson(alphabet),
                                                                        eqoSerializer.toJson(data.eqoConfig()));
 
@@ -124,7 +124,8 @@ public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>,
 
         final M sul = modelService.readFromPath(experiment);
         final SimCountOracle<M, String, D> mqo = new SimCountOracle<>(sul);
-        final EquivalenceOracle<M, String, D> eqo = modelService.getEQO(experiment.getEqoConfigAsJson(), mqo);
+        final EquivalenceOracle<M, String, D> eqo =
+                modelService.getEQO(eqoSerializer.fromJson(experiment.getEqoConfigAsJson()), mqo);
 
         final DefaultQuery<String, D> ce = eqo.findCounterExample(hyp, alphabet);
 

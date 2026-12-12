@@ -22,6 +22,7 @@ open module de.learnlib.common.factory {
     requires net.automatalib.serialization.aut;
     requires net.automatalib.serialization.ba;
     requires net.automatalib.serialization.dot;
+    requires net.automatalib.serialization.json;
     requires net.automatalib.serialization.learnlibv2;
     requires net.automatalib.serialization.mata;
     requires net.automatalib.serialization.saf;

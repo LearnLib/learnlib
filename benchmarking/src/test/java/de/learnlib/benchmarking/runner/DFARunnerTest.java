@@ -31,7 +31,7 @@ public class DFARunnerTest extends AbstractRunnerTest<DFASpecification> {
 
     @Factory(dataProvider = "configs")
     public DFARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, DFALearnerTest.MODEL, DFALearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -42,11 +42,6 @@ public class DFARunnerTest extends AbstractRunnerTest<DFASpecification> {
     @Override
     protected Type getType() {
         return Type.DFA;
-    }
-
-    @Override
-    protected String getModel() {
-        return DFALearnerTest.MODEL;
     }
 
     @Override

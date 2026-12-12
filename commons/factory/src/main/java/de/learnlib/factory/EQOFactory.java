@@ -186,7 +186,7 @@ public final class EQOFactory {
                 case RANDOM -> buildRandomWellMatchedOracle(eqoParams, mqo);
                 case SAMPLE -> buildSampleSetOracle(eqoParams, mqo);
                 case CLI -> buildCLIOracle(eqoParams, serializer, AcceptorOutputTransformer::new);
-                default -> throw new UnsupportedCombinationException(Type.SBA, e);
+                default -> throw new UnsupportedCombinationException(buildErrorMsg(Type.SBA, e));
             };
             chain.addOracle(eqo);
         }
@@ -213,7 +213,7 @@ public final class EQOFactory {
                 case RANDOM -> buildRandomWellMatchedOracle(eqoParams, mqo);
                 case SAMPLE -> buildSampleSetOracle(eqoParams, mqo);
                 case CLI -> buildCLIOracle(eqoParams, serializer, AcceptorOutputTransformer::new);
-                default -> throw new UnsupportedCombinationException(Type.SPA, e);
+                default -> throw new UnsupportedCombinationException(buildErrorMsg(Type.SPA, e));
             };
             chain.addOracle(eqo);
         }
@@ -236,7 +236,7 @@ public final class EQOFactory {
                 case RANDOM -> buildRandomWellMatchedOracle(eqoParams, mqo);
                 case SAMPLE -> buildSampleSetOracle(eqoParams, mqo);
                 case CLI -> buildCLIOracle(eqoParams, serializer, WordOutputTransformer::new);
-                default -> throw new UnsupportedCombinationException(Type.SPMM, e);
+                default -> throw new UnsupportedCombinationException(buildErrorMsg(Type.SPMM, e));
             };
             chain.addOracle(eqo);
         }
@@ -255,7 +255,7 @@ public final class EQOFactory {
                 case RANDOM -> buildRandomWellMatchedOracle(eqoParams, mqo);
                 case SAMPLE -> buildSampleSetOracle(eqoParams, mqo);
                 case CLI -> buildCLIOracle(eqoParams, serializer, AcceptorOutputTransformer::new);
-                default -> throw new UnsupportedCombinationException(Type.VPA, e);
+                default -> throw new UnsupportedCombinationException(buildErrorMsg(Type.VPA, e));
             };
             chain.addOracle(eqo);
         }
@@ -331,6 +331,10 @@ public final class EQOFactory {
         }
     }
 
+    private static String buildErrorMsg(Type type, EQOracle eqo) {
+        return String.format("Type '%s' does not support oracle '%s'", type, eqo);
+    }
+
     @FunctionalInterface
     public interface EQOCreator<M, I, D, OR> {
 
@@ -338,13 +342,6 @@ public final class EQOFactory {
                                           EQOParams eqoParams,
                                           OR oracle,
                                           InputModelSerializer<I, M> serializer);
-    }
-
-    private static final class UnsupportedCombinationException extends IllegalArgumentException {
-
-        UnsupportedCombinationException(Type type, EQOracle eqo) {
-            super(String.format("Type '%s' does not support oracle '%s'", type, eqo));
-        }
     }
 
     private abstract static class AbstractOutputTransformer<D>
@@ -370,7 +367,7 @@ public final class EQOFactory {
 
             if (split.length != 2) {
                 throw new IllegalArgumentException(String.format(
-                        "Output '%s' could not be split into two parts using '%s'.",
+                        "Format '%s' could not be split into two parts using '%s'.",
                         output,
                         outputSplitter.pattern()));
             }

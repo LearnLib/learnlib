@@ -36,6 +36,7 @@ import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOParams.RandomWpMethod;
 import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.query.Query;
@@ -55,15 +56,17 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
 
     private final Learner learner;
     private final String model;
+    private final Format format;
     private final A alphabet;
 
     private StatisticsEndpoint statisticsEndpoint;
     private LearnerEndpoint<?, ?, P, EXPOUT> learnerEndpoint;
     private EXPOUT experiment;
 
-    public AbstractLearnerTest(Learner learner, String model, A alphabet) {
+    public AbstractLearnerTest(Learner learner, String model, Format format, A alphabet) {
         this.learner = learner;
         this.model = model;
+        this.format = format;
         this.alphabet = alphabet;
     }
 
@@ -139,7 +142,7 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
     @Test(dataProvider = "params")
     public void testCreateExperiment(Learner learner) throws IOException, FormatException {
         var config = buildLearningConfig();
-        var experiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(model, config));
+        var experiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(model, format, config));
 
         Assert.assertNotNull(experiment);
         Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(alphabet));

@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.util.service;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
@@ -24,7 +23,9 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.ParserFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
@@ -35,7 +36,7 @@ import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.automaton.procedural.SPMM;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
-import net.automatalib.serialization.json.SPMMSerializationProvider;
+import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.SPMMSpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SPMMs;
@@ -48,10 +49,8 @@ public class ModelServiceSPMM
     private final JsonType<ProceduralInputs> alphabetParser;
     private final JsonType<SPMMSpecification> hypothesisParser;
 
-    public ModelServiceSPMM(JsonType<EQOConfig> eqoSerializer,
-                            JsonType<ProceduralInputs> alphabetParser,
+    public ModelServiceSPMM(JsonType<ProceduralInputs> alphabetParser,
                             JsonType<SPMMSpecification> hypothesisParser) {
-        super(Path.of("spmm"), eqoSerializer);
         this.alphabetParser = alphabetParser;
         this.hypothesisParser = hypothesisParser;
     }
@@ -103,8 +102,8 @@ public class ModelServiceSPMM
     }
 
     @Override
-    public ProceduralInputs getInputs(String model) throws IOException, FormatException {
-        return new ProceduralInputs((ProceduralInputAlphabet<String>) readSPMM(model).alphabet);
+    public ProceduralInputs getInputs(String model, Format format) throws IOException, FormatException {
+        return new ProceduralInputs((ProceduralInputAlphabet<String>) readSPMM(model, format).alphabet);
     }
 
     @Override
@@ -115,13 +114,16 @@ public class ModelServiceSPMM
     }
 
     @Override
-    public InputModelData<String, ? extends SPMM<?, String, ?, String>> readFromPath(String path)
-            throws IOException, FormatException {
-        return readSPMM(path);
+    protected InputModelDeserializer<String, SPMM<?, String, ?, String>> getDeserializer(Format format) {
+        return getParser(format);
     }
 
-    public static InputModelData<String, ? extends SPMM<?, String, ?, String>> readSPMM(String path)
+    public static InputModelData<String, ? extends SPMM<?, String, ?, String>> readSPMM(String path, Format format)
             throws IOException, FormatException {
-        return SPMMSerializationProvider.getInstance().readModel(ROOT.resolve(path).toFile());
+        return getParser(format).readModel(ROOT.resolve(path).toFile());
+    }
+
+    private static InputModelDeserializer<String, SPMM<?, String, ?, String>> getParser(Format format) {
+        return ParserFactory.getSPMMDeserializer(format);
     }
 }

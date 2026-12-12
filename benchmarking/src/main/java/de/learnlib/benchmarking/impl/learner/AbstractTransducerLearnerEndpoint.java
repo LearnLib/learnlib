@@ -27,9 +27,10 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.concept.SuffixOutput;
+import net.automatalib.ts.simple.SimpleTS;
 import net.automatalib.word.Word;
 
-public abstract class AbstractTransducerLearnerEndpoint<M extends SuffixOutput<String, Word<String>>, IN, EXPOUT extends ExperimentOutput>
+public abstract class AbstractTransducerLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, Word<String>>, IN, EXPOUT extends ExperimentOutput>
         extends AbstractLearnerEndpoint<M, Word<String>, IN, List<String>, TransducerResponseDTO, EXPOUT> {
 
     public AbstractTransducerLearnerEndpoint(Provider<EntityManager> entityManager,

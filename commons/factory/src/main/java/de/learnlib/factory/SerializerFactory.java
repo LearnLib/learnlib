@@ -17,7 +17,7 @@ package de.learnlib.factory;
 
 import java.io.DataOutput;
 
-import de.learnlib.factory.option.Output;
+import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Type;
 import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.fsa.NFA;
@@ -30,6 +30,13 @@ import net.automatalib.serialization.InputModelSerializer;
 import net.automatalib.serialization.aut.AUTWriter;
 import net.automatalib.serialization.ba.BAWriter;
 import net.automatalib.serialization.dot.DOTSerializationProvider;
+import net.automatalib.serialization.json.DFASerializationFactory;
+import net.automatalib.serialization.json.MealySerializationFactory;
+import net.automatalib.serialization.json.NFASerializationFactory;
+import net.automatalib.serialization.json.OneSEVPASerializationFactory;
+import net.automatalib.serialization.json.SBASerializationFactory;
+import net.automatalib.serialization.json.SPASerializationFactory;
+import net.automatalib.serialization.json.SPMMSerializationFactory;
 import net.automatalib.serialization.learnlibv2.LearnLibV2Serialization;
 import net.automatalib.serialization.mata.writer.MataNFAWriter;
 import net.automatalib.serialization.saf.SAFWriters;
@@ -41,17 +48,18 @@ public final class SerializerFactory {
         // prevent instantiation
     }
 
-    public static <I> InputModelSerializer<I, DFA<?, I>> getDFASerializer(Output format) {
+    public static <I> InputModelSerializer<I, DFA<?, I>> getDFASerializer(Format format) {
         final InputModelSerializer<I, ? super DFA<?, I>> dfaSerializer =
                 SerializerFactory.getDFASerializerInternal(format);
         return dfaSerializer::writeModel;
     }
 
-    private static <I> InputModelSerializer<I, ? super DFA<?, I>> getDFASerializerInternal(Output format) {
+    private static <I> InputModelSerializer<I, ? super DFA<?, I>> getDFASerializerInternal(Format format) {
         return switch (format) {
             case AUT -> new AUTWriter<>();
             case BA -> new BAWriter<>();
             case DOT -> DOTSerializationProvider.forAutomaton();
+            case JSON -> DFASerializationFactory.getWriter();
             case LEARNLIBV2 -> LearnLibV2Serialization.getInstance();
             case MATA -> new MataNFAWriter<>();
             case SAF -> SAFWriters.dfa();
@@ -59,64 +67,67 @@ public final class SerializerFactory {
         };
     }
 
-    public static <I> InputModelSerializer<I, MealyMachine<?, I, ?, String>> getMealySerializer(Output format) {
+    public static <I> InputModelSerializer<I, MealyMachine<?, I, ?, String>> getMealySerializer(Format format) {
         return switch (format) {
             case DOT -> DOTSerializationProvider.forAutomaton();
+            case JSON -> MealySerializationFactory.getWriter();
             case SAF -> SAFWriters.mealy(DataOutput::writeUTF);
             case TAF -> TAFWriters.mealy();
-            default -> throw new UnsupportedCombinationException(format, Type.MEALY);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.MEALY));
         };
     }
 
-    public static <I> InputModelSerializer<I, NFA<?, I>> getNFASerializer(Output format) {
+    public static <I> InputModelSerializer<I, NFA<?, I>> getNFASerializer(Format format) {
         final InputModelSerializer<I, ? super NFA<?, I>> nfaSerializer =
                 SerializerFactory.getNFASerializerInternal(format);
         return nfaSerializer::writeModel;
     }
 
-    private static <I> InputModelSerializer<I, ? super NFA<?, I>> getNFASerializerInternal(Output format) {
+    private static <I> InputModelSerializer<I, ? super NFA<?, I>> getNFASerializerInternal(Format format) {
         return switch (format) {
             case AUT -> new AUTWriter<>();
             case BA -> new BAWriter<>();
             case DOT -> DOTSerializationProvider.forAutomaton();
+            case JSON -> NFASerializationFactory.getWriter();
             case MATA -> new MataNFAWriter<>();
             case SAF -> SAFWriters.nfa();
-            default -> throw new UnsupportedCombinationException(format, Type.NFA);
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.NFA));
         };
     }
 
-    public static <I> InputModelSerializer<I, SBA<?, I>> getSBASerializer(Output format) {
-        if (format == Output.DOT) {
-            return DOTSerializationProvider.forGraphViewableInput();
-        }
-        throw new UnsupportedCombinationException(format, Type.SBA);
+    public static <I> InputModelSerializer<I, SBA<?, I>> getSBASerializer(Format format) {
+        return switch (format) {
+            case DOT -> DOTSerializationProvider.forGraphViewableInput();
+            case JSON -> SBASerializationFactory.getWriter();
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.SBA));
+        };
     }
 
-    public static <I> InputModelSerializer<I, SPA<?, I>> getSPASerializer(Output format) {
-        if (format == Output.DOT) {
-            return DOTSerializationProvider.forGraphViewableInput();
-        }
-        throw new UnsupportedCombinationException(format, Type.SPA);
+    public static <I> InputModelSerializer<I, SPA<?, I>> getSPASerializer(Format format) {
+        return switch (format) {
+            case DOT -> DOTSerializationProvider.forGraphViewableInput();
+            case JSON -> SPASerializationFactory.getWriter();
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.SPA));
+        };
     }
 
-    public static <I, O> InputModelSerializer<I, SPMM<?, I, ?, O>> getSPMMSerializer(Output format) {
-        if (format == Output.DOT) {
-            return DOTSerializationProvider.forGraphViewableInput();
-        }
-        throw new UnsupportedCombinationException(format, Type.SPMM);
+    public static <I, O> InputModelSerializer<I, SPMM<?, I, ?, O>> getSPMMSerializer(Format format) {
+        return switch (format) {
+            case DOT -> DOTSerializationProvider.forGraphViewableInput();
+            case JSON -> SPMMSerializationFactory.getWriter();
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.SPMM));
+        };
     }
 
-    public static <I> InputModelSerializer<I, OneSEVPA<?, I>> getVPASerializer(Output format) {
-        if (format == Output.DOT) {
-            return DOTSerializationProvider.forGraphViewableInput();
-        }
-        throw new UnsupportedCombinationException(format, Type.VPA);
+    public static <I> InputModelSerializer<I, OneSEVPA<?, I>> getVPASerializer(Format format) {
+        return switch (format) {
+            case DOT -> DOTSerializationProvider.forGraphViewableInput();
+            case JSON -> OneSEVPASerializationFactory.getWriter();
+            default -> throw new UnsupportedCombinationException(buildErrorMsg(format, Type.VPA));
+        };
     }
 
-    private static final class UnsupportedCombinationException extends IllegalArgumentException {
-
-        UnsupportedCombinationException(Output format, Type type) {
-            super(String.format("Type '%s' cannot be written into '%s' format", type, format));
-        }
+    private static String buildErrorMsg(Format format, Type type) {
+        return String.format("Type '%s' cannot be written into '%s' format", type, format);
     }
 }

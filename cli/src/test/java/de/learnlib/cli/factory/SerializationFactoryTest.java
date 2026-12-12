@@ -26,7 +26,7 @@ import de.learnlib.cli.ApplicationIT;
 import de.learnlib.cli.option.Options;
 import de.learnlib.cli.util.Util;
 import de.learnlib.factory.SerializerFactory;
-import de.learnlib.factory.option.Output;
+import de.learnlib.factory.option.Format;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.fsa.NFA;
@@ -49,6 +49,7 @@ public class SerializationFactoryTest {
     private static final String[] AUT_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fAUT"};
     private static final String[] BA_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fBA"};
     private static final String[] DOT_CMD = new String[] {ApplicationIT.STATELESS, "-sa"};
+    private static final String[] JSON_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fJSON"};
     private static final String[] LV2_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fLEARNLIBV2"};
     private static final String[] MATA_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fMATA"};
     private static final String[] SAF_CMD = new String[] {ApplicationIT.STATELESS, "-sa", "-fSAF"};
@@ -63,14 +64,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "dfa")
     private static Object[][] dfaConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/dfa.aut"};
                 case BA -> new Object[] {BA_CMD, "/ser/dfa.ba"};
                 case DOT -> new Object[] {DOT_CMD, "/ser/dfa.dot"};
+                case JSON -> new Object[] {JSON_CMD, "/ser/dfa.json"};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/dfa.lv2"};
                 case MATA -> new Object[] {MATA_CMD, "/ser/dfa.mata"};
                 case SAF -> new Object[] {SAF_CMD, "/ser/dfa.saf"};
@@ -93,14 +95,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "mealy")
     private static Object[][] mealyConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/mealy.aut", true};
                 case BA -> new Object[] {BA_CMD, "/ser/mealy.ba", true};
                 case DOT -> new Object[] {DOT_CMD, "/ser/mealy.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/mealy.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/mealy.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/mealy.mata", true};
                 case SAF -> new Object[] {SAF_CMD, "/ser/mealy.saf", false};
@@ -128,14 +131,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "nfa")
     private static Object[][] nfaConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/nfa.aut", false};
                 case BA -> new Object[] {BA_CMD, "/ser/nfa.ba", false};
                 case DOT -> new Object[] {DOT_CMD, "/ser/nfa.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/nfa.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/nfa.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/nfa.mata", false};
                 case SAF -> new Object[] {SAF_CMD, "/ser/nfa.saf", false};
@@ -163,14 +167,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "sba")
     private static Object[][] sbaConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/sba.aut", true};
                 case BA -> new Object[] {BA_CMD, "/ser/sba.ba", true};
                 case DOT -> new Object[] {DOT_CMD, "/ser/sba.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/sba.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/sba.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/sba.mata", true};
                 case SAF -> new Object[] {SAF_CMD, "/ser/sba.saf", true};
@@ -198,14 +203,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "spa")
     private static Object[][] spaConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/spa.aut", true};
                 case BA -> new Object[] {BA_CMD, "/ser/spa.ba", true};
                 case DOT -> new Object[] {DOT_CMD, "/ser/spa.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/spa.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/spa.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/spa.mata", true};
                 case SAF -> new Object[] {SAF_CMD, "/ser/spa.saf", true};
@@ -233,14 +239,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "spmm")
     private static Object[][] spmmConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/spmm.aut", true};
                 case BA -> new Object[] {BA_CMD, "/ser/spmm.ba", true};
                 case DOT -> new Object[] {DOT_CMD, "/ser/spmm.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/spmm.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/spmm.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/spmm.mata", true};
                 case SAF -> new Object[] {SAF_CMD, "/ser/spmm.saf", true};
@@ -268,14 +275,15 @@ public class SerializationFactoryTest {
 
     @DataProvider(name = "vpa")
     private static Object[][] vpaConfigs() {
-        final Object[][] result = new Object[Output.values().length][];
+        final Object[][] result = new Object[Format.values().length][];
 
         // use for-each loop + switch case to make compiler check for completeness
-        for (Output value : Output.values()) {
+        for (Format value : Format.values()) {
             result[value.ordinal()] = switch (value) {
                 case AUT -> new Object[] {AUT_CMD, "/ser/vpa.aut", true};
                 case BA -> new Object[] {BA_CMD, "/ser/vpa.ba", true};
                 case DOT -> new Object[] {DOT_CMD, "/ser/vpa.dot", false};
+                case JSON -> new Object[] {JSON_CMD, "/ser/vpa.json", false};
                 case LEARNLIBV2 -> new Object[] {LV2_CMD, "/ser/vpa.lv2", true};
                 case MATA -> new Object[] {MATA_CMD, "/ser/vpa.mata", true};
                 case SAF -> new Object[] {SAF_CMD, "/ser/vpa.saf", true};

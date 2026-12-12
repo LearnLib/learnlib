@@ -36,7 +36,7 @@ public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
 
     @Factory(dataProvider = "configs")
     public SBARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, oracle);
+        super(learner, SBALearnerTest.MODEL, SBALearnerTest.FORMAT, oracle);
     }
 
     @DataProvider(name = "configs")
@@ -47,11 +47,6 @@ public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
     @Override
     protected Type getType() {
         return Type.SBA;
-    }
-
-    @Override
-    protected String getModel() {
-        return SBALearnerTest.MODEL;
     }
 
     @Override

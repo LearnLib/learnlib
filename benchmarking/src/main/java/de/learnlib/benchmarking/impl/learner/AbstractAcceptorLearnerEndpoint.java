@@ -25,8 +25,9 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.concept.SuffixOutput;
+import net.automatalib.ts.simple.SimpleTS;
 
-public abstract class AbstractAcceptorLearnerEndpoint<M extends SuffixOutput<String, Boolean>, IN, EXPOUT extends ExperimentOutput>
+public abstract class AbstractAcceptorLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, Boolean>, IN, EXPOUT extends ExperimentOutput>
         extends AbstractLearnerEndpoint<M, Boolean, IN, Boolean, AcceptorResponseDTO, EXPOUT> {
 
     public AbstractAcceptorLearnerEndpoint(Provider<EntityManager> entityManager,

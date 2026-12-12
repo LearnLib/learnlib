@@ -63,7 +63,7 @@ public class LearnerEndpointSBAImpl
     @Transactional
     public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
             throws IOException, FormatException {
-        final ProceduralInputs inputs = modelServiceSBA.getInputs(data.model());
+        final ProceduralInputs inputs = modelServiceSBA.getInputs(data.model(), data.modelFormat());
         return super.createExperiment(data, inputs);
     }
 

@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
 import de.learnlib.benchmarking.dto.TransducerResponseDTO;
 import de.learnlib.benchmarking.learner.MealyLearnerTest;
+import de.learnlib.factory.option.Format;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.MealySpecification;
@@ -59,6 +60,11 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     @Override
     protected String getModel() {
         return MealyLearnerTest.MODEL;
+    }
+
+    @Override
+    protected Format getFormat() {
+        return MealyLearnerTest.FORMAT;
     }
 
     @Override
