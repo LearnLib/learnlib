@@ -21,8 +21,10 @@ import java.io.InputStream;
 import de.learnlib.testsupport.example.DefaultLearningExample.DefaultOneSEVPALearningExample;
 import net.automatalib.alphabet.VPAlphabet;
 import net.automatalib.automaton.vpa.OneSEVPA;
+import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
-import net.automatalib.serialization.json.OneSEVPASerializationProvider;
+import net.automatalib.serialization.InputModelDeserializer;
+import net.automatalib.serialization.json.OneSEVPASerializationFactory;
 
 public class ExamplePalindrome extends DefaultOneSEVPALearningExample<Character> {
 
@@ -32,14 +34,14 @@ public class ExamplePalindrome extends DefaultOneSEVPALearningExample<Character>
 
     public static ExamplePalindrome createExample() {
 
-        final OneSEVPASerializationProvider<Character> serializer =
-                OneSEVPASerializationProvider.getInstance(str -> str.charAt(0));
+        final InputModelDeserializer<Character, OneSEVPA<?, Character>> serializer =
+                OneSEVPASerializationFactory.getReader(str -> str.charAt(0));
 
         try (InputStream is = ExamplePalindrome.class.getResourceAsStream("/onesevpa/palindrome.json")) {
             assert is != null;
             InputModelData<Character, OneSEVPA<?, Character>> data = serializer.readModel(is);
             return new ExamplePalindrome((VPAlphabet<Character>) data.alphabet, data.model);
-        } catch (IOException e) {
+        } catch (IOException | FormatException e) {
             throw new IllegalStateException("Unable to load model", e);
         }
     }
