@@ -1,3 +1,18 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking.impl.learner;
 
 import java.time.ZonedDateTime;
@@ -8,18 +23,21 @@ import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
+import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
 import de.learnlib.benchmarking.util.SimCountOracle;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
 import de.learnlib.factory.option.Type;
+import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.query.DefaultQuery;
 import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
+import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.SuffixOutput;
 import net.automatalib.serialization.InputModelData;
-import org.jspecify.annotations.Nullable;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>, D, IN, MQOUT, EQOUT, EXPOUT extends ExperimentOutput> {
 
@@ -48,11 +66,11 @@ public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>,
     protected abstract EXPOUT toExperimentOutput(long id, IN alphabet);
 
     protected EXPOUT createExperiment(LearnerExperimentInput data, IN alphabet) {
-        final var experiment = new DBLearnerExperiment(type,
-                                                       data.model(),
-                                                       ZonedDateTime.now(),
-                                                       alphabetSerializer.toJson(alphabet),
-                                                       eqoSerializer.toJson(data.eqoConfig()));
+        final DBLearnerExperiment experiment = new DBLearnerExperiment(type,
+                                                                       data.model(),
+                                                                       ZonedDateTime.now(),
+                                                                       alphabetSerializer.toJson(alphabet),
+                                                                       eqoSerializer.toJson(data.eqoConfig()));
 
         entityManager.get().persist(experiment);
 
@@ -69,8 +87,8 @@ public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>,
             throw new TypeMismatchException();
         }
 
-        final var model = modelService.readFromPath(experiment);
-        final var statistics = experiment.getStatistics();
+        final M model = modelService.readFromPath(experiment);
+        final DBStatistics statistics = experiment.getStatistics();
 
         final int oldQueries = statistics.getNumberOfLearnerQueries();
         final int oldSymbols = statistics.getNumberOfLearnerSymbols();
@@ -101,20 +119,16 @@ public abstract class AbstractLearnerEndpoint<M extends SuffixOutput<String, D>,
             throw new TypeMismatchException();
         }
 
-        final var hyp = model.model;
-        final var alphabet = model.alphabet;
+        final M hyp = model.model;
+        final Alphabet<String> alphabet = model.alphabet;
 
-//        if (!Objects.equals(alphabet, alphabetSerializer.fromJson(experiment.getAlphabetAsJson()))) {
-//            throw new IllegalArgumentException("The provided hypothesis has a mismatching alphabet");
-//        }
+        final M sul = modelService.readFromPath(experiment);
+        final SimCountOracle<M, String, D> mqo = new SimCountOracle<>(sul);
+        final EquivalenceOracle<M, String, D> eqo = modelService.getEQO(experiment.getEqoConfigAsJson(), mqo);
 
-        var sul = modelService.readFromPath(experiment);
-        var mqo = new SimCountOracle<>(sul);
-        var eqo = modelService.getEQO(experiment.getEqoConfigAsJson(), mqo);
+        final DefaultQuery<String, D> ce = eqo.findCounterExample(hyp, alphabet);
 
-        var ce = eqo.findCounterExample(hyp, alphabet);
-
-        final var statistics = experiment.getStatistics();
+        final DBStatistics statistics = experiment.getStatistics();
         final int oldQueries = statistics.getNumberOfTesterQueries();
         final int oldSymbols = statistics.getNumberOfTesterSymbols();
         final int newQueries = mqo.getNumberOfQueries();

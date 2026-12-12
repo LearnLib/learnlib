@@ -285,6 +285,7 @@ limitations under the License.
         <eclipselink.version>5.0.2</eclipselink.version>
         <extra-enforcer-rules.version>1.10.0</extra-enforcer-rules.version>
         <fory.version>1.4.0</fory.version>
+        <jakarta-inject.version>2.0.1</jakarta-inject.version>
         <jaxb-api.version>2.3.1</jaxb-api.version>
         <groovy.version>6.0.0</groovy.version>
         <hsqldb.version>2.7.4</hsqldb.version>
@@ -741,8 +742,17 @@ limitations under the License.
             <!-- database -->
             <dependency>
                 <groupId>org.eclipse.persistence</groupId>
-                <artifactId>org.eclipse.persistence.jpa</artifactId>
+                <artifactId>org.eclipse.persistence.bom</artifactId>
                 <version>${eclipselink.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.persistence</groupId>
+                <artifactId>org.eclipse.persistence.dependencies</artifactId>
+                <version>${eclipselink.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.hsqldb</groupId>
@@ -800,6 +810,13 @@ limitations under the License.
                 <groupId>io.avaje</groupId>
                 <artifactId>avaje-json-core</artifactId>
                 <version>${avaje-jsonb.version}</version>
+            </dependency>
+
+            <!-- avaje-injection -->
+            <dependency>
+                <groupId>jakarta.inject</groupId>
+                <artifactId>jakarta.inject-api</artifactId>
+                <version>${jakarta-inject.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

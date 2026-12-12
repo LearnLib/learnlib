@@ -1,10 +1,27 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,8 +57,8 @@ public class ExistingConstraintSkipper implements SessionCustomizer {
                     if (sql != null) {
                         Matcher matcher = ADD_CONSTRAINT_PATTERN.matcher(sql);
                         if (matcher.find()) {
-                            String tableName = matcher.group(1).toUpperCase();
-                            String constraintName = matcher.group(2).toUpperCase();
+                            String tableName = matcher.group(1).toUpperCase(Locale.ROOT);
+                            String constraintName = matcher.group(2).toUpperCase(Locale.ROOT);
                             String key = tableName + "." + constraintName;
 
                             if (existingConstraints.contains(key)) {
@@ -76,11 +93,11 @@ public class ExistingConstraintSkipper implements SessionCustomizer {
              ResultSet rs = stmt.executeQuery(metadataSql)) {
 
             while (rs.next()) {
-                String table = rs.getString("TABLE_NAME").toUpperCase();
-                String constraint = rs.getString("CONSTRAINT_NAME").toUpperCase();
+                String table = rs.getString("TABLE_NAME").toUpperCase(Locale.ROOT);
+                String constraint = rs.getString("CONSTRAINT_NAME").toUpperCase(Locale.ROOT);
                 constraints.add(table + "." + constraint);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             session.getSessionLog().warning("Could not preload HSQLDB constraints: " + e.getMessage());
         }
         return constraints;

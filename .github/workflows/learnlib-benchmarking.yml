@@ -1,10 +1,14 @@
 name: learnlib-benchmarking
 
 on:
-  push:
-    branches: [ master ]
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+    branches:
+      - develop
   release:
-    types: [ published ]
+    types: [published]
 
 jobs:
   build-and-push:
@@ -30,15 +34,6 @@ jobs:
           mvn -B install -DskipTests
           cd $GITHUB_WORKSPACE
 
-      - name: Build LearnLib
-        shell: bash
-        run: |
-          git clone -b develop --single-branch https://github.com/LearnLib/learnlib.git ${HOME}/learnlib-git
-          cd ${HOME}/learnlib-git
-          git apply < $GITHUB_WORKSPACE/learnlib.patch
-          mvn -B install -DskipTests
-          cd $GITHUB_WORKSPACE
-
       - name: Run Maven
         run: mvn -B package -Pjlink
 
@@ -56,19 +51,20 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/learnlib-benchmarking
           tags: |
             type=match,pattern=learnlib-(.*)
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/develop' }}
 
       - name: Build and push
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
+          file: ./benchmarking/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
   cleanup-snapshots:
     needs: build-and-push
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
       packages: write

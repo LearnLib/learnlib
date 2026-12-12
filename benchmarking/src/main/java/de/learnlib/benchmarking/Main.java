@@ -1,3 +1,18 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking;
 
 import java.util.List;
@@ -20,23 +35,27 @@ import io.swagger.v3.oas.annotations.tags.Tag;
                            @Tag(name = "tester", description = "Endpoints for benchmarking your tester."),
                            @Tag(name = "hypothesis",
                                 description = "Endpoints for accessing and checking hypotheses of experiments.")})
-public class Main {
+public final class Main {
 
-    public static void main(String[] args) {
-        final var jex = buildJex();
+    private Main() {
+        // prevent instantiation
+    }
+
+    static void main() {
+        final Jex jex = buildJex();
         jex.start();
     }
 
     public static Jex buildJex() {
-        final var swaggerResources = StaticContent.ofClassPath("/swagger/")
-                                                  .route("/")
-                                                  .directoryIndex("index.html")
-                                                  .resourceLoader(Main.class)
-                                                  .build();
-        final var openAPIResource = StaticContent.ofClassPath("/meta/openapi.json")
-                                                 .route("/openapi.json")
-                                                 .resourceLoader(Main.class)
-                                                 .build();
+        final StaticContent swaggerResources = StaticContent.ofClassPath("/swagger/")
+                                                            .route("/")
+                                                            .directoryIndex("index.html")
+                                                            .resourceLoader(Main.class)
+                                                            .build();
+        final StaticContent openAPIResource = StaticContent.ofClassPath("/meta/openapi.json")
+                                                           .route("/openapi.json")
+                                                           .resourceLoader(Main.class)
+                                                           .build();
 
         final List<Routing.HttpService> services;
         try (BeanScope beanScope = BeanScope.builder().build()) {

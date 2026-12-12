@@ -1,3 +1,18 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking.impl.tester;
 
 import java.io.IOException;
@@ -7,6 +22,7 @@ import java.util.Objects;
 
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
+import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
@@ -46,12 +62,12 @@ public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, 
     protected abstract EXPOUT toExperimentOutput(long id, IN alphabet);
 
     protected EXPOUT createExperiment(TesterExperimentInput data, IN inputs) {
-        final var model = data.model();
-        final var experiment = new DBTesterExperiment(type,
-                                                      model,
-                                                      ZonedDateTime.now(),
-                                                      alphabetSerializer.toJson(inputs),
-                                                      data.learner());
+        final String model = data.model();
+        final DBTesterExperiment experiment = new DBTesterExperiment(type,
+                                                                     model,
+                                                                     ZonedDateTime.now(),
+                                                                     alphabetSerializer.toJson(inputs),
+                                                                     data.learner());
 
         entityManager.get().persist(experiment);
         runnerManager.startLearningProcessSync(experiment);
@@ -70,8 +86,8 @@ public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, 
             throw new TypeMismatchException();
         }
 
-        var hyp = modelCache.getHypothesis(experiment);
-        var sul = modelCache.readFromPath(experiment);
+        final M hyp = modelCache.getHypothesis(experiment);
+        final M sul = modelCache.readFromPath(experiment);
 
         DefaultQuery<String, D> ce = null;
         int symCount = 0;
@@ -80,8 +96,8 @@ public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, 
         for (List<String> q : testQueries) {
             symCount += q.size();
             queryCount++;
-            var hypOut = hyp.computeOutput(q);
-            var sulOut = sul.computeOutput(q);
+            final D hypOut = hyp.computeOutput(q);
+            final D sulOut = sul.computeOutput(q);
 
             if (!Objects.equals(hypOut, sulOut)) {
                 ce = new DefaultQuery<>(Word.fromList(q), sulOut);
@@ -89,9 +105,9 @@ public abstract class AbstractTesterEndpoint<M extends SuffixOutput<String, D>, 
             }
         }
 
-        var statistics = experiment.getStatistics();
-        var oldTesterQueries = statistics.getNumberOfTesterQueries();
-        var oldTesterSymbols = statistics.getNumberOfTesterSymbols();
+        final DBStatistics statistics = experiment.getStatistics();
+        final int oldTesterQueries = statistics.getNumberOfTesterQueries();
+        final int oldTesterSymbols = statistics.getNumberOfTesterSymbols();
         statistics.setNumberOfTesterQueries(oldTesterQueries + queryCount);
         statistics.setNumberOfTesterSymbols(oldTesterSymbols + symCount);
 

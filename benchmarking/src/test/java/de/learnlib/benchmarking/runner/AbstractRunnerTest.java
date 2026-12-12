@@ -1,3 +1,18 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking.runner;
 
 import java.io.IOException;
@@ -11,7 +26,7 @@ import de.learnlib.benchmarking.api.HypothesisEndpoint;
 import de.learnlib.benchmarking.api.RunnerEndpoint;
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.StatisticsDTO;
+import de.learnlib.benchmarking.dto.StatisticsOutput;
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.factory.option.EQOParams;
@@ -47,7 +62,7 @@ public abstract class AbstractRunnerTest<SPEC> {
     }
 
     /**
-     * Re-provide parameters so that test name are properly names
+     * Re-provide parameters so that test name are properly names.
      *
      * @return the test parameters
      */
@@ -88,7 +103,7 @@ public abstract class AbstractRunnerTest<SPEC> {
         testStatistics(statisticsEndpoint.getStatistics(experimentId));
     }
 
-    private void testStatistics(StatisticsDTO statistics) {
+    private void testStatistics(StatisticsOutput statistics) {
         Assert.assertNotNull(statistics);
 
         final String label = statistics.toString();

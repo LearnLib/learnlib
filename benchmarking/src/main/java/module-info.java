@@ -1,9 +1,24 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 import de.learnlib.benchmarking.BenchmarkingModule;
 import de.jsonb.GeneratedJsonComponent;
 import io.avaje.inject.spi.InjectExtension;
 import io.avaje.jsonb.spi.JsonbExtension;
 
-open module de.learnlib.benchmarking {
+module de.learnlib.benchmarking {
 
     requires java.compiler;
 
@@ -13,6 +28,7 @@ open module de.learnlib.benchmarking {
     requires de.learnlib.oracle.equivalence;
 
     requires net.automatalib.api;
+    requires net.automatalib.common.util;
     requires net.automatalib.core;
     requires net.automatalib.serialization.dot;
     requires net.automatalib.serialization.json;
@@ -28,12 +44,9 @@ open module de.learnlib.benchmarking {
 
     requires jakarta.inject;
     requires jakarta.persistence;
+    requires org.eclipse.persistence.core;
 
     requires org.apache.fory.core;
-
-    requires org.eclipse.persistence.jpa;
-    requires org.eclipse.persistence.jpa.jpql;
-    requires org.objectweb.asm;
 
     requires org.slf4j;
 

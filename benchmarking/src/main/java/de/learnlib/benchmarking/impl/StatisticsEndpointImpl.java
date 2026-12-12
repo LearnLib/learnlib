@@ -1,8 +1,23 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package de.learnlib.benchmarking.impl;
 
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
-import de.learnlib.benchmarking.dto.StatisticsDTO;
-import de.learnlib.benchmarking.entity.DBExperiment;
+import de.learnlib.benchmarking.dto.StatisticsOutput;
+import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment.Status;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
@@ -22,13 +37,13 @@ public class StatisticsEndpointImpl implements StatisticsEndpoint {
 
     @Override
     @Transactional
-    public StatisticsDTO getStatistics(long id) {
-        var q = entityManager.get().find(DBExperiment.class, id);
+    public StatisticsOutput getStatistics(long id) {
+        final AbstractDBExperiment e = entityManager.get().find(AbstractDBExperiment.class, id);
 
-        if (q instanceof DBRunnerExperiment exp && exp.getStatus() == Status.RUNNING) {
+        if (e instanceof DBRunnerExperiment exp && exp.getStatus() == Status.RUNNING) {
             throw new ExperimentNotYetFinishedException();
         }
 
-        return new StatisticsDTO(q.getStatistics());
+        return new StatisticsOutput(e.getStatistics());
     }
 }
