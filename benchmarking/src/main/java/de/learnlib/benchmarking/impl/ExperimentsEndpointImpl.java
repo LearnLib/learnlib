@@ -17,13 +17,11 @@ package de.learnlib.benchmarking.impl;
 
 import java.util.List;
 
+import de.learnlib.benchmarking.api.ExperimentsEndpoint;
 import de.learnlib.benchmarking.dto.experiment.ExperimentDTO;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.util.filter.Transactional;
 import io.avaje.http.api.Controller;
-import io.avaje.http.api.Get;
-import io.avaje.http.api.Path;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -31,9 +29,8 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 
-@Path("experiments")
 @Controller
-public class ExperimentsEndpointImpl {
+public class ExperimentsEndpointImpl implements ExperimentsEndpoint {
 
     private final Provider<EntityManager> entityManager;
 
@@ -41,13 +38,7 @@ public class ExperimentsEndpointImpl {
         this.entityManager = em;
     }
 
-    /**
-     * Get a list of all known experiments.
-     *
-     * @return the list of experiments
-     */
-    @Get
-    @Tag(name = "misc")
+    @Override
     @Transactional
     public List<ExperimentDTO> getAllExperiments() {
         @SuppressWarnings("PMD.CloseResource") // this call doesn't open a new resource

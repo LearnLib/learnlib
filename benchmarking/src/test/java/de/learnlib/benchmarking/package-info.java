@@ -13,7 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@Client.Import({HypothesisEndpointDFA.class,
+@Client.Import({ExperimentsEndpoint.class,
+                HypothesisEndpointDFA.class,
                 HypothesisEndpointNFA.class,
                 HypothesisEndpointMealy.class,
                 HypothesisEndpointSBA.class,
@@ -33,6 +34,7 @@
                 StatisticsEndpoint.class})
 package de.learnlib.benchmarking;
 
+import de.learnlib.benchmarking.api.ExperimentsEndpoint;
 import de.learnlib.benchmarking.api.HypothesisEndpointDFA;
 import de.learnlib.benchmarking.api.HypothesisEndpointMealy;
 import de.learnlib.benchmarking.api.HypothesisEndpointNFA;
