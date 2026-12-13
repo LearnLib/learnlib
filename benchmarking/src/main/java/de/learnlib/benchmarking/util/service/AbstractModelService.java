@@ -59,15 +59,18 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
     private static final int POOL_SIZE = 64;
     protected static final Path ROOT = Path.of(System.getProperty("de.learnlib.systems.root", "systems/"));
 
-    private final Map<String, InputModelData<String, M>> cache;
-
-    public AbstractModelService() {
-        this.cache = new ConcurrentHashMap<>(new LRUCache<>(POOL_SIZE));
+    static {
         try (Stream<Path> stream = Files.walk(ROOT)) {
             stream.filter(Files::isRegularFile).map(ROOT::relativize).forEach(n -> LOGGER.info("Found model '{}'", n));
         } catch (IOException e) {
             LOGGER.error("Error while walking the directory", e);
         }
+    }
+
+    private final Map<String, InputModelData<String, M>> cache;
+
+    public AbstractModelService() {
+        this.cache = new ConcurrentHashMap<>(new LRUCache<>(POOL_SIZE));
     }
 
     public M readFromPath(AbstractDBExperiment experiment) {
