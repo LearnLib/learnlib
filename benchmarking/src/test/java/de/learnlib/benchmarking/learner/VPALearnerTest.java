@@ -38,7 +38,7 @@ import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
-import de.learnlib.query.DefaultQuery;
+import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.VPAlphabet;
 import net.automatalib.automaton.vpa.OneSEVPA;
@@ -48,12 +48,10 @@ import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
 import net.automatalib.util.automaton.vpa.OneSEVPAs;
 import net.automatalib.word.Word;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.testng.Assert;
 import org.testng.annotations.Factory;
 
 public class VPALearnerTest
-        extends AbstractLearnerTest<OneSEVPA<?, String>, OneSEVPASpecification, VPAlphabet<String>, VisiblyExperimentOutput> {
+        extends AbstractLearnerTest<OneSEVPA<?, String>, Boolean, OneSEVPASpecification, VPAlphabet<String>, VisiblyExperimentOutput> {
 
     public static final String MODEL = "vpa/palindrome.json";
     public static final Format FORMAT = Format.JSON;
@@ -105,13 +103,23 @@ public class VPALearnerTest
     }
 
     @Override
+    protected CountingMQO<String, Boolean> buildMQO(VisiblyExperimentOutput experiment) {
+        return new AccMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<OneSEVPA<?, String>, String, Boolean> buildEQO(VisiblyExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
     protected Experiment<OneSEVPA<?, String>, String, ?> buildExperiment(VisiblyExperimentOutput experiment,
-                                                                         Learner learner) {
-        var endpoint = getLearnerEndpoint();
+                                                                         Learner learner,
+                                                                         MembershipOracle<String, Boolean> mqo,
+                                                                         EquivalenceOracle<OneSEVPA<?, String>, String, Boolean> eqo) {
         var alphabet = experiment.alphabet().toAlphabet();
-        var mqo = new AccMQO(endpoint, experiment.id());
         var l = LearnerFactory.<String>getVPALearner(learner).constructLearner(alphabet, mqo);
-        return new Experiment<>(l, new EQO(endpoint, experiment), alphabet);
+        return new Experiment<>(l, eqo, alphabet);
     }
 
     @Override
@@ -141,27 +149,15 @@ public class VPALearnerTest
         return new EQOConfig(eqos, eqoParams);
     }
 
-    private static final class EQO implements EquivalenceOracle<OneSEVPA<?, String>, String, Boolean> {
-
-        private final LearnerEndpointVPA endpoint;
-        private final VisiblyExperimentOutput experiment;
+    private static final class EQO extends AbstractAccEQO<OneSEVPA<?, String>, OneSEVPASpecification> {
 
         private EQO(LearnerEndpointVPA endpoint, VisiblyExperimentOutput experiment) {
-            this.endpoint = endpoint;
-            this.experiment = experiment;
+            super(endpoint, experiment.id());
         }
 
         @Override
-        public @Nullable DefaultQuery<String, Boolean> findCounterExample(OneSEVPA<?, String> hypothesis,
-                                                                          Collection<? extends String> collection) {
-            var response = endpoint.findCounterExample(experiment.id(),
-                                                       OneSEVPASpecification.fromOneSEVPA(hypothesis, collection));
-            if (response == null) {
-                return null;
-            } else {
-                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
-                return new DefaultQuery<>(Word.fromList(response.input()), response.output());
-            }
+        protected OneSEVPASpecification toSpec(OneSEVPA<?, String> hypothesis, Collection<? extends String> inputs) {
+            return OneSEVPASpecification.fromOneSEVPA(hypothesis, inputs);
         }
     }
 

@@ -32,4 +32,26 @@ public class DBStatistics extends DBIdentified {
 
     private int numberOfTesterSymbols;
 
+    private int numberOfCounterexamples;
+
+    public void increaseNumberOfLearnerQueriesBy(int i) {
+        this.numberOfLearnerQueries += i;
+    }
+
+    public void increaseNumberOfLearnerSymbolsBy(int i) {
+        this.numberOfLearnerSymbols += i;
+    }
+
+    public void increaseNumberOfTesterQueriesBy(int i) {
+        this.numberOfTesterQueries += i;
+    }
+
+    public void increaseNumberOfTesterSymbolsBy(int i) {
+        this.numberOfTesterSymbols += i;
+    }
+
+    public void increaseNumberOfCounterexamplesBy(int i) {
+        this.numberOfCounterexamples += i;
+    }
+
 }

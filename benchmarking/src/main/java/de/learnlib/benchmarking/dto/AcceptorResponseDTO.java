@@ -21,7 +21,7 @@ import de.learnlib.query.DefaultQuery;
 import io.avaje.jsonb.Json;
 
 @Json
-public record AcceptorResponseDTO(List<String> input, boolean output) {
+public record AcceptorResponseDTO(List<String> input, Boolean output) implements CEResponse<Boolean> {
 
     public AcceptorResponseDTO(DefaultQuery<String, Boolean> query) {
         this(query.getInput().asList(), query.getOutput());

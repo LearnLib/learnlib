@@ -28,6 +28,7 @@ import de.learnlib.benchmarking.api.LearnerEndpointMealy;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
 import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.MealyLearnerTest;
 import de.learnlib.factory.option.Format;
 import net.automatalib.exception.FormatException;
@@ -48,7 +49,7 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     }
 
     @Override
-    protected LearnerEndpoint<?, TransducerResponseDTO, ?, ?> getLearnerEndpoint() {
+    protected LearnerEndpoint<?, TransducerResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
         return ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
     }
 

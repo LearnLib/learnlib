@@ -31,8 +31,8 @@ import de.learnlib.benchmarking.util.service.ModelServiceMealy;
 import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
-import de.learnlib.oracle.EquivalenceOracle.MealyEquivalenceOracle;
-import de.learnlib.query.DefaultQuery;
+import de.learnlib.oracle.EquivalenceOracle;
+import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.transducer.MealyMachine;
@@ -41,12 +41,10 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.util.automaton.Automata;
 import net.automatalib.word.Word;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.testng.Assert;
 import org.testng.annotations.Factory;
 
 public class MealyLearnerTest
-        extends AbstractLearnerTest<MealyMachine<?, String, ?, String>, MealySpecification, Alphabet<String>, RegularExperimentOutput> {
+        extends AbstractLearnerTest<MealyMachine<?, String, ?, String>, Word<String>, MealySpecification, Alphabet<String>, RegularExperimentOutput> {
 
     public static final String MODEL = "mealy/CoffeeMealyMachine.dot";
     public static final Format FORMAT = Format.DOT;
@@ -90,13 +88,23 @@ public class MealyLearnerTest
     }
 
     @Override
+    protected CountingMQO<String, Word<String>> buildMQO(RegularExperimentOutput experiment) {
+        return new TransMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<MealyMachine<?, String, ?, String>, String, Word<String>> buildEQO(RegularExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
     protected Experiment<MealyMachine<?, String, ?, String>, String, ?> buildExperiment(RegularExperimentOutput experiment,
-                                                                                        Learner learner) {
-        var endpoint = getLearnerEndpoint();
+                                                                                        Learner learner,
+                                                                                        MembershipOracle<String, Word<String>> mqo,
+                                                                                        EquivalenceOracle<MealyMachine<?, String, ?, String>, String, Word<String>> eqo) {
         var alphabet = experiment.alphabet().toAlphabet();
-        var mqo = new TransMQO(endpoint, experiment.id());
         var l = LearnerFactory.<String, String>getMealyLearner(learner).constructLearner(alphabet, mqo);
-        return new Experiment<>(l, new EQO(endpoint, experiment), alphabet);
+        return new Experiment<>(l, eqo, alphabet);
     }
 
     @Override
@@ -104,29 +112,17 @@ public class MealyLearnerTest
         return Automata.testEquivalence(hypothesis, DATA.model, inputs);
     }
 
-    private static final class EQO implements MealyEquivalenceOracle<String, String> {
-
-        private final LearnerEndpointMealy endpoint;
-        private final RegularExperimentOutput experiment;
+    private static final class EQO
+            extends AbstractTransEQO<MealyMachine<?, String, ?, String>, String, MealySpecification> {
 
         private EQO(LearnerEndpointMealy endpoint, RegularExperimentOutput experiment) {
-            this.endpoint = endpoint;
-            this.experiment = experiment;
+            super(endpoint, experiment.id());
         }
 
         @Override
-        public @Nullable DefaultQuery<String, Word<String>> findCounterExample(MealyMachine<?, String, ?, String> hypothesis,
-                                                                               Collection<? extends String> collection) {
-            var response =
-                    endpoint.findCounterExample(experiment.id(), MealySpecification.fromMealy(hypothesis, collection));
-            if (response == null) {
-                return null;
-            } else {
-                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
-                return new DefaultQuery<>(Word.epsilon(),
-                                          Word.fromList(response.input()),
-                                          Word.fromList(response.output()));
-            }
+        protected MealySpecification toSpec(MealyMachine<?, String, ?, String> hypothesis,
+                                            Collection<? extends String> inputs) {
+            return MealySpecification.fromMealy(hypothesis, inputs);
         }
     }
 

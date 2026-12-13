@@ -22,6 +22,7 @@ import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment.Status;
 import de.learnlib.benchmarking.entity.DBStatistics;
+import de.learnlib.benchmarking.util.SimCountEQOracle;
 import de.learnlib.benchmarking.util.SimCountOracle;
 import de.learnlib.factory.adapter.Constructor;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -44,6 +45,7 @@ public class RunnerJob<M extends SuffixOutput<String, D> & FiniteRepresentation,
     private final BiFunction<M, A, String> hypothesisSerializer;
     private final SimCountOracle<M, String, D> learnerCounter;
     private final SimCountOracle<M, String, D> testerCounter;
+    private final SimCountEQOracle<M, String, D> eqCounter;
 
     public RunnerJob(DBRunnerExperiment experiment,
                      M model,
@@ -55,10 +57,11 @@ public class RunnerJob<M extends SuffixOutput<String, D> & FiniteRepresentation,
 
         final SimCountOracle<M, String, D> learnerCounter = new SimCountOracle<>(model);
         final SimCountOracle<M, String, D> testerCounter = new SimCountOracle<>(model);
+        final EquivalenceOracle<M, String, D> eqo = eqoCreator.apply(testerCounter);
+        final SimCountEQOracle<M, String, D> eqCounter = new SimCountEQOracle<>(eqo);
 
         final LearningAlgorithm<M, String, D> learner = learnerCreator.constructLearner(alphabet, learnerCounter);
-        final EquivalenceOracle<M, String, D> eqo = eqoCreator.apply(testerCounter);
-        final Experiment<M, String, D> exp = new Experiment<>(learner, eqo, alphabet);
+        final Experiment<M, String, D> exp = new Experiment<>(learner, eqCounter, alphabet);
 
         this.experimentId = experiment.getId();
         this.emf = emf;
@@ -67,6 +70,7 @@ public class RunnerJob<M extends SuffixOutput<String, D> & FiniteRepresentation,
         this.hypothesisSerializer = hypothesisSerializer;
         this.learnerCounter = learnerCounter;
         this.testerCounter = testerCounter;
+        this.eqCounter = eqCounter;
     }
 
     @Override
@@ -89,6 +93,7 @@ public class RunnerJob<M extends SuffixOutput<String, D> & FiniteRepresentation,
                 statistics.setNumberOfLearnerSymbols(learnerCounter.getNumberOfSymbols());
                 statistics.setNumberOfTesterQueries(testerCounter.getNumberOfQueries());
                 statistics.setNumberOfTesterSymbols(testerCounter.getNumberOfSymbols());
+                statistics.setNumberOfCounterexamples(eqCounter.getNumberOfCounterexamples());
 
                 tx.commit();
                 succeeded = true; // sneaky way of preventing "catch (Exception e)"

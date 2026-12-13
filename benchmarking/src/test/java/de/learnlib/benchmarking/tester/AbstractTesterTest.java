@@ -144,6 +144,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         Assert.assertTrue(statistics.numberOfLearnerSymbols() > 0);
         Assert.assertEquals(statistics.numberOfTesterQueries(), 0);
         Assert.assertEquals(statistics.numberOfTesterSymbols(), 0);
+        Assert.assertEquals(statistics.numberOfCounterexamples(), 0);
     }
 
     @Test(dependsOnMethods = "testFetchInitialHypothesis")
@@ -178,6 +179,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         Assert.assertEquals(statistics.numberOfLearnerSymbols(), oldLearnerSymbols);
         Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries);
         Assert.assertEquals(statistics.numberOfTesterSymbols(), newNumberOfTesterSymbols);
+        Assert.assertEquals(statistics.numberOfCounterexamples(), 0);
 
         final var inputs = getCounterexample();
         counterexample = testerEndpointModel.checkForCounterexamples(experiment.id(),
@@ -201,7 +203,8 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         Assert.assertTrue(statistics.numberOfLearnerSymbols() > oldLearnerSymbols);
         Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries + 2);
         Assert.assertEquals(statistics.numberOfTesterSymbols(),
-                            newNumberOfTesterSymbols + nonCEs.get(0).size() + inputs.size());
+                            newNumberOfTesterSymbols + nonCEs.getFirst().size() + inputs.size());
+        Assert.assertEquals(statistics.numberOfCounterexamples(), 1);
     }
 
     @Test(dependsOnMethods = "testPostQueries")

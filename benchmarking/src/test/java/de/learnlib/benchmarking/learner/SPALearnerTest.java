@@ -38,7 +38,7 @@ import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
-import de.learnlib.query.DefaultQuery;
+import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.automaton.procedural.SPA;
@@ -47,13 +47,10 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.SPASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SPAs;
-import net.automatalib.word.Word;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.testng.Assert;
 import org.testng.annotations.Factory;
 
 public class SPALearnerTest
-        extends AbstractLearnerTest<SPA<?, String>, SPASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
+        extends AbstractLearnerTest<SPA<?, String>, Boolean, SPASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
 
     public static final String MODEL = "spa/palindrome.json";
     public static final Format FORMAT = Format.JSON;
@@ -106,13 +103,23 @@ public class SPALearnerTest
     }
 
     @Override
+    protected CountingMQO<String, Boolean> buildMQO(ProceduralExperimentOutput experiment) {
+        return new AccMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<SPA<?, String>, String, Boolean> buildEQO(ProceduralExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
     protected Experiment<SPA<?, String>, String, ?> buildExperiment(ProceduralExperimentOutput experiment,
-                                                                    Learner learner) {
-        var endpoint = getLearnerEndpoint();
+                                                                    Learner learner,
+                                                                    MembershipOracle<String, Boolean> mqo,
+                                                                    EquivalenceOracle<SPA<?, String>, String, Boolean> eqo) {
         var alphabet = experiment.alphabet().toAlphabet();
-        var mqo = new AccMQO(endpoint, experiment.id());
         var l = LearnerFactory.<String>getSPALearner(learner).constructLearner(alphabet, mqo);
-        return new Experiment<>(l, new EQO(endpoint, experiment), alphabet);
+        return new Experiment<>(l, eqo, alphabet);
     }
 
     @Override
@@ -137,27 +144,15 @@ public class SPALearnerTest
         return new EQOConfig(eqos, eqoParams);
     }
 
-    private static final class EQO implements EquivalenceOracle<SPA<?, String>, String, Boolean> {
-
-        private final LearnerEndpointSPA endpoint;
-        private final ProceduralExperimentOutput experiment;
+    private static final class EQO extends AbstractAccEQO<SPA<?, String>, SPASpecification> {
 
         private EQO(LearnerEndpointSPA endpoint, ProceduralExperimentOutput experiment) {
-            this.endpoint = endpoint;
-            this.experiment = experiment;
+            super(endpoint, experiment.id());
         }
 
         @Override
-        public @Nullable DefaultQuery<String, Boolean> findCounterExample(SPA<?, String> hypothesis,
-                                                                          Collection<? extends String> collection) {
-            var response =
-                    endpoint.findCounterExample(experiment.id(), SPASpecification.fromSPA(hypothesis, collection));
-            if (response == null) {
-                return null;
-            } else {
-                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
-                return new DefaultQuery<>(Word.fromList(response.input()), response.output());
-            }
+        protected SPASpecification toSpec(SPA<?, String> hypothesis, Collection<? extends String> inputs) {
+            return SPASpecification.fromSPA(hypothesis, inputs);
         }
     }
 

@@ -26,6 +26,7 @@ import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
 import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.CEResponse;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.TransducerResponseDTO;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
@@ -38,21 +39,25 @@ import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
+import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.oracle.MembershipOracle;
+import de.learnlib.query.DefaultQuery;
 import de.learnlib.query.Query;
 import de.learnlib.util.Experiment;
 import io.avaje.http.client.HttpException;
 import io.avaje.jex.http.HttpStatus;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.FiniteRepresentation;
+import net.automatalib.automaton.concept.Output;
 import net.automatalib.exception.FormatException;
 import net.automatalib.word.Word;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A extends Alphabet<String>, EXPOUT extends ExperimentOutput> {
+public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, A extends Alphabet<String>, EXPOUT extends ExperimentOutput> {
 
     private final Learner learner;
     private final String model;
@@ -94,7 +99,14 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
 
     protected abstract P getPayload(String model);
 
-    protected abstract Experiment<M, String, ?> buildExperiment(EXPOUT experiment, Learner learner);
+    protected abstract CountingMQO<String, D> buildMQO(EXPOUT experiment);
+
+    protected abstract CountingEQO<M, String, D> buildEQO(EXPOUT experiment);
+
+    protected abstract Experiment<M, String, ?> buildExperiment(EXPOUT experiment,
+                                                                Learner learner,
+                                                                MembershipOracle<String, D> mqo,
+                                                                EquivalenceOracle<M, String, D> eqo);
 
     protected abstract boolean checkEquivalence(M hypothesis, A inputs);
 
@@ -153,24 +165,24 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
 
     @Test(dependsOnMethods = "testCreateExperiment", dataProvider = "params")
     public void testRunExperiment(Learner learner) {
-        var exp = buildExperiment(experiment, learner);
+        var mqo = buildMQO(experiment);
+        var eqo = buildEQO(experiment);
+        var exp = buildExperiment(experiment, learner, mqo, eqo);
 
         exp.run();
 
         var hypothesis = exp.getFinalHypothesis();
 
         Assert.assertTrue(checkEquivalence(hypothesis, alphabet));
-    }
 
-    @Test(dependsOnMethods = "testRunExperiment", dataProvider = "params")
-    public void testStatistics(Learner learner) {
         var statistics = statisticsEndpoint.getStatistics(experiment.id());
 
         Assert.assertNotNull(statistics);
-        Assert.assertTrue(statistics.numberOfLearnerQueries() > 0);
-        Assert.assertTrue(statistics.numberOfLearnerSymbols() > 0);
+        Assert.assertEquals(statistics.numberOfLearnerQueries(), mqo.numberOfQueries());
+        Assert.assertEquals(statistics.numberOfLearnerSymbols(), mqo.numberOfSymbols());
         Assert.assertTrue(statistics.numberOfTesterQueries() > 0);
         Assert.assertTrue(statistics.numberOfTesterSymbols() > 0);
+        Assert.assertEquals(statistics.numberOfCounterexamples(), eqo.numberOfCounterexamples());
     }
 
     protected EQOConfig buildLearningConfig() {
@@ -195,10 +207,21 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
         return new EQOConfig(eqos, eqoParams);
     }
 
-    protected static class AccMQO implements MembershipOracle<String, Boolean> {
+    protected interface CountingMQO<I, D> extends MembershipOracle<I, D> {
+
+        int numberOfQueries();
+
+        int numberOfSymbols();
+
+    }
+
+    protected static class AccMQO implements MembershipOracle<String, Boolean>, CountingMQO<String, Boolean> {
 
         private final LearnerEndpoint<List<Boolean>, AcceptorResponseDTO, ?, ?> endpoint;
         private final long experimentId;
+
+        private int numQueries;
+        private int numSymbols;
 
         AccMQO(LearnerEndpoint<List<Boolean>, AcceptorResponseDTO, ?, ?> endpoint, long experimentId) {
             this.endpoint = endpoint;
@@ -209,8 +232,10 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
         public void processQueries(Collection<? extends Query<String, Boolean>> collection) {
 
             final List<List<String>> queries = new ArrayList<>(collection.size());
+            numQueries += collection.size();
 
             for (Query<String, Boolean> q : collection) {
+                numSymbols += q.length();
                 queries.add(q.getInput().asList());
             }
 
@@ -226,12 +251,26 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
             Assert.assertFalse(qIter.hasNext());
             Assert.assertFalse(rIter.hasNext());
         }
+
+        @Override
+        public int numberOfQueries() {
+            return numQueries;
+        }
+
+        @Override
+        public int numberOfSymbols() {
+            return numSymbols;
+        }
     }
 
-    protected static class TransMQO implements MembershipOracle<String, Word<String>> {
+    protected static class TransMQO
+            implements MembershipOracle<String, Word<String>>, CountingMQO<String, Word<String>> {
 
         private final LearnerEndpoint<List<List<String>>, TransducerResponseDTO, ?, ?> endpoint;
         private final long experimentId;
+
+        private int numQueries;
+        private int numSymbols;
 
         TransMQO(LearnerEndpoint<List<List<String>>, TransducerResponseDTO, ?, ?> endpoint, long experimentId) {
             this.endpoint = endpoint;
@@ -242,8 +281,10 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
         public void processQueries(Collection<? extends Query<String, Word<String>>> collection) {
 
             final List<List<String>> queries = new ArrayList<>(collection.size());
+            numQueries += collection.size();
 
             for (Query<String, Word<String>> q : collection) {
+                numSymbols += q.length();
                 queries.add(q.getInput().asList());
             }
 
@@ -262,5 +303,92 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, P, A e
             Assert.assertFalse(qIter.hasNext());
             Assert.assertFalse(rIter.hasNext());
         }
+
+        @Override
+        public int numberOfQueries() {
+            return numQueries;
+        }
+
+        @Override
+        public int numberOfSymbols() {
+            return numSymbols;
+        }
+    }
+
+    protected interface CountingEQO<M, I, D> extends EquivalenceOracle<M, I, D> {
+
+        int numberOfCounterexamples();
+
+    }
+
+    protected abstract static class AbstractAccEQO<M extends Output<String, Boolean>, SPEC>
+            implements EquivalenceOracle<M, String, Boolean>, CountingEQO<M, String, Boolean> {
+
+        private final LearnerEndpoint<?, ? extends CEResponse<Boolean>, SPEC, ?> endpoint;
+        private final long experimentId;
+
+        private int numCEs;
+
+        protected AbstractAccEQO(LearnerEndpoint<?, ? extends CEResponse<Boolean>, SPEC, ?> endpoint, long experiment) {
+            this.endpoint = endpoint;
+            this.experimentId = experiment;
+        }
+
+        @Override
+        public @Nullable DefaultQuery<String, Boolean> findCounterExample(M hypothesis,
+                                                                          Collection<? extends String> collection) {
+            var response = endpoint.findCounterExample(experimentId, toSpec(hypothesis, collection));
+            if (response == null) {
+                return null;
+            } else {
+                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
+                numCEs++;
+                return new DefaultQuery<>(Word.fromList(response.input()), response.output());
+            }
+        }
+
+        @Override
+        public int numberOfCounterexamples() {
+            return numCEs;
+        }
+
+        protected abstract SPEC toSpec(M hypothesis, Collection<? extends String> inputs);
+    }
+
+    protected abstract static class AbstractTransEQO<M extends Output<String, Word<O>>, O, SPEC>
+            implements EquivalenceOracle<M, String, Word<O>>, CountingEQO<M, String, Word<O>> {
+
+        private final LearnerEndpoint<?, ? extends CEResponse<List<O>>, SPEC, ?> endpoint;
+        private final long experimentId;
+
+        private int numCEs;
+
+        protected AbstractTransEQO(LearnerEndpoint<?, ? extends CEResponse<List<O>>, SPEC, ?> endpoint,
+                                   long experiment) {
+            this.endpoint = endpoint;
+            this.experimentId = experiment;
+        }
+
+        @Override
+        public @Nullable DefaultQuery<String, Word<O>> findCounterExample(M hypothesis,
+                                                                          Collection<? extends String> collection) {
+            var response = endpoint.findCounterExample(experimentId, toSpec(hypothesis, collection));
+            if (response == null) {
+                return null;
+            } else {
+                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
+                numCEs++;
+                return new DefaultQuery<>(Word.epsilon(),
+                                          Word.fromList(response.input()),
+                                          Word.fromList(response.output()));
+            }
+        }
+
+        @Override
+        public int numberOfCounterexamples() {
+            return numCEs;
+        }
+
+        protected abstract SPEC toSpec(M hypothesis, Collection<? extends String> inputs);
     }
 }

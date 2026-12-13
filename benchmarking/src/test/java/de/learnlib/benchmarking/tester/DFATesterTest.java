@@ -28,6 +28,7 @@ import de.learnlib.benchmarking.api.LearnerEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
 import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.DFALearnerTest;
 import de.learnlib.factory.option.Format;
 import net.automatalib.exception.FormatException;
@@ -48,7 +49,7 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     }
 
     @Override
-    protected LearnerEndpoint<?, AcceptorResponseDTO, ?, ?> getLearnerEndpoint() {
+    protected LearnerEndpoint<?, AcceptorResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
         return ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
     }
 

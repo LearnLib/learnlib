@@ -15,6 +15,7 @@
  */
 package de.learnlib.benchmarking.runner;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
@@ -59,7 +60,7 @@ public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
         var config = super.buildConfig(oracle);
         var params = config.params();
         params.samples = new Samples();
-        params.samples.samples = Collections.singletonList("F a F G c R R a R");
+        params.samples.samples = Arrays.asList("F a F G c R R a R", "a F R");
         params.samples.split = " ";
 
         return new EQOConfig(Collections.singletonList(EQOracle.SAMPLE), params);

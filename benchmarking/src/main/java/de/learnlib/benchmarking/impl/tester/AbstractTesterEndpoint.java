@@ -106,14 +106,13 @@ public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & Suf
         }
 
         final DBStatistics statistics = experiment.getStatistics();
-        final int oldTesterQueries = statistics.getNumberOfTesterQueries();
-        final int oldTesterSymbols = statistics.getNumberOfTesterSymbols();
-        statistics.setNumberOfTesterQueries(oldTesterQueries + queryCount);
-        statistics.setNumberOfTesterSymbols(oldTesterSymbols + symCount);
+        statistics.increaseNumberOfTesterQueriesBy(queryCount);
+        statistics.increaseNumberOfTesterSymbolsBy(symCount);
 
         if (ce == null) {
             return null;
         } else {
+            statistics.increaseNumberOfCounterexamplesBy(1);
             modelCache.refineHypothesis(experiment, ce);
             return toEQOutput(ce);
         }

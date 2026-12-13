@@ -62,6 +62,6 @@ public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
         params.samples.samples = Collections.singletonList("F a F G c R R a R");
         params.samples.split = " ";
 
-        return new EQOConfig(Arrays.asList(EQOracle.SAMPLE, config.oracles().get(0)), params);
+        return new EQOConfig(Arrays.asList(EQOracle.SAMPLE, config.oracles().getFirst()), params);
     }
 }

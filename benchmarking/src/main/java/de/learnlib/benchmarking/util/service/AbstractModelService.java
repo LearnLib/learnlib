@@ -155,16 +155,14 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
         final LearningAlgorithm<M, String, D> learner = constructor.constructLearner(alphabet, mqo);
 
         if (learner instanceof Resumable<?> resumable) {
-            final DBStatistics statistics = experiment.getStatistics();
-            final int oldNumberOfQueries = statistics.getNumberOfLearnerQueries();
-            final int oldNumberOfSymbols = statistics.getNumberOfLearnerSymbols();
-
             resumable.resume(ForyService.fromBytes(experiment.getLearnerState()));
 
-            learner.refineHypothesis(counterexample);
+            final boolean refined = learner.refineHypothesis(counterexample);
+            assert refined;
 
-            statistics.setNumberOfLearnerQueries(oldNumberOfQueries + mqo.getNumberOfQueries());
-            statistics.setNumberOfLearnerSymbols(oldNumberOfSymbols + mqo.getNumberOfSymbols());
+            final DBStatistics statistics = experiment.getStatistics();
+            statistics.increaseNumberOfLearnerQueriesBy(mqo.getNumberOfQueries());
+            statistics.increaseNumberOfLearnerSymbolsBy(mqo.getNumberOfSymbols());
 
             experiment.setLearnerState(ForyService.toBytes(resumable.suspend()));
         } else {

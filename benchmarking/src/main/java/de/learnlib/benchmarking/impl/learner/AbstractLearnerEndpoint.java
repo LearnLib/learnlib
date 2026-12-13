@@ -90,9 +90,6 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
         final M model = modelService.readFromPath(experiment);
         final DBStatistics statistics = experiment.getStatistics();
 
-        final int oldQueries = statistics.getNumberOfLearnerQueries();
-        final int oldSymbols = statistics.getNumberOfLearnerSymbols();
-
         final int newQueries = queries.size();
         final List<MQOUT> result = new ArrayList<>(newQueries);
         int newSymbols = 0;
@@ -102,8 +99,8 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
             result.add(toMQOutput(model.computeOutput(query)));
         }
 
-        statistics.setNumberOfLearnerQueries(oldQueries + newQueries);
-        statistics.setNumberOfLearnerSymbols(oldSymbols + newSymbols);
+        statistics.increaseNumberOfLearnerQueriesBy(newQueries);
+        statistics.increaseNumberOfLearnerSymbolsBy(newSymbols);
 
         return result;
     }
@@ -130,17 +127,13 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
         final DefaultQuery<String, D> ce = eqo.findCounterExample(hyp, alphabet);
 
         final DBStatistics statistics = experiment.getStatistics();
-        final int oldQueries = statistics.getNumberOfTesterQueries();
-        final int oldSymbols = statistics.getNumberOfTesterSymbols();
-        final int newQueries = mqo.getNumberOfQueries();
-        final int newSymbols = mqo.getNumberOfSymbols();
-
-        statistics.setNumberOfTesterQueries(oldQueries + newQueries);
-        statistics.setNumberOfTesterSymbols(oldSymbols + newSymbols);
+        statistics.increaseNumberOfTesterQueriesBy(mqo.getNumberOfQueries());
+        statistics.increaseNumberOfTesterSymbolsBy(mqo.getNumberOfSymbols());
 
         if (ce == null) {
             return null;
         } else {
+            statistics.increaseNumberOfCounterexamplesBy(1);
             return toEQOutput(ce);
         }
     }

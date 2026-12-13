@@ -20,12 +20,13 @@ import io.avaje.jsonb.Json;
 
 @Json
 public record StatisticsOutput(int numberOfLearnerQueries, int numberOfLearnerSymbols, int numberOfTesterQueries,
-                               int numberOfTesterSymbols) {
+                               int numberOfTesterSymbols, int numberOfCounterexamples) {
 
     public StatisticsOutput(DBStatistics statistics) {
         this(statistics.getNumberOfLearnerQueries(),
              statistics.getNumberOfLearnerSymbols(),
              statistics.getNumberOfTesterQueries(),
-             statistics.getNumberOfTesterSymbols());
+             statistics.getNumberOfTesterSymbols(),
+             statistics.getNumberOfCounterexamples());
     }
 }

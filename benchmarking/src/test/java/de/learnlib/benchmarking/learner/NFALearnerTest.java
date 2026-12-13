@@ -32,7 +32,7 @@ import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
-import de.learnlib.query.DefaultQuery;
+import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.fsa.NFA;
@@ -41,13 +41,10 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.NFASpecification;
 import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.fsa.NFAs;
-import net.automatalib.word.Word;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.testng.Assert;
 import org.testng.annotations.Factory;
 
 public class NFALearnerTest
-        extends AbstractLearnerTest<NFA<?, String>, NFASpecification, Alphabet<String>, RegularExperimentOutput> {
+        extends AbstractLearnerTest<NFA<?, String>, Boolean, NFASpecification, Alphabet<String>, RegularExperimentOutput> {
 
     public static final String MODEL = "dfa/AngluinDFA.dot";
     public static final Format FORMAT = Format.DOT;
@@ -75,7 +72,9 @@ public class NFALearnerTest
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
         var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
-        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, config));
+        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL,
+                                                                    MealyLearnerTest.FORMAT,
+                                                                    config));
     }
 
     @Override
@@ -91,13 +90,23 @@ public class NFALearnerTest
     }
 
     @Override
+    protected CountingMQO<String, Boolean> buildMQO(RegularExperimentOutput experiment) {
+        return new AccMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<NFA<?, String>, String, Boolean> buildEQO(RegularExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
     protected Experiment<NFA<?, String>, String, ?> buildExperiment(RegularExperimentOutput experiment,
-                                                                    Learner learner) {
-        var endpoint = getLearnerEndpoint();
+                                                                    Learner learner,
+                                                                    MembershipOracle<String, Boolean> mqo,
+                                                                    EquivalenceOracle<NFA<?, String>, String, Boolean> eqo) {
         var alphabet = experiment.alphabet().toAlphabet();
-        var mqo = new AccMQO(endpoint, experiment.id());
         var l = LearnerFactory.<String>getNFALearner(learner).constructLearner(alphabet, mqo);
-        return new Experiment<>(l, new EQO(endpoint, experiment), alphabet);
+        return new Experiment<>(l, eqo, alphabet);
     }
 
     @Override
@@ -107,27 +116,15 @@ public class NFALearnerTest
                                         inputs);
     }
 
-    private static final class EQO implements EquivalenceOracle<NFA<?, String>, String, Boolean> {
-
-        private final LearnerEndpointNFA endpoint;
-        private final RegularExperimentOutput experiment;
+    private static final class EQO extends AbstractAccEQO<NFA<?, String>, NFASpecification> {
 
         private EQO(LearnerEndpointNFA endpoint, RegularExperimentOutput experiment) {
-            this.endpoint = endpoint;
-            this.experiment = experiment;
+            super(endpoint, experiment.id());
         }
 
         @Override
-        public @Nullable DefaultQuery<String, Boolean> findCounterExample(NFA<?, String> hypothesis,
-                                                                          Collection<? extends String> collection) {
-            var response =
-                    endpoint.findCounterExample(experiment.id(), NFASpecification.fromNFA(hypothesis, collection));
-            if (response == null) {
-                return null;
-            } else {
-                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
-                return new DefaultQuery<>(Word.fromList(response.input()), response.output());
-            }
+        protected NFASpecification toSpec(NFA<?, String> hypothesis, Collection<? extends String> inputs) {
+            return NFASpecification.fromNFA(hypothesis, inputs);
         }
     }
 

@@ -39,7 +39,7 @@ import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
-import de.learnlib.query.DefaultQuery;
+import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.automaton.procedural.SPMM;
@@ -49,13 +49,12 @@ import net.automatalib.serialization.json.model.SPMMSpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SPMMs;
 import net.automatalib.word.Word;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Factory;
 
 public class SPMMLearnerTest
-        extends AbstractLearnerTest<SPMM<?, String, ?, String>, SPMMSpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
+        extends AbstractLearnerTest<SPMM<?, String, ?, String>, Word<String>, SPMMSpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
 
     public static final String MODEL = "spmm/palindrome.json";
     public static final Format FORMAT = Format.JSON;
@@ -109,13 +108,23 @@ public class SPMMLearnerTest
     }
 
     @Override
+    protected CountingMQO<String, Word<String>> buildMQO(ProceduralExperimentOutput experiment) {
+        return new TransMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<SPMM<?, String, ?, String>, String, Word<String>> buildEQO(ProceduralExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
     protected Experiment<SPMM<?, String, ?, String>, String, ?> buildExperiment(ProceduralExperimentOutput experiment,
-                                                                                Learner learner) {
-        var endpoint = getLearnerEndpoint();
+                                                                                Learner learner,
+                                                                                MembershipOracle<String, Word<String>> mqo,
+                                                                                EquivalenceOracle<SPMM<?, String, ?, String>, String, Word<String>> eqo) {
         var alphabet = experiment.alphabet().toAlphabet();
-        var mqo = new TransMQO(endpoint, experiment.id());
         var l = LearnerFactory.<String>getSPMMLearner(learner).constructLearner(alphabet, mqo);
-        return new Experiment<>(l, new EQO(endpoint, experiment), alphabet);
+        return new Experiment<>(l, eqo, alphabet);
     }
 
     @Override
@@ -141,29 +150,15 @@ public class SPMMLearnerTest
         return new EQOConfig(eqos, eqoParams);
     }
 
-    private static final class EQO implements EquivalenceOracle<SPMM<?, String, ?, String>, String, Word<String>> {
-
-        private final LearnerEndpointSPMM endpoint;
-        private final ExperimentOutput experiment;
+    private static final class EQO extends AbstractTransEQO<SPMM<?, String, ?, String>, String, SPMMSpecification> {
 
         private EQO(LearnerEndpointSPMM endpoint, ExperimentOutput experiment) {
-            this.endpoint = endpoint;
-            this.experiment = experiment;
+            super(endpoint, experiment.id());
         }
 
         @Override
-        public @Nullable DefaultQuery<String, Word<String>> findCounterExample(SPMM<?, String, ?, String> hypothesis,
-                                                                               Collection<? extends String> collection) {
-            var response =
-                    endpoint.findCounterExample(experiment.id(), SPMMSpecification.fromSPMM(hypothesis, collection));
-            if (response == null) {
-                return null;
-            } else {
-                Assert.assertNotEquals(response.output(), hypothesis.computeOutput(response.input()));
-                return new DefaultQuery<>(Word.epsilon(),
-                                          Word.fromList(response.input()),
-                                          Word.fromList(response.output()));
-            }
+        protected SPMMSpecification toSpec(SPMM<?, String, ?, String> hypothesis, Collection<? extends String> inputs) {
+            return SPMMSpecification.fromSPMM(hypothesis, inputs);
         }
     }
 

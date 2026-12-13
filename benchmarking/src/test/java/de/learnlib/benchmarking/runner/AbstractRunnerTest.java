@@ -117,6 +117,13 @@ public abstract class AbstractRunnerTest<SPEC> {
         Assert.assertTrue(statistics.numberOfLearnerSymbols() > 0, label);
         Assert.assertTrue(statistics.numberOfTesterQueries() > 0, label);
         Assert.assertTrue(statistics.numberOfTesterSymbols() > 0, label);
+
+        // the greedy exploration of the two learners makes them require no counterexamples
+        if (getType() == Type.MEALY && (learner == Learner.L_STAR || learner == Learner.DHC)) {
+            Assert.assertEquals(statistics.numberOfCounterexamples(), 0, label);
+        } else {
+            Assert.assertTrue(statistics.numberOfCounterexamples() > 0, label);
+        }
     }
 
     @Test(dependsOnMethods = "testStatistics", dataProvider = "params")
