@@ -18,7 +18,8 @@ import de.jsonb.GeneratedJsonComponent;
 import io.avaje.inject.spi.InjectExtension;
 import io.avaje.jsonb.spi.JsonbExtension;
 
-module de.learnlib.benchmarking {
+// needs to be open for jex to find our resources
+open module de.learnlib.benchmarking {
 
     requires java.compiler;
 
@@ -45,6 +46,8 @@ module de.learnlib.benchmarking {
     requires jakarta.inject;
     requires jakarta.persistence;
     requires org.eclipse.persistence.core;
+    // if omitted, EclipseLink won't find its services
+    requires org.objectweb.asm;
 
     requires org.apache.fory.core;
 
