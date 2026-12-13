@@ -78,8 +78,8 @@ public abstract class AbstractRunnerTest<SPEC> {
 
     @BeforeClass // don't override in child
     public final void beforeAbstractClass() {
-        this.statisticsEndpoint = ServerLifecycleListener.getClient().create(StatisticsEndpoint.class);
-        this.runnerEndpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
+        this.statisticsEndpoint = ServerLifecycleListener.provide(StatisticsEndpoint.class);
+        this.runnerEndpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         this.hypothesisEndpoint = getHypothesisEndpoint();
     }
 

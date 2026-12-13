@@ -80,13 +80,13 @@ public class SPMMLearnerTest
 
     @Override
     protected LearnerEndpointSPMM getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointSPMM.class);
+        return ServerLifecycleListener.provide(LearnerEndpointSPMM.class);
     }
 
     @Override
     protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointSPA.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointSPA.class);
         return endpoint.createExperiment(new LearnerExperimentInput(SPALearnerTest.MODEL,
                                                                     SPALearnerTest.FORMAT,
                                                                     config));
@@ -95,7 +95,7 @@ public class SPMMLearnerTest
     @Override
     protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
+        var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SPMM, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,

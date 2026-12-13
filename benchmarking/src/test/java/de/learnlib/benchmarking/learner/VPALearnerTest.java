@@ -72,13 +72,13 @@ public class VPALearnerTest
 
     @Override
     protected LearnerEndpointVPA getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointVPA.class);
+        return ServerLifecycleListener.provide(LearnerEndpointVPA.class);
     }
 
     @Override
     protected VisiblyExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
                                                                               DFALearnerTest.FORMAT,
                                                                               config));
@@ -91,7 +91,7 @@ public class VPALearnerTest
     @Override
     protected VisiblyExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
+        var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.VPA, MODEL, FORMAT, Learner.TTT, config));
         return new VisiblyExperimentOutput(experiment, new VPAInputs((VPAlphabet<String>) DATA.alphabet));

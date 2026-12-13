@@ -65,13 +65,13 @@ public class NFALearnerTest
 
     @Override
     protected LearnerEndpointNFA getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointNFA.class);
+        return ServerLifecycleListener.provide(LearnerEndpointNFA.class);
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointMealy.class);
         return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL,
                                                                     MealyLearnerTest.FORMAT,
                                                                     config));
@@ -80,7 +80,7 @@ public class NFALearnerTest
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
+        var endpoint = ServerLifecycleListener.provide(TesterEndpointDFA.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 

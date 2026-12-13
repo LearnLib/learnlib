@@ -46,7 +46,7 @@ public class MealyRunnerTest extends AbstractRunnerTest<MealySpecification> {
 
     @Override
     protected HypothesisEndpoint<MealySpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointMealy.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointMealy.class);
     }
 
 }

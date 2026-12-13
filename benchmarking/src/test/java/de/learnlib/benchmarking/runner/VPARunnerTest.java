@@ -52,7 +52,7 @@ public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
 
     @Override
     protected HypothesisEndpoint<OneSEVPASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointVPA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointVPA.class);
     }
 
     @Override

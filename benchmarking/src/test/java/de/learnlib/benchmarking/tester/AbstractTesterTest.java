@@ -57,7 +57,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     @BeforeClass // don't override in child
     public final void beforeAbstractClass() {
-        this.statisticsEndpoint = ServerLifecycleListener.getClient().create(StatisticsEndpoint.class);
+        this.statisticsEndpoint = ServerLifecycleListener.provide(StatisticsEndpoint.class);
 
         this.testerEndpointModel = getTesterEndpointModel();
         this.testerEndpointOther = getTesterEndpointOther();

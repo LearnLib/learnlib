@@ -51,7 +51,7 @@ public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
 
     @Override
     protected HypothesisEndpoint<SBASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointSBA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointSBA.class);
     }
 
     @Override

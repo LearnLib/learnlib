@@ -51,7 +51,7 @@ public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
 
     @Override
     protected HypothesisEndpoint<SPMMSpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointSPMM.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointSPMM.class);
     }
 
     @Override

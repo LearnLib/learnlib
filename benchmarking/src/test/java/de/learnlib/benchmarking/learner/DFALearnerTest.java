@@ -64,13 +64,13 @@ public class DFALearnerTest
 
     @Override
     protected LearnerEndpointDFA getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        return ServerLifecycleListener.provide(LearnerEndpointDFA.class);
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointMealy.class);
         return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL,
                                                                     MealyLearnerTest.FORMAT,
                                                                     config));
@@ -79,7 +79,7 @@ public class DFALearnerTest
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
+        var endpoint = ServerLifecycleListener.provide(TesterEndpointDFA.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 

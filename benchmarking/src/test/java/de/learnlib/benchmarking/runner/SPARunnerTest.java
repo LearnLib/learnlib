@@ -51,7 +51,7 @@ public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
 
     @Override
     protected HypothesisEndpoint<SPASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointSPA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointSPA.class);
     }
 
     @Override

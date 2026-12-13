@@ -65,20 +65,20 @@ public class MealyLearnerTest
 
     @Override
     protected LearnerEndpointMealy getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
+        return ServerLifecycleListener.provide(LearnerEndpointMealy.class);
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         return endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, FORMAT, config));
     }
 
     @Override
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
+        var endpoint = ServerLifecycleListener.provide(TesterEndpointMealy.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }
 

@@ -46,7 +46,7 @@ public class NFARunnerTest extends AbstractRunnerTest<NFASpecification> {
 
     @Override
     protected HypothesisEndpoint<NFASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointNFA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointNFA.class);
     }
 
 }

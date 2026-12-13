@@ -46,7 +46,7 @@ public class DFARunnerTest extends AbstractRunnerTest<DFASpecification> {
 
     @Override
     protected HypothesisEndpoint<DFASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointDFA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointDFA.class);
     }
 
 }

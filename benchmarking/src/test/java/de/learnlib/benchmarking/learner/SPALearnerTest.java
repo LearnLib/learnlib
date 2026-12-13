@@ -71,13 +71,13 @@ public class SPALearnerTest
 
     @Override
     protected LearnerEndpointSPA getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointSPA.class);
+        return ServerLifecycleListener.provide(LearnerEndpointSPA.class);
     }
 
     @Override
     protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
                                                                               DFALearnerTest.FORMAT,
                                                                               config));
@@ -90,7 +90,7 @@ public class SPALearnerTest
     @Override
     protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config)
             throws IOException, FormatException {
-        var endpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
+        var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,

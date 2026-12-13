@@ -40,22 +40,22 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
 
     @Override
     protected TesterEndpointMealy getTesterEndpointModel() {
-        return ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
+        return ServerLifecycleListener.provide(TesterEndpointMealy.class);
     }
 
     @Override
     protected TesterEndpointDFA getTesterEndpointOther() {
-        return ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
+        return ServerLifecycleListener.provide(TesterEndpointDFA.class);
     }
 
     @Override
     protected LearnerEndpoint<?, TransducerResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointMealy.class);
+        return ServerLifecycleListener.provide(LearnerEndpointMealy.class);
     }
 
     @Override
     protected HypothesisEndpoint<MealySpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointMealy.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointMealy.class);
     }
 
     @Override

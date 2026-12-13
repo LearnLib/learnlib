@@ -40,22 +40,22 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
 
     @Override
     protected TesterEndpointDFA getTesterEndpointModel() {
-        return ServerLifecycleListener.getClient().create(TesterEndpointDFA.class);
+        return ServerLifecycleListener.provide(TesterEndpointDFA.class);
     }
 
     @Override
     protected TesterEndpointMealy getTesterEndpointOther() {
-        return ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
+        return ServerLifecycleListener.provide(TesterEndpointMealy.class);
     }
 
     @Override
     protected LearnerEndpoint<?, AcceptorResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
-        return ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        return ServerLifecycleListener.provide(LearnerEndpointDFA.class);
     }
 
     @Override
     protected HypothesisEndpoint<DFASpecification> getHypothesisEndpoint() {
-        return ServerLifecycleListener.getClient().create(HypothesisEndpointDFA.class);
+        return ServerLifecycleListener.provide(HypothesisEndpointDFA.class);
     }
 
     @Override

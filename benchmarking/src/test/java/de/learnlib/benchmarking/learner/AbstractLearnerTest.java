@@ -87,7 +87,7 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
     @BeforeClass // don't override in child
     public final void beforeAbstractClass() {
-        this.statisticsEndpoint = ServerLifecycleListener.getClient().create(StatisticsEndpoint.class);
+        this.statisticsEndpoint = ServerLifecycleListener.provide(StatisticsEndpoint.class);
         this.learnerEndpoint = getLearnerEndpoint();
     }
 

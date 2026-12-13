@@ -47,7 +47,7 @@ public class ExperimentsTest {
 
     @Test
     public void testLeanerExperiment() throws IOException, FormatException {
-        final var learnerEndpoint = ServerLifecycleListener.getClient().create(LearnerEndpointDFA.class);
+        final var learnerEndpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         final var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
                                                                                                   DFALearnerTest.FORMAT,
                                                                                                   DUMMY_CONFIG));
@@ -57,7 +57,7 @@ public class ExperimentsTest {
 
     @Test
     public void testTesterExperiment() throws IOException, FormatException {
-        final var testerEndpoint = ServerLifecycleListener.getClient().create(TesterEndpointMealy.class);
+        final var testerEndpoint = ServerLifecycleListener.provide(TesterEndpointMealy.class);
         final var testerExperiment = testerEndpoint.createExperiment(new TesterExperimentInput(MealyLearnerTest.MODEL,
                                                                                                MealyLearnerTest.FORMAT,
                                                                                                Learner.TTT));
@@ -66,7 +66,7 @@ public class ExperimentsTest {
 
     @Test
     public void testRunnerExperiment() throws IOException, FormatException {
-        final var runnerEndpoint = ServerLifecycleListener.getClient().create(RunnerEndpoint.class);
+        final var runnerEndpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         final var runnerExperiment = runnerEndpoint.createExperiment(new RunnerExperimentInput(Type.SPA,
                                                                                                SPALearnerTest.MODEL,
                                                                                                SPALearnerTest.FORMAT,
@@ -77,7 +77,7 @@ public class ExperimentsTest {
 
     @Test(dependsOnMethods = {"testLeanerExperiment", "testTesterExperiment", "testRunnerExperiment"})
     public void testFetchingAllExperiments() {
-        var experimentsEndpoint = ServerLifecycleListener.getClient().create(ExperimentsEndpoint.class);
+        var experimentsEndpoint = ServerLifecycleListener.provide(ExperimentsEndpoint.class);
         var experiments = experimentsEndpoint.getAllExperiments();
 
         Assert.assertNotNull(experiments);
@@ -86,7 +86,7 @@ public class ExperimentsTest {
     }
 
     private void testExperiments(long experimentId, Kind kind, String model, Type type) {
-        var experimentsEndpoint = ServerLifecycleListener.getClient().create(ExperimentsEndpoint.class);
+        var experimentsEndpoint = ServerLifecycleListener.provide(ExperimentsEndpoint.class);
         var experiments = experimentsEndpoint.getAllExperiments();
 
         Assert.assertNotNull(experiments);
