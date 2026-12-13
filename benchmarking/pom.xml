@@ -237,13 +237,93 @@ limitations under the License.
                 </dependencies>
             </plugin>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>filter-openapi-spec</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/meta</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.build.outputDirectory}/meta</directory>
+                                    <filtering>true</filtering>
+                                    <includes>
+                                        <include>openapi.json</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <configuration>
+                    <excludedScopes>test,provided,system</excludedScopes>
+                    <extendedInfo>true</extendedInfo>
+                    <sortArtifactByName>true</sortArtifactByName>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>download-licenses</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>aggregate-download-licenses</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>add-third-party</id>
+                        <goals>
+                            <goal>add-third-party</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>xml-maven-plugin</artifactId>
+                <version>${xml-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>render-licenses-html</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>transform</goal>
+                        </goals>
+                        <configuration>
+                            <transformationSets>
+                                <transformationSet>
+                                    <dir>${project.build.directory}/generated-resources</dir>
+                                    <includes>
+                                        <include>licenses.xml</include>
+                                    </includes>
+                                    <stylesheet>${project.basedir}/src/license/licenses-to-html.xsl</stylesheet>
+                                    <outputDir>${project.build.outputDirectory}/licenses</outputDir>
+                                    <fileMappers>
+                                        <fileMapper implementation="org.codehaus.plexus.components.io.filemappers.RegExpFileMapper">
+                                            <pattern>^licenses\.xml$</pattern>
+                                            <replacement>index.html</replacement>
+                                        </fileMapper>
+                                    </fileMappers>
+                                </transformationSet>
+                            </transformationSets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.8.0</version>
+                <version>${build-helper-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>add-generated-sources</id>
-                        <phase>generate-sources</phase>
                         <goals>
                             <goal>add-source</goal>
                         </goals>
@@ -260,11 +340,11 @@ limitations under the License.
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <annotationProcessorPaths>
-<!--                        <path>-->
-<!--                            <groupId>org.eclipse.persistence</groupId>-->
-<!--                            <artifactId>org.eclipse.persistence.jpa.modelgen.processor</artifactId>-->
-<!--                            <version>${eclipselink.version}</version>-->
-<!--                        </path>-->
+                        <!--                        <path>-->
+                        <!--                            <groupId>org.eclipse.persistence</groupId>-->
+                        <!--                            <artifactId>org.eclipse.persistence.jpa.modelgen.processor</artifactId>-->
+                        <!--                            <version>${eclipselink.version}</version>-->
+                        <!--                        </path>-->
                         <path>
                             <groupId>io.avaje</groupId>
                             <artifactId>avaje-inject-generator</artifactId>
@@ -332,7 +412,7 @@ limitations under the License.
 
     <profiles>
         <profile>
-            <id>jlink</id>
+            <id>benchmarking</id>
             <build>
                 <plugins>
                     <plugin>
@@ -346,6 +426,19 @@ limitations under the License.
                                 </goals>
                                 <configuration>
                                     <attach>false</attach>
+                                    <additionalResources>
+                                        <resource>
+                                            <directory>${project.build.directory}/generated-sources/license/</directory>
+                                            <includes>THIRD-PARTY.txt</includes>
+                                            <targetPath>legal/third-party</targetPath>
+                                        </resource>
+                                        <resource>
+                                            <directory>${project.build.directory}/generated-resources/licenses/
+                                            </directory>
+                                            <excludes>index.html</excludes>
+                                            <targetPath>legal/third-party/licenses</targetPath>
+                                        </resource>
+                                    </additionalResources>
                                     <noHeaderFiles>true</noHeaderFiles>
                                     <noManPages>true</noManPages>
                                     <stripDebug>true</stripDebug>

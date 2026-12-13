@@ -23,18 +23,24 @@ import io.avaje.inject.BeanScope;
 import io.avaje.jex.Jex;
 import io.avaje.jex.Routing;
 import io.avaje.jex.staticcontent.StaticContent;
+import io.swagger.v3.oas.annotations.ExternalDocumentation;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.info.License;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @OpenAPIDefinition(info = @Info(title = "LearnLib Benchmarking",
-                                description = "A microservice for benchmarking active automata learning algorithms."),
+                                description = "A microservice for benchmarking active automata learning algorithms.",
+                                license = @License(name = "Apache 2.0", identifier = "Apache-2.0"),
+                                version = "${project.version}"),
                    tags = {@Tag(name = "misc",
                                 description = "Miscellaneous endpoints for listing experiments, accessing statistics, etc."),
                            @Tag(name = "learner", description = "Endpoints for benchmarking your learner."),
                            @Tag(name = "tester", description = "Endpoints for benchmarking your tester."),
                            @Tag(name = "hypothesis",
-                                description = "Endpoints for accessing and checking hypotheses of experiments.")})
+                                description = "Endpoints for accessing and checking hypotheses of experiments.")},
+                   externalDocs = @ExternalDocumentation(description = "View Third-Party Dependencies & Licenses",
+                                                         url = "/licenses"))
 public final class Main {
 
     private Main() {
@@ -56,6 +62,11 @@ public final class Main {
                                                            .route("/openapi.json")
                                                            .resourceLoader(Main.class)
                                                            .build();
+        final StaticContent licenseResource = StaticContent.ofClassPath("/licenses/")
+                                                           .route("/licenses")
+                                                           .directoryIndex("index.html")
+                                                           .resourceLoader(Main.class)
+                                                           .build();
 
         final List<Routing.HttpService> services;
         try (BeanScope beanScope = BeanScope.builder().build()) {
@@ -65,6 +76,7 @@ public final class Main {
         return Jex.create()
                   .plugin(swaggerResources)
                   .plugin(openAPIResource)
+                  .plugin(licenseResource)
                   .routing(services)
                   .config(cfg -> cfg.maxRequestSize(-1))
                   .filter(new TransactionFilter())

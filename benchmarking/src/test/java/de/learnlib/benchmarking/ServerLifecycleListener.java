@@ -45,4 +45,8 @@ public class ServerLifecycleListener implements ISuiteListener {
     public static <T> T provide(Class<T> clazz) {
         return client.create(clazz);
     }
+
+    public static HttpClient getClient() {
+        return client;
+    }
 }

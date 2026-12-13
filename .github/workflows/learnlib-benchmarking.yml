@@ -35,7 +35,7 @@ jobs:
           cd $GITHUB_WORKSPACE
 
       - name: Run Maven
-        run: mvn -B package -Pjlink
+        run: mvn -B package -Pbenchmarking
 
       - name: Log in to GHCR
         uses: docker/login-action@v4.8.0

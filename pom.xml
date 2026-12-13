@@ -240,6 +240,7 @@ limitations under the License.
         <antrun-plugin.version>3.2.0</antrun-plugin.version>
         <archetype-plugin.version>3.4.1</archetype-plugin.version>
         <assembly-plugin.version>3.8.0</assembly-plugin.version>
+        <build-helper-plugin.version>3.8.0</build-helper-plugin.version>
         <central-publish-plugin.version>0.11.0</central-publish-plugin.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <clean-plugin.version>3.4.0</clean-plugin.version>
@@ -258,7 +259,7 @@ limitations under the License.
         <jar-plugin.version>3.5.0</jar-plugin.version>
         <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
         <jlink-plugin.version>3.3.0</jlink-plugin.version>
-        <license-plugin.version>2.7.1</license-plugin.version>
+        <license-plugin.version>2.10.1</license-plugin.version>
         <lifecycle-mapping.version>1.0.0</lifecycle-mapping.version>
         <os-plugin.version>1.7.1</os-plugin.version>
         <pmd-plugin.version>3.28.0</pmd-plugin.version>
@@ -270,6 +271,7 @@ limitations under the License.
         <spotbugs-plugin.version>4.10.3.0</spotbugs-plugin.version>
         <surefire-plugin.version>3.5.5</surefire-plugin.version>
         <tidy-pom.version>1.4.0</tidy-pom.version>
+        <xml-plugin.version>1.4.1</xml-plugin.version>
 
         <!-- dependency versions -->
         <automatalib.version>14.0.0-SNAPSHOT</automatalib.version>
