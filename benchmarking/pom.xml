@@ -38,6 +38,10 @@ limitations under the License.
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <maven.compiler.release>25</maven.compiler.release>
+
+        <learnlib.binary.path>
+            ${project.build.directory}/maven-jpackage/${project.artifactId}/bin/${project.artifactId}
+        </learnlib.binary.path>
     </properties>
 
     <dependencies>
@@ -53,6 +57,10 @@ limitations under the License.
         <dependency>
             <groupId>de.learnlib</groupId>
             <artifactId>learnlib-factory</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.learnlib</groupId>
+            <artifactId>learnlib-settings</artifactId>
         </dependency>
         <dependency>
             <groupId>de.learnlib</groupId>
@@ -214,6 +222,30 @@ limitations under the License.
                                 <script>${project.basedir}/src/build/groovy/GenerateHypothesisControllers.groovy</script>
                                 <script>${project.basedir}/src/build/groovy/GenerateLearnerControllers.groovy</script>
                                 <script>${project.basedir}/src/build/groovy/GenerateTesterControllers.groovy</script>
+                            </scripts>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>check-python</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>execute</goal>
+                        </goals>
+                        <configuration>
+                            <scripts>
+                                <script>
+                                    <![CDATA[
+                                        def cmd = System.getProperty("os.name").toLowerCase().contains("win") ? "python" : "python3"
+                                        try {
+                                            def proc = [cmd, "--version"].execute()
+                                            proc.waitFor()
+                                            project.properties["skipTests"] = (proc.exitValue() != 0).toString()
+                                        } catch (Exception e) {
+                                            log.warn("Python not found on PATH; skipping AALpy integration tests.")
+                                            project.properties["skipTests"] = "true"
+                                        }
+                                    ]]>
+                                </script>
                             </scripts>
                         </configuration>
                     </execution>
@@ -442,13 +474,171 @@ limitations under the License.
                                     <noHeaderFiles>true</noHeaderFiles>
                                     <noManPages>true</noManPages>
                                     <stripDebug>true</stripDebug>
-                                    <launcher>app=de.learnlib.benchmarking/de.learnlib.benchmarking.Main</launcher>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>1.9.0</version>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jpackage</goal>
+                                </goals>
+                                <configuration>
+                                    <type>APP_IMAGE</type>
+                                    <name>${project.artifactId}</name>
+                                    <appVersion>${project.version}</appVersion>
+                                    <runtimeImage>${project.build.directory}/maven-jlink/default</runtimeImage>
+                                    <module>de.learnlib.benchmarking/de.learnlib.benchmarking.Main</module>
+                                    <destination>${project.build.directory}/maven-jpackage</destination>
+                                    <removeDestination>true</removeDestination>
+                                    <winConsole>true</winConsole>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>${build-helper-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>reserve-network-port</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>reserve-network-port</goal>
+                                </goals>
+                                <configuration>
+                                    <portNames>
+                                        <portName>server.port</portName>
+                                    </portNames>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.6.3</version>
+                        <configuration>
+                            <skip>${skipTests}</skip>
+                            <useMavenLogger>true</useMavenLogger>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>setup-python-venv</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>setup</argument>
+                                        <argument>${project.build.directory}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>start-server</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>start</argument>
+                                        <argument>${learnlib.binary.path}</argument>
+                                        <argument>${server.port}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>generate-openapi-spec</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>generate</argument>
+                                        <argument>${server.port}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>run-aalpy-integration-test</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>test</argument>
+                                        <argument>${project.basedir}/src/test/python/aalpy_it.py</argument>
+                                        <argument>http://localhost:${server.port}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>stop-server</id>
+                                <phase>post-integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>stop</argument>
+                                        <argument>${project.build.directory}/server.pid</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>verify-results</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>python3</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/src/test/python/it_runner.py</argument>
+                                        <argument>verify</argument>
+                                        <argument>${project.basedir}/src/test/resources</argument>
+                                        <argument>${project.build.directory}</argument>
+                                    </arguments>
                                 </configuration>
                             </execution>
                         </executions>
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+        <profile>
+            <id>windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <learnlib.binary.path>
+                    ${project.build.directory}/maven-jpackage/${project.artifactId}/bin/${project.artifactId}.exe
+                </learnlib.binary.path>
+            </properties>
         </profile>
     </profiles>
 </project>

@@ -32,7 +32,7 @@ public class RequestLogger implements HttpFilter {
             chain.proceed();
         } finally {
             final long duration = (System.nanoTime() - startNanos) / NANOS_TO_MILLIS;
-            LOGGER.debug("{} request to '{}' returned with status '{}' after {}ms",
+            LOGGER.info("{} request to '{}' returned with status '{}' after {}ms",
                          ctx.method(),
                          ctx.path(),
                          ctx.status(),

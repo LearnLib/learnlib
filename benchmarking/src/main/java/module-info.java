@@ -13,8 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import de.learnlib.benchmarking.BenchmarkingModule;
+
 import de.jsonb.GeneratedJsonComponent;
+import de.learnlib.benchmarking.BenchmarkingModule;
 import io.avaje.inject.spi.InjectExtension;
 import io.avaje.jsonb.spi.JsonbExtension;
 
@@ -27,6 +28,7 @@ open module de.learnlib.benchmarking {
     requires de.learnlib.common.util;
     requires de.learnlib.common.factory;
     requires de.learnlib.oracle.equivalence;
+    requires de.learnlib.setting;
 
     requires net.automatalib.api;
     requires net.automatalib.common.util;

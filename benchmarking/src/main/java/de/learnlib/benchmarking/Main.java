@@ -19,6 +19,8 @@ import java.util.List;
 
 import de.learnlib.benchmarking.util.filter.RequestLogger;
 import de.learnlib.benchmarking.util.filter.TransactionFilter;
+import de.learnlib.setting.LearnLibProperty;
+import de.learnlib.setting.LearnLibSettings;
 import io.avaje.inject.BeanScope;
 import io.avaje.jex.Jex;
 import io.avaje.jex.Routing;
@@ -43,13 +45,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
                                                          url = "/licenses"))
 public final class Main {
 
+    private static final int DEFAULT_PORT = 8080;
+    private static final int PORT =
+            LearnLibSettings.getInstance().getInt(LearnLibProperty.BENCHMARKING_PORT, DEFAULT_PORT);
+
     private Main() {
         // prevent instantiation
     }
 
     static void main() {
         final Jex jex = buildJex();
-        jex.start();
+        jex.port(PORT).start();
     }
 
     public static Jex buildJex() {

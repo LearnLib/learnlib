@@ -28,6 +28,9 @@ public class LearnLibSettingsTest {
 
         for (LearnLibProperty p : LearnLibProperty.values()) {
             switch (p) {
+                case BENCHMARKING_PORT:
+                    Assert.assertEquals(settings.getInt(LearnLibProperty.BENCHMARKING_PORT, 8080), 12345);
+                    break;
                 case PARALLEL_BATCH_SIZE_DYNAMIC:
                     Assert.assertEquals(settings.getInt(LearnLibProperty.PARALLEL_BATCH_SIZE_DYNAMIC, 0), 1);
                     break;

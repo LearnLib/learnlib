@@ -23,6 +23,15 @@ import de.learnlib.oracle.ThreadPool.PoolPolicy;
 public enum LearnLibProperty {
 
     /**
+     * {@code learnlib.benchmarking.port}.
+     * <p>
+     * The port to be used by the benchmarking application.
+     *
+     * @see PoolPolicy
+     */
+    BENCHMARKING_PORT("benchmarking.port"),
+
+    /**
      * {@code learnlib.parallel.batch_size.dynamic}.
      * <p>
      * Size of query batches for dynamic parallel oracles.
