@@ -271,7 +271,6 @@ limitations under the License.
         <spotbugs-plugin.version>4.10.3.0</spotbugs-plugin.version>
         <surefire-plugin.version>3.5.5</surefire-plugin.version>
         <tidy-pom.version>1.4.0</tidy-pom.version>
-        <xml-plugin.version>1.4.1</xml-plugin.version>
 
         <!-- dependency versions -->
         <automatalib.version>14.0.0-SNAPSHOT</automatalib.version>

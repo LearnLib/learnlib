@@ -298,54 +298,31 @@ limitations under the License.
                 <artifactId>license-maven-plugin</artifactId>
                 <configuration>
                     <excludedScopes>test,provided,system</excludedScopes>
-                    <extendedInfo>true</extendedInfo>
                     <sortArtifactByName>true</sortArtifactByName>
                 </configuration>
                 <executions>
                     <execution>
                         <id>download-licenses</id>
-                        <phase>generate-resources</phase>
                         <goals>
-                            <goal>aggregate-download-licenses</goal>
+                            <goal>download-licenses</goal>
                         </goals>
                     </execution>
                     <execution>
-                        <id>add-third-party</id>
+                        <id>add-third-party-html</id>
                         <goals>
                             <goal>add-third-party</goal>
                         </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>xml-maven-plugin</artifactId>
-                <version>${xml-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>render-licenses-html</id>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>transform</goal>
-                        </goals>
                         <configuration>
-                            <transformationSets>
-                                <transformationSet>
-                                    <dir>${project.build.directory}/generated-resources</dir>
-                                    <includes>
-                                        <include>licenses.xml</include>
-                                    </includes>
-                                    <stylesheet>${project.basedir}/src/license/licenses-to-html.xsl</stylesheet>
-                                    <outputDir>${project.build.outputDirectory}/licenses</outputDir>
-                                    <fileMappers>
-                                        <fileMapper implementation="org.codehaus.plexus.components.io.filemappers.RegExpFileMapper">
-                                            <pattern>^licenses\.xml$</pattern>
-                                            <replacement>index.html</replacement>
-                                        </fileMapper>
-                                    </fileMappers>
-                                </transformationSet>
-                            </transformationSets>
+                            <fileTemplate>${project.basedir}/src/license/index.html.ftl</fileTemplate>
+                            <thirdPartyFilename>index.html</thirdPartyFilename>
+                            <outputDirectory>${project.build.outputDirectory}/licenses</outputDirectory>
                         </configuration>
+                    </execution>
+                    <execution>
+                        <id>add-third-party-txt</id>
+                        <goals>
+                            <goal>add-third-party</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
