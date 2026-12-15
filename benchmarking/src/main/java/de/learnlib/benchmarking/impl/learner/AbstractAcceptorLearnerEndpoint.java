@@ -15,7 +15,7 @@
  */
 package de.learnlib.benchmarking.impl.learner;
 
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
@@ -28,7 +28,7 @@ import net.automatalib.automaton.concept.SuffixOutput;
 import net.automatalib.ts.simple.SimpleTS;
 
 public abstract class AbstractAcceptorLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, Boolean>, IN, EXPOUT extends ExperimentOutput>
-        extends AbstractLearnerEndpoint<M, Boolean, IN, Boolean, AcceptorResponseDTO, EXPOUT> {
+        extends AbstractLearnerEndpoint<M, Boolean, IN, Boolean, AcceptorCounterexampleOutput, EXPOUT> {
 
     public AbstractAcceptorLearnerEndpoint(Provider<EntityManager> entityManager,
                                            AbstractModelService<M, Boolean, ?, ?, ?> modelService,
@@ -44,8 +44,8 @@ public abstract class AbstractAcceptorLearnerEndpoint<M extends SimpleTS<?, Stri
     }
 
     @Override
-    protected AcceptorResponseDTO toEQOutput(DefaultQuery<String, Boolean> out) {
-        return new AcceptorResponseDTO(out.getInput().asList(), out.getOutput());
+    protected AcceptorCounterexampleOutput toEQOutput(DefaultQuery<String, Boolean> out) {
+        return new AcceptorCounterexampleOutput(out.getInput().asList(), out.getOutput());
     }
 
 }

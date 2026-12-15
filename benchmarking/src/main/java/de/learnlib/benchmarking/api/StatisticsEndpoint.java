@@ -15,16 +15,32 @@
  */
 package de.learnlib.benchmarking.api;
 
+import java.net.HttpURLConnection;
+
 import de.learnlib.benchmarking.dto.StatisticsOutput;
 import io.avaje.http.api.Get;
+import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Path;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+/**
+ * Endpoint for statistics-specific actions.
+ */
 @Path("statistics")
 @SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be functional due to generated subclasses
 public interface StatisticsEndpoint {
 
+    /**
+     * Return the collected statistics of the given experiment.
+     *
+     * @param id
+     *         the experiment id
+     *
+     * @return the collected statistics of the experiment
+     */
     @Get("{id}")
     @Tag(name = "misc")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
+                     description = "if no experiment with the given id can be found")
     StatisticsOutput getStatistics(long id);
 }

@@ -65,7 +65,7 @@ public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & Suf
         final String model = data.model();
         final DBTesterExperiment experiment = new DBTesterExperiment(type,
                                                                      model,
-                                                                     data.modelFormat(),
+                                                                     data.format(),
                                                                      alphabetSerializer.toJson(inputs),
                                                                      data.learner());
 

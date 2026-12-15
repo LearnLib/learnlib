@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointSBA;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
@@ -63,7 +63,7 @@ public class LearnerEndpointSBAImpl
     @Transactional
     public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
             throws IOException, FormatException {
-        final ProceduralInputs inputs = modelServiceSBA.getInputs(data.model(), data.modelFormat());
+        final ProceduralInputs inputs = modelServiceSBA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -75,7 +75,7 @@ public class LearnerEndpointSBAImpl
 
     @Override
     @Transactional
-    public @Nullable AcceptorResponseDTO findCounterExample(long id, SBASpecification hypothesis) {
+    public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, SBASpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
                                         hypothesis.toSBA());
     }

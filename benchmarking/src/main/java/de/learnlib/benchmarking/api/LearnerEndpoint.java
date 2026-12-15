@@ -21,15 +21,43 @@ import java.util.List;
 
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
+import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Post;
 import io.avaje.http.api.Produces;
 import net.automatalib.exception.FormatException;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+/**
+ * Endpoint for learner-specific actions.
+ *
+ * @param <MQOUT>
+ *         output type of membership queries
+ * @param <CEOUT>
+ *         output type of equivalence queries
+ * @param <SPEC>
+ *         specification type of hypotheses
+ * @param <EXPOUT>
+ *         output type of new experiments
+ */
 public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOutput> {
 
+    /**
+     * Create a new experiment for testing a custom learner implementation.
+     *
+     * @param data
+     *         the parameters of the experiment
+     *
+     * @return an experiment descriptor for subsequent interactions.
+     *
+     * @throws IOException
+     *         if reading the specified model fails
+     * @throws FormatException
+     *         if reading the specified  model fails
+     */
     //<TAG>
     @Post("experiment")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
+                     description = "if the specified model cannot be read")
     EXPOUT createExperiment(LearnerExperimentInput data) throws IOException, FormatException;
 
     /**
@@ -45,21 +73,30 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
     //<TAG>
     @Post("/queries/{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
+                     description = "if the experiment has a mismatching type")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
+                     description = "if no experiment with the given id can be found")
     MQOUT answerQueries(long id, List<List<String>> queries);
 
     /**
      * Submit a (tentative) hypothesis model to let the experiment runner search for counterexamples. This call blocks
-     * until the equivalence oracle specified by your experiment configurations has reached a conclusion.
+     * until the equivalence oracle specified by the experiment's configuration has reached a conclusion.
      *
      * @param id
      *         the experiment id
      * @param hypothesis
-     *         the hypothesis (encoded in the .dot format)
+     *         the hypothesis
      *
      * @return a counterexample to the provided hypothesis or {@code null} if no such counterexample can be found
      */
     //<TAG>
     @Post("/counterexample/{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
-    @Nullable CEOUT findCounterExample(long id, SPEC hypothesis);
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
+                     description = "if the experiment has a mismatching type")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
+                     description = "if no experiment with the given id can be found")
+    @Nullable
+    CEOUT findCounterExample(long id, SPEC hypothesis);
 }

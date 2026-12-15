@@ -18,7 +18,7 @@ package de.learnlib.benchmarking.impl.learner;
 import java.util.List;
 
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
 import de.learnlib.factory.option.Type;
@@ -31,7 +31,7 @@ import net.automatalib.ts.simple.SimpleTS;
 import net.automatalib.word.Word;
 
 public abstract class AbstractTransducerLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, Word<String>>, IN, EXPOUT extends ExperimentOutput>
-        extends AbstractLearnerEndpoint<M, Word<String>, IN, List<String>, TransducerResponseDTO, EXPOUT> {
+        extends AbstractLearnerEndpoint<M, Word<String>, IN, List<String>, TransducerCounterexampleOutput, EXPOUT> {
 
     public AbstractTransducerLearnerEndpoint(Provider<EntityManager> entityManager,
                                              AbstractModelService<M, Word<String>, ?, ?, ?> modelService,
@@ -47,8 +47,8 @@ public abstract class AbstractTransducerLearnerEndpoint<M extends SimpleTS<?, St
     }
 
     @Override
-    protected TransducerResponseDTO toEQOutput(DefaultQuery<String, Word<String>> out) {
-        return new TransducerResponseDTO(out.getInput().asList(), out.getOutput().asList());
+    protected TransducerCounterexampleOutput toEQOutput(DefaultQuery<String, Word<String>> out) {
+        return new TransducerCounterexampleOutput(out.getInput().asList(), out.getOutput().asList());
     }
 
 }

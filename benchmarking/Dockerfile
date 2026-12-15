@@ -9,7 +9,7 @@ RUN mvn -B install -DskipTests
 
 WORKDIR /build
 ADD . .
-RUN mvn -B package -DskipTests -Pjlink,!examples,!cli
+RUN mvn -B package -DskipTests -Pbenchmarking
 
 ##########################
 
@@ -17,13 +17,14 @@ FROM alpine:3.23.5
 
 EXPOSE 8080
 VOLUME ["/app/data", "/app/systems"]
+ENV JAVA_TOOL_OPTIONS=" "
 
 WORKDIR /app
-COPY --from=builder /build/benchmarking/target/maven-jlink/default .
+COPY --from=builder /build/benchmarking/target/maven-jpackage/learnlib-benchmarking .
 COPY benchmarking/systems systems
 RUN mkdir -p data
 
-CMD ./bin/app
+ENTRYPOINT ["./bin/learnlib-benchmarking"]
 
 ## build (from the project root) via
 # docker build -f benchmarking/Dockerfile -t learnlib-benchmarking .

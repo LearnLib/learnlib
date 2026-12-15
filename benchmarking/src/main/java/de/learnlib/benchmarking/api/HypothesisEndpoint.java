@@ -24,28 +24,41 @@ import io.avaje.http.api.Post;
 import io.avaje.http.api.Produces;
 import net.automatalib.exception.FormatException;
 
+/**
+ * Endpoint for hypothesis-specific actions.
+ *
+ * @param <HYP>
+ *         the hypothesis (JSON-specification) type
+ */
 public interface HypothesisEndpoint<HYP> {
 
     /**
-     * Returns the current hypothesis of the given experiment. For a tester-based experiment, this returns the current
-     * hypothesis of the learner. For a runner-based experiment, this returns the final hypothesis of the whole
-     * experiment. Any other experiment type returns an error.
+     * Return the current hypothesis of the given experiment. For a tester-based experiment, this call returns the
+     * current hypothesis of the learner. For a runner-based experiment, this call returns the final hypothesis of the
+     * whole experiment. Any other experiment type returns an error.
      *
      * @param id
      *         the experiment id
      *
      * @return the current hypothesis
+     *
+     * @throws IOException
+     *         if reading the model fails
+     * @throws FormatException
+     *         if reading the model fails
      */
     //<TAG>
     @Get("{id}")
     @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the experiment has no hypothesis model")
+                     description = "if the experiment has no hypothesis model or a mismatching type")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
+                     description = "if no experiment with the given id can be found")
     @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_CONFLICT,
                      description = "if the hypothesis is not yet available (e.g., if the runner hasn't finished yet)")
     HYP getHypothesis(long id) throws IOException, FormatException;
 
     /**
-     * Returns whether the given hypothesis is equivalent to the model of the specified experiment.
+     * Return whether the given hypothesis is equivalent to the model of the specified experiment.
      *
      * @param id
      *         the experiment id

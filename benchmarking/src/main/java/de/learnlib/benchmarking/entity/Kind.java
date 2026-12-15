@@ -13,17 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.dto;
+package de.learnlib.benchmarking.entity;
 
-import java.util.List;
-
-import de.learnlib.query.DefaultQuery;
-import io.avaje.jsonb.Json;
-
-@Json
-public record AcceptorResponseDTO(List<String> input, Boolean output) implements CEResponse<Boolean> {
-
-    public AcceptorResponseDTO(DefaultQuery<String, Boolean> query) {
-        this(query.getInput().asList(), query.getOutput());
-    }
+/**
+ * The kind of an experiment.
+ */
+public enum Kind {
+    /**
+     * Kind for tester experiments.
+     */
+    TESTER,
+    /**
+     * Kind for learner experiments.
+     */
+    LEARNER,
+    /**
+     * Kind for runner experiments.
+     */
+    RUNNER
 }

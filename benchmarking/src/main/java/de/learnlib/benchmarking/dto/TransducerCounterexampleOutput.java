@@ -19,5 +19,13 @@ import java.util.List;
 
 import io.avaje.jsonb.Json;
 
+/**
+ * A counterexample description for a system with transducer semantics.
+ *
+ * @param input
+ *         the input sequence of the counterexample
+ * @param output
+ *         the system's output to the counterexample
+ */
 @Json
-public record TransducerResponseDTO(List<String> input, List<String> output) implements CEResponse<List<String>> {}
+public record TransducerCounterexampleOutput(List<String> input, List<String> output) implements CounterexampleOutput<List<String>> {}

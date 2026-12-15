@@ -25,10 +25,10 @@ import java.util.List;
 import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
-import de.learnlib.benchmarking.dto.CEResponse;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
+import de.learnlib.benchmarking.dto.CounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
@@ -217,13 +217,13 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
     protected static class AccMQO implements MembershipOracle<String, Boolean>, CountingMQO<String, Boolean> {
 
-        private final LearnerEndpoint<List<Boolean>, AcceptorResponseDTO, ?, ?> endpoint;
+        private final LearnerEndpoint<List<Boolean>, AcceptorCounterexampleOutput, ?, ?> endpoint;
         private final long experimentId;
 
         private int numQueries;
         private int numSymbols;
 
-        AccMQO(LearnerEndpoint<List<Boolean>, AcceptorResponseDTO, ?, ?> endpoint, long experimentId) {
+        AccMQO(LearnerEndpoint<List<Boolean>, AcceptorCounterexampleOutput, ?, ?> endpoint, long experimentId) {
             this.endpoint = endpoint;
             this.experimentId = experimentId;
         }
@@ -266,13 +266,13 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
     protected static class TransMQO
             implements MembershipOracle<String, Word<String>>, CountingMQO<String, Word<String>> {
 
-        private final LearnerEndpoint<List<List<String>>, TransducerResponseDTO, ?, ?> endpoint;
+        private final LearnerEndpoint<List<List<String>>, TransducerCounterexampleOutput, ?, ?> endpoint;
         private final long experimentId;
 
         private int numQueries;
         private int numSymbols;
 
-        TransMQO(LearnerEndpoint<List<List<String>>, TransducerResponseDTO, ?, ?> endpoint, long experimentId) {
+        TransMQO(LearnerEndpoint<List<List<String>>, TransducerCounterexampleOutput, ?, ?> endpoint, long experimentId) {
             this.endpoint = endpoint;
             this.experimentId = experimentId;
         }
@@ -324,12 +324,12 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
     protected abstract static class AbstractAccEQO<M extends Output<String, Boolean>, SPEC>
             implements EquivalenceOracle<M, String, Boolean>, CountingEQO<M, String, Boolean> {
 
-        private final LearnerEndpoint<?, ? extends CEResponse<Boolean>, SPEC, ?> endpoint;
+        private final LearnerEndpoint<?, ? extends CounterexampleOutput<Boolean>, SPEC, ?> endpoint;
         private final long experimentId;
 
         private int numCEs;
 
-        protected AbstractAccEQO(LearnerEndpoint<?, ? extends CEResponse<Boolean>, SPEC, ?> endpoint, long experiment) {
+        protected AbstractAccEQO(LearnerEndpoint<?, ? extends CounterexampleOutput<Boolean>, SPEC, ?> endpoint, long experiment) {
             this.endpoint = endpoint;
             this.experimentId = experiment;
         }
@@ -358,12 +358,12 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
     protected abstract static class AbstractTransEQO<M extends Output<String, Word<O>>, O, SPEC>
             implements EquivalenceOracle<M, String, Word<O>>, CountingEQO<M, String, Word<O>> {
 
-        private final LearnerEndpoint<?, ? extends CEResponse<List<O>>, SPEC, ?> endpoint;
+        private final LearnerEndpoint<?, ? extends CounterexampleOutput<List<O>>, SPEC, ?> endpoint;
         private final long experimentId;
 
         private int numCEs;
 
-        protected AbstractTransEQO(LearnerEndpoint<?, ? extends CEResponse<List<O>>, SPEC, ?> endpoint,
+        protected AbstractTransEQO(LearnerEndpoint<?, ? extends CounterexampleOutput<List<O>>, SPEC, ?> endpoint,
                                    long experiment) {
             this.endpoint = endpoint;
             this.experimentId = experiment;

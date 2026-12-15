@@ -18,6 +18,20 @@ package de.learnlib.benchmarking.dto;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import io.avaje.jsonb.Json;
 
+/**
+ * An aggregation of statistical data.
+ *
+ * @param numberOfLearnerQueries
+ *         the number of queries posed by the learner
+ * @param numberOfLearnerSymbols
+ *         the number of symbols involved in the learner queries
+ * @param numberOfTesterQueries
+ *         the number of queries posed by the tester
+ * @param numberOfTesterSymbols
+ *         the number of symbols involved in the tester queries
+ * @param numberOfCounterexamples
+ *         the number of successfully found counterexamples
+ */
 @Json
 public record StatisticsOutput(int numberOfLearnerQueries, int numberOfLearnerSymbols, int numberOfTesterQueries,
                                int numberOfTesterSymbols, int numberOfCounterexamples) {

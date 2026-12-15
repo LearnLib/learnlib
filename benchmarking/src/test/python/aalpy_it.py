@@ -90,8 +90,8 @@ if __name__ == "__main__":
         experiment = post_learner_mealy_experiment.sync(client=client,
                                                         body=LearnerExperimentInput(
                                                             model="mealy/CoffeeMealyMachine.dot",
-                                                            model_format=Format.DOT,
-                                                            eqo_config=EQOConfig(
+                                                            format_=Format.DOT,
+                                                            config=EQOConfig(
                                                                 oracles=[EQOracle.RANDOM_WP],
                                                                 params=EQOParams(
                                                                     random_wp_method=RandomWpMethod(
@@ -118,7 +118,6 @@ if __name__ == "__main__":
 
         print("Learning finished", flush=True)
 
-        # 3. Save raw .dot file without rendering (no graphviz required)
         os.makedirs(os.path.dirname(os.path.abspath(dot_output_base)), exist_ok=True)
         save_automaton_to_file(learned_model, path=dot_output_base, file_type="dot")
         print(f"Saved learned automaton DOT file to {dot_output_base}.dot", flush=True)

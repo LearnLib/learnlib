@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
@@ -41,7 +41,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 @Controller
 @SuppressWarnings("PMD.TestClassWithoutTestCases") // not a test class
 public class TesterEndpointDFAImpl
-        extends AbstractTesterEndpoint<DFA<?, String>, Boolean, AcceptorResponseDTO, DFASpecification, RegularInputs, RegularExperimentOutput>
+        extends AbstractTesterEndpoint<DFA<?, String>, Boolean, AcceptorCounterexampleOutput, DFASpecification, RegularInputs, RegularExperimentOutput>
         implements TesterEndpointDFA {
 
     private final Provider<EntityManager> entityManager;
@@ -57,8 +57,8 @@ public class TesterEndpointDFAImpl
     }
 
     @Override
-    protected AcceptorResponseDTO toEQOutput(DefaultQuery<String, Boolean> query) {
-        return new AcceptorResponseDTO(query);
+    protected AcceptorCounterexampleOutput toEQOutput(DefaultQuery<String, Boolean> query) {
+        return new AcceptorCounterexampleOutput(query);
     }
 
     @Override
@@ -69,13 +69,13 @@ public class TesterEndpointDFAImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException, FormatException {
-        RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.modelFormat());
+        RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
     @Override
     @Transactional
-    public @Nullable AcceptorResponseDTO checkForCounterexamples(long id, List<List<String>> testQueries)
+    public @Nullable AcceptorCounterexampleOutput checkForCounterexamples(long id, List<List<String>> testQueries)
             throws IOException, FormatException {
         return super.checkForCounterexamples(entityManager.get().find(DBTesterExperiment.class, id), testQueries);
     }

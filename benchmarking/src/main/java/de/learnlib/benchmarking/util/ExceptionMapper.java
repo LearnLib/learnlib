@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.impl;
+package de.learnlib.benchmarking.util;
 
 import java.net.HttpURLConnection;
 
@@ -22,6 +22,7 @@ import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
 import de.learnlib.factory.UnsupportedCombinationException;
 import io.avaje.http.api.Controller;
+import io.avaje.http.api.ExceptionHandler;
 import io.avaje.http.api.MediaType;
 import io.avaje.http.api.Produces;
 import jakarta.inject.Singleton;
@@ -32,34 +33,34 @@ import net.automatalib.exception.FormatException;
  */
 @Controller
 @Singleton
-public class ExceptionHandler {
+public class ExceptionMapper {
 
-    @io.avaje.http.api.ExceptionHandler
+    @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
     public String exceptionCtx(TypeMismatchException ex) {
         return ex.getMessage();
     }
 
-    @io.avaje.http.api.ExceptionHandler
+    @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
     public String exceptionCtx(UnsupportedCombinationException ex) {
         return ex.getMessage();
     }
 
-    @io.avaje.http.api.ExceptionHandler
+    @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_NOT_FOUND)
     public String exceptionCtx(ExperimentNotFoundException ex) {
         return ex.getMessage();
     }
 
-    @io.avaje.http.api.ExceptionHandler
+    @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_CONFLICT)
     public String exceptionCtx(ExperimentNotYetFinishedException ex) {
         return ex.getMessage();
     }
 
-    @io.avaje.http.api.ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_NOT_FOUND)
+    @ExceptionHandler
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
     public String exceptionCtx(FormatException ex) {
         return ex.getMessage();
     }

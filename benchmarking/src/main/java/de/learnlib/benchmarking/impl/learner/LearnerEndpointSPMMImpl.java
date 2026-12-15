@@ -20,7 +20,7 @@ import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointSPMM;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -63,7 +63,7 @@ public class LearnerEndpointSPMMImpl
     @Transactional
     public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
             throws IOException, FormatException {
-        final ProceduralInputs inputs = modelServiceSPMM.getInputs(data.model(), data.modelFormat());
+        final ProceduralInputs inputs = modelServiceSPMM.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -75,7 +75,7 @@ public class LearnerEndpointSPMMImpl
 
     @Override
     @Transactional
-    public @Nullable TransducerResponseDTO findCounterExample(long id, SPMMSpecification hypothesis) {
+    public @Nullable TransducerCounterexampleOutput findCounterExample(long id, SPMMSpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toSPMM());
     }
 }

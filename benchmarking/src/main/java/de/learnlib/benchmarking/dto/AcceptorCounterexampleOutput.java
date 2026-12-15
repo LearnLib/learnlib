@@ -17,9 +17,21 @@ package de.learnlib.benchmarking.dto;
 
 import java.util.List;
 
-public interface CEResponse<D> {
+import de.learnlib.query.DefaultQuery;
+import io.avaje.jsonb.Json;
 
-    List<String> input();
+/**
+ * A counterexample description for a system with acceptor semantics.
+ *
+ * @param input
+ *         the input sequence of the counterexample
+ * @param output
+ *         the system's output to the counterexample
+ */
+@Json
+public record AcceptorCounterexampleOutput(List<String> input, Boolean output) implements CounterexampleOutput<Boolean> {
 
-    D output();
+    public AcceptorCounterexampleOutput(DefaultQuery<String, Boolean> query) {
+        this(query.getInput().asList(), query.getOutput());
+    }
 }

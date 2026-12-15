@@ -21,7 +21,7 @@ import java.util.function.Function;
 
 import de.learnlib.benchmarking.api.LearnerEndpointMealy;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -63,7 +63,7 @@ public class LearnerEndpointMealyImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
-        final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.modelFormat());
+        final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -75,7 +75,7 @@ public class LearnerEndpointMealyImpl
 
     @Override
     @Transactional
-    public @Nullable TransducerResponseDTO findCounterExample(long id, MealySpecification hypothesis) {
+    public @Nullable TransducerCounterexampleOutput findCounterExample(long id, MealySpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
                                         hypothesis.toMealy(Function.identity(), Function.identity()));
     }

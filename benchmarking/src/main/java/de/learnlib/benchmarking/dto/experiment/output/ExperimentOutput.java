@@ -17,6 +17,9 @@ package de.learnlib.benchmarking.dto.experiment.output;
 
 import java.util.Collection;
 
+/**
+ * A utility interface for unifying various experiment outputs.
+ */
 public interface ExperimentOutput {
 
     long id();

@@ -21,6 +21,14 @@ import java.util.Collections;
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 
+/**
+ * A description of a new (regular) experiment.
+ *
+ * @param id
+ *         the experiment id
+ * @param alphabet
+ *         the alphabet definition of the loaded model
+ */
 @Json
 public record RegularExperimentOutput(long id, RegularInputs alphabet) implements ExperimentOutput {
 

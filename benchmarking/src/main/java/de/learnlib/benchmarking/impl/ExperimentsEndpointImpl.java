@@ -18,7 +18,7 @@ package de.learnlib.benchmarking.impl;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.ExperimentsEndpoint;
-import de.learnlib.benchmarking.dto.experiment.ExperimentDTO;
+import de.learnlib.benchmarking.dto.experiment.ExperimentOutput;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.util.filter.Transactional;
 import io.avaje.http.api.Controller;
@@ -40,7 +40,7 @@ public class ExperimentsEndpointImpl implements ExperimentsEndpoint {
 
     @Override
     @Transactional
-    public List<ExperimentDTO> getAllExperiments() {
+    public List<ExperimentOutput> getAllExperiments() {
         @SuppressWarnings("PMD.CloseResource") // this call doesn't open a new resource
         final EntityManager em = entityManager.get();
         final CriteriaBuilder builder = em.getCriteriaBuilder();
@@ -48,7 +48,7 @@ public class ExperimentsEndpointImpl implements ExperimentsEndpoint {
         final Root<AbstractDBExperiment> from = q.from(AbstractDBExperiment.class);
         final TypedQuery<AbstractDBExperiment> query = em.createQuery(q.select(from));
 
-        return query.getResultStream().map(ExperimentDTO::new).toList();
+        return query.getResultStream().map(ExperimentOutput::new).toList();
     }
 }
 

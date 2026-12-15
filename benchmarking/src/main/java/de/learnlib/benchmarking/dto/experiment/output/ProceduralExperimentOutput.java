@@ -20,6 +20,14 @@ import java.util.Collection;
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 
+/**
+ * A description of a new (procedural) experiment.
+ *
+ * @param id
+ *         the experiment id
+ * @param alphabet
+ *         the alphabet definition of the loaded model
+ */
 @Json
 public record ProceduralExperimentOutput(long id, ProceduralInputs alphabet) implements ExperimentOutput {
 

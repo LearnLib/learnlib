@@ -20,6 +20,14 @@ import java.util.Collection;
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.VPAInputs;
 
+/**
+ * A description of a new (visibly pushdown) experiment.
+ *
+ * @param id
+ *         the experiment id
+ * @param alphabet
+ *         the alphabet definition of the loaded model
+ */
 @Json
 public record VisiblyExperimentOutput(long id, VPAInputs alphabet) implements ExperimentOutput {
 

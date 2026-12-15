@@ -27,7 +27,7 @@ import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.LearnerEndpointMealy;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
-import de.learnlib.benchmarking.dto.TransducerResponseDTO;
+import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.MealyLearnerTest;
 import de.learnlib.factory.option.Format;
@@ -36,7 +36,7 @@ import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.MealySpecification;
 import org.testng.Assert;
 
-public class MealyTesterTest extends AbstractTesterTest<MealySpecification, TransducerResponseDTO> {
+public class MealyTesterTest extends AbstractTesterTest<MealySpecification, TransducerCounterexampleOutput> {
 
     @Override
     protected TesterEndpointMealy getTesterEndpointModel() {
@@ -49,7 +49,7 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     }
 
     @Override
-    protected LearnerEndpoint<?, TransducerResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
+    protected LearnerEndpoint<?, TransducerCounterexampleOutput, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
         return ServerLifecycleListener.provide(LearnerEndpointMealy.class);
     }
 
@@ -102,12 +102,12 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     }
 
     @Override
-    protected boolean testCounterexampleInput(TransducerResponseDTO counterexample) {
+    protected boolean testCounterexampleInput(TransducerCounterexampleOutput counterexample) {
         return counterexample.input().equals(getCounterexample());
     }
 
     @Override
-    protected boolean testCounterexampleOutput(TransducerResponseDTO counterexample) {
+    protected boolean testCounterexampleOutput(TransducerCounterexampleOutput counterexample) {
         return counterexample.output().equals(Arrays.asList("-", "5ct!", "coffee!"));
     }
 }

@@ -17,21 +17,24 @@ package de.learnlib.benchmarking.api;
 
 import java.util.List;
 
-import de.learnlib.benchmarking.dto.experiment.ExperimentDTO;
+import de.learnlib.benchmarking.dto.experiment.ExperimentOutput;
 import io.avaje.http.api.Get;
 import io.avaje.http.api.Path;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+/**
+ * Endpoint for generic experiment actions.
+ */
 @Path("experiments")
 @SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be functional due to generated subclasses
 public interface ExperimentsEndpoint {
 
     /**
-     * Get a list of all known experiments.
+     * Return a list of all known experiments.
      *
      * @return the list of experiments
      */
     @Get
     @Tag(name = "misc")
-    List<ExperimentDTO> getAllExperiments();
+    List<ExperimentOutput> getAllExperiments();
 }

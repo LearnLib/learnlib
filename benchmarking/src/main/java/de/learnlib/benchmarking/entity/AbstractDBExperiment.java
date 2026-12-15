@@ -55,10 +55,4 @@ public abstract class AbstractDBExperiment extends DBIdentified {
 
     public abstract Kind getKind();
 
-    public enum Kind {
-        TESTER,
-        LEARNER,
-        RUNNER
-    }
-
 }

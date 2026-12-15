@@ -27,7 +27,7 @@ import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.LearnerEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.DFALearnerTest;
 import de.learnlib.factory.option.Format;
@@ -36,7 +36,7 @@ import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.DFASpecification;
 import org.testng.Assert;
 
-public class DFATesterTest extends AbstractTesterTest<DFASpecification, AcceptorResponseDTO> {
+public class DFATesterTest extends AbstractTesterTest<DFASpecification, AcceptorCounterexampleOutput> {
 
     @Override
     protected TesterEndpointDFA getTesterEndpointModel() {
@@ -49,7 +49,7 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     }
 
     @Override
-    protected LearnerEndpoint<?, AcceptorResponseDTO, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
+    protected LearnerEndpoint<?, AcceptorCounterexampleOutput, ?, ? extends ExperimentOutput> getLearnerEndpoint() {
         return ServerLifecycleListener.provide(LearnerEndpointDFA.class);
     }
 
@@ -102,12 +102,12 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     }
 
     @Override
-    protected boolean testCounterexampleInput(AcceptorResponseDTO counterexample) {
+    protected boolean testCounterexampleInput(AcceptorCounterexampleOutput counterexample) {
         return counterexample.input().equals(getCounterexample());
     }
 
     @Override
-    protected boolean testCounterexampleOutput(AcceptorResponseDTO counterexample) {
+    protected boolean testCounterexampleOutput(AcceptorCounterexampleOutput counterexample) {
         return counterexample.output();
     }
 }

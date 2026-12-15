@@ -49,7 +49,7 @@ public class RunnerEndpointImpl implements RunnerEndpoint {
     public long createExperiment(RunnerExperimentInput data) throws IOException, FormatException {
         final Type type = data.type();
         final String model = data.model();
-        final Format format = data.modelFormat();
+        final Format format = data.format();
         final DBRunnerExperiment experiment = new DBRunnerExperiment(type,
                                                                      model,
                                                                      format,
@@ -64,7 +64,7 @@ public class RunnerEndpointImpl implements RunnerEndpoint {
                                         em.getEntityManagerFactory(),
                                         data.learner(),
                                         type,
-                                        data.eqoConfig());
+                                        data.config());
 
         return experiment.getId();
     }

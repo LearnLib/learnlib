@@ -40,7 +40,7 @@ public class StatisticsEndpointImpl implements StatisticsEndpoint {
     public StatisticsOutput getStatistics(long id) {
         final AbstractDBExperiment e = entityManager.get().find(AbstractDBExperiment.class, id);
 
-        if (e instanceof DBRunnerExperiment exp && exp.getStatus() == Status.RUNNING) {
+        if (e instanceof DBRunnerExperiment exp && exp.getStatus() != Status.FINISHED) {
             throw new ExperimentNotYetFinishedException();
         }
 

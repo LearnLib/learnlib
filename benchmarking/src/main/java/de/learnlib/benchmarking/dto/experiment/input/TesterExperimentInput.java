@@ -20,6 +20,16 @@ import de.learnlib.factory.option.Learner;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
 
+/**
+ * Input parameters of a new tester experiment.
+ *
+ * @param model
+ *         the identifier (path) of the model to load
+ * @param format
+ *         the format of the model
+ * @param learner
+ *         the learner to use during learning
+ */
 @Json
 @Import(Learner.class)
-public record TesterExperimentInput(String model, Format modelFormat, Learner learner) {}
+public record TesterExperimentInput(String model, Format format, Learner learner) {}

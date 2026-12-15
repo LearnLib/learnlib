@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointDFA;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
@@ -62,7 +62,7 @@ public class LearnerEndpointDFAImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
-        final RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.modelFormat());
+        final RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -74,7 +74,7 @@ public class LearnerEndpointDFAImpl
 
     @Override
     @Transactional
-    public @Nullable AcceptorResponseDTO findCounterExample(long id, DFASpecification hypothesis) {
+    public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, DFASpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toDFA());
     }
 }

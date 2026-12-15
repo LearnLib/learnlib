@@ -22,6 +22,14 @@ import de.learnlib.factory.option.EQOracle;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
 
+/**
+ * A configuration of equivalence oracles to use during counterexample search.
+ *
+ * @param oracles
+ *         the list of oracles to include during counterexample search
+ * @param params
+ *         the parameters to use for the involved equivalence oracles
+ */
 @Json
 @Import({EQOracle.class, EQOParams.class})
 public record EQOConfig(List<EQOracle> oracles, EQOParams params) {}

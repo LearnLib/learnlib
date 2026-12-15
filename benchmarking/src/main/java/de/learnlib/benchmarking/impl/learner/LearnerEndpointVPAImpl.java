@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointVPA;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.VisiblyExperimentOutput;
@@ -62,7 +62,7 @@ public class LearnerEndpointVPAImpl
     @Override
     @Transactional
     public VisiblyExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
-        final VPAInputs inputs = modelServiceVPA.getInputs(data.model(), data.modelFormat());
+        final VPAInputs inputs = modelServiceVPA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -74,7 +74,7 @@ public class LearnerEndpointVPAImpl
 
     @Override
     @Transactional
-    public @Nullable AcceptorResponseDTO findCounterExample(long id, OneSEVPASpecification hypothesis) {
+    public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, OneSEVPASpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
                                         hypothesis.toOneSEVPA());
     }

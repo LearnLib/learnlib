@@ -20,6 +20,16 @@ import de.learnlib.factory.option.Format;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
 
+/**
+ * Input parameters of a new learning experiment.
+ *
+ * @param model
+ *         the identifier (path) of the model to load
+ * @param format
+ *         the format of the model
+ * @param config
+ *         the configuration of equivalence oracles to use during counterexample search
+ */
 @Json
 @Import(EQOConfig.class)
-public record LearnerExperimentInput(String model, Format modelFormat, EQOConfig eqoConfig) {}
+public record LearnerExperimentInput(String model, Format format, EQOConfig config) {}

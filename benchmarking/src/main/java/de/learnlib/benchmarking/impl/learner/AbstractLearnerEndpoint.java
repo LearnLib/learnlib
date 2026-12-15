@@ -68,9 +68,9 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
     protected EXPOUT createExperiment(LearnerExperimentInput data, IN alphabet) {
         final DBLearnerExperiment experiment = new DBLearnerExperiment(type,
                                                                        data.model(),
-                                                                       data.modelFormat(),
+                                                                       data.format(),
                                                                        alphabetSerializer.toJson(alphabet),
-                                                                       eqoSerializer.toJson(data.eqoConfig()));
+                                                                       eqoSerializer.toJson(data.config()));
 
         entityManager.get().persist(experiment);
 

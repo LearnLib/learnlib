@@ -18,8 +18,8 @@ import org.apache.maven.project.MavenProject
 MavenProject getProject() { binding.variables['project'] as MavenProject }
 
 def specs = [
-        [suffix: 'DFA', path: '/tester/dfa', ceout: 'AcceptorResponseDTO', expout: 'RegularExperimentOutput', imports: ['de.learnlib.benchmarking.dto.AcceptorResponseDTO','de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
-        [suffix: 'Mealy', path: '/tester/mealy', ceout: 'TransducerResponseDTO', expout: 'RegularExperimentOutput', imports: ['de.learnlib.benchmarking.dto.TransducerResponseDTO', 'de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
+        [suffix: 'DFA', path: '/tester/dfa', ceout: 'AcceptorCounterexampleOutput', expout: 'RegularExperimentOutput', imports: ['de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput','de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
+        [suffix: 'Mealy', path: '/tester/mealy', ceout: 'TransducerCounterexampleOutput', expout: 'RegularExperimentOutput', imports: ['de.learnlib.benchmarking.dto.TransducerCounterexampleOutput', 'de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput']],
 ]
 
 def baseFile = new File(project.build.sourceDirectory as String, '/de/learnlib/benchmarking/api/TesterEndpoint.java')

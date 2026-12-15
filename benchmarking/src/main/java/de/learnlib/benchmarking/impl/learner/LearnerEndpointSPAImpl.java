@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointSPA;
-import de.learnlib.benchmarking.dto.AcceptorResponseDTO;
+import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
@@ -63,7 +63,7 @@ public class LearnerEndpointSPAImpl
     @Transactional
     public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
             throws IOException, FormatException {
-        final ProceduralInputs inputs = modelServiceSPA.getInputs(data.model(), data.modelFormat());
+        final ProceduralInputs inputs = modelServiceSPA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -75,7 +75,7 @@ public class LearnerEndpointSPAImpl
 
     @Override
     @Transactional
-    public @Nullable AcceptorResponseDTO findCounterExample(long id, SPASpecification hypothesis) {
+    public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, SPASpecification hypothesis) {
         return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toSPA());
     }
 }

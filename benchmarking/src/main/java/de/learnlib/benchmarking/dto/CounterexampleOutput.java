@@ -13,23 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.dto.experiment;
+package de.learnlib.benchmarking.dto;
 
-import java.time.ZonedDateTime;
+import java.util.List;
 
-import de.learnlib.benchmarking.entity.AbstractDBExperiment;
-import de.learnlib.benchmarking.entity.AbstractDBExperiment.Kind;
-import de.learnlib.factory.option.Type;
-import io.avaje.jsonb.Json;
+/**
+ * A utility interface for unifying various counterexample responses.
+ *
+ * @param <D>
+ *         (output) domain type
+ */
+public interface CounterexampleOutput<D> {
 
-@Json
-public record ExperimentDTO(long id, Kind kind, Type type, String model, ZonedDateTime timestamp) {
+    List<String> input();
 
-    public ExperimentDTO(AbstractDBExperiment experiment) {
-        this(experiment.getId(),
-             experiment.getKind(),
-             experiment.getType(),
-             experiment.getModel(),
-             experiment.getTimestamp());
-    }
+    D output();
 }

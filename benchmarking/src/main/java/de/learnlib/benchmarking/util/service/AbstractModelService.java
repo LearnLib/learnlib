@@ -28,9 +28,11 @@ import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.entity.DBRunnerExperiment.Status;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.ForyService;
 import de.learnlib.benchmarking.util.LRUCache;
@@ -49,7 +51,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.InputModelSerializer;
 import net.automatalib.ts.simple.SimpleTS;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -91,10 +92,13 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
         return entry.model;
     }
 
-    public SPEC hypToSpec(@Nullable AbstractDBExperiment experiment) throws IOException {
+    public SPEC hypToSpec(AbstractDBExperiment experiment) throws IOException {
         if (experiment instanceof DBTesterExperiment testerExperiment) {
             return hypToSpec(getHypothesis(testerExperiment), getAlphabet(experiment));
         } else if (experiment instanceof DBRunnerExperiment runnerExperiment) {
+            if (runnerExperiment.getStatus() != Status.FINISHED) {
+                throw new ExperimentNotYetFinishedException();
+            }
             return jsonToSpec(runnerExperiment.getFinalHypothesisAsJson());
         } else {
             throw new ExperimentNotFoundException();

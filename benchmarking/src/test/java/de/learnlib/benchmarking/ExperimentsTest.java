@@ -26,11 +26,11 @@ import de.learnlib.benchmarking.api.LearnerEndpointDFA;
 import de.learnlib.benchmarking.api.RunnerEndpoint;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.experiment.ExperimentDTO;
+import de.learnlib.benchmarking.dto.experiment.ExperimentOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
-import de.learnlib.benchmarking.entity.AbstractDBExperiment.Kind;
+import de.learnlib.benchmarking.entity.Kind;
 import de.learnlib.benchmarking.learner.DFALearnerTest;
 import de.learnlib.benchmarking.learner.MealyLearnerTest;
 import de.learnlib.benchmarking.learner.SPALearnerTest;
@@ -92,8 +92,8 @@ public class ExperimentsTest {
         Assert.assertNotNull(experiments);
         Assert.assertFalse(experiments.isEmpty());
 
-        var experimentsMap = experiments.stream().collect(Collectors.groupingBy(ExperimentDTO::id));
-        for (List<ExperimentDTO> value : experimentsMap.values()) {
+        var experimentsMap = experiments.stream().collect(Collectors.groupingBy(ExperimentOutput::id));
+        for (List<ExperimentOutput> value : experimentsMap.values()) {
             Assert.assertEquals(value.size(), 1);
         }
 

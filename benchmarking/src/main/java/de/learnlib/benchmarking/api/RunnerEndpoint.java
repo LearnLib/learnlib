@@ -16,21 +16,38 @@
 package de.learnlib.benchmarking.api;
 
 import java.io.IOException;
+import java.net.HttpURLConnection;
 
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
+import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Path;
 import io.avaje.http.api.Post;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import net.automatalib.exception.FormatException;
 
 /**
- * The endpoint for all experiment related requests.
+ * Endpoint for runner-specific actions.
  */
 @Path("run")
 @SuppressWarnings("PMD.ImplicitFunctionalInterface") // cannot be functional due to generated subclasses
 public interface RunnerEndpoint {
 
+    /**
+     * Create a new runner experiment and run the learning process asynchronously in the background.
+     *
+     * @param data
+     *         the parameters of the experiment
+     *
+     * @return the id of the experiment for fetching the results later on
+     *
+     * @throws IOException
+     *         if reading the specified model fails
+     * @throws FormatException
+     *         if reading the specified  model fails
+     */
     @Post
     @Tag(name = "misc")
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
+                     description = "if the specified model cannot be read")
     long createExperiment(RunnerExperimentInput data) throws IOException, FormatException;
 }

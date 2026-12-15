@@ -22,6 +22,20 @@ import de.learnlib.factory.option.Type;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
 
+/**
+ * Input parameters of a new runner experiment.
+ *
+ * @param type
+ *         the model type
+ * @param model
+ *         the identifier (path) of the model to load
+ * @param format
+ *         the format of the model
+ * @param learner
+ *         the learner to use during learning
+ * @param config
+ *         the configuration of equivalence oracles to use during counterexample search
+ */
 @Json
 @Import({Learner.class, EQOConfig.class})
-public record RunnerExperimentInput(Type type, String model, Format modelFormat, Learner learner, EQOConfig eqoConfig) {}
+public record RunnerExperimentInput(Type type, String model, Format format, Learner learner, EQOConfig config) {}
