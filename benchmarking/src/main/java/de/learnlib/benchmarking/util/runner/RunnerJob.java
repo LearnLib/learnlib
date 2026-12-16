@@ -98,7 +98,7 @@ public class RunnerJob<M extends SuffixOutput<String, D> & FiniteRepresentation,
                 tx.commit();
                 succeeded = true; // sneaky way of preventing "catch (Exception e)"
             } finally {
-                if (succeeded && tx.isActive()) {
+                if (!succeeded && tx.isActive()) {
                     tx.rollback();
                 }
             }

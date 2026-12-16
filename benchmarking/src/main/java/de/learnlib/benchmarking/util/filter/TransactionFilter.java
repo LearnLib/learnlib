@@ -64,7 +64,7 @@ public class TransactionFilter implements AspectProvider<Transactional>, MethodI
             invocation.result(result);
             succeeded = true; // sneaky way of preventing "catch (Exception e)"
         } finally {
-            if (succeeded && tx.isActive()) {
+            if (!succeeded && tx.isActive()) {
                 tx.rollback();
             }
         }
