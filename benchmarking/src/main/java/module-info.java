@@ -18,7 +18,9 @@ import de.jsonb.GeneratedJsonComponent;
 import de.learnlib.benchmarking.BenchmarkingModule;
 import io.avaje.inject.spi.InjectExtension;
 import io.avaje.jsonb.spi.JsonbExtension;
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 // needs to be open for jex to find our resources
 open module de.learnlib.benchmarking {
 
@@ -58,6 +60,7 @@ open module de.learnlib.benchmarking {
     requires static io.swagger.v3.oas.annotations;
     requires static lombok;
     requires static org.checkerframework.checker.qual;
+    requires static org.jspecify;
 
     uses jakarta.persistence.spi.PersistenceProvider;
 

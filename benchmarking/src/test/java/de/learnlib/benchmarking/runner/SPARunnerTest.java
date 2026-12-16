@@ -24,7 +24,6 @@ import de.learnlib.benchmarking.api.HypothesisEndpoint;
 import de.learnlib.benchmarking.api.HypothesisEndpointSPA;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.learner.SPALearnerTest;
-import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
@@ -58,7 +57,6 @@ public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
     protected EQOConfig buildConfig(EQOracle oracle) {
         var config = super.buildConfig(oracle);
         var params = config.params();
-        params.samples = new Samples();
         params.samples.samples = Collections.singletonList("F a F G c R R a R");
         params.samples.split = " ";
 

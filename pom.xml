@@ -283,6 +283,7 @@ limitations under the License.
         <cacio.version>1.18</cacio.version>
         <checkerframework.version>4.2.1</checkerframework.version>
         <checkstyle.version>12.3.0</checkstyle.version>
+        <classgraph.version>6.0.2</classgraph.version>
         <eclipselink.version>5.0.2</eclipselink.version>
         <extra-enforcer-rules.version>1.10.0</extra-enforcer-rules.version>
         <fory.version>1.4.0</fory.version>
@@ -302,6 +303,7 @@ limitations under the License.
         <rxjava.version>3.1.12</rxjava.version>
         <slf4j.version>2.0.18</slf4j.version>
         <swagger.version>3.0.0</swagger.version>
+        <swagger-parser.version>2.1.49</swagger-parser.version>
         <testng.version>7.12.0</testng.version>
 
         <!-- Javadoc links -->
@@ -740,6 +742,8 @@ limitations under the License.
                 <version>${picocli.version}</version>
             </dependency>
 
+            <!-- Benchmarking dependencies -->
+
             <!-- database -->
             <dependency>
                 <groupId>org.eclipse.persistence</groupId>
@@ -818,6 +822,38 @@ limitations under the License.
                 <groupId>jakarta.inject</groupId>
                 <artifactId>jakarta.inject-api</artifactId>
                 <version>${jakarta-inject.version}</version>
+            </dependency>
+
+            <!-- swagger -->
+            <dependency>
+                <groupId>io.swagger.parser.v3</groupId>
+                <artifactId>swagger-parser-project</artifactId>
+                <version>${swagger-parser.version}</version>
+                <!-- for matching swagger-model dependency -->
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger.parser.v3</groupId>
+                <artifactId>swagger-parser</artifactId>
+                <version>${swagger-parser.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger.parser.v3</groupId>
+                <artifactId>swagger-parser-core</artifactId>
+                <version>${swagger-parser.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger.parser.v3</groupId>
+                <artifactId>swagger-parser-v3</artifactId>
+                <version>${swagger-parser.version}</version>
+            </dependency>
+
+            <!-- class graph -->
+            <dependency>
+                <groupId>io.github.classgraph</groupId>
+                <artifactId>classgraph</artifactId>
+                <version>${classgraph.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

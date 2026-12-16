@@ -26,5 +26,5 @@ limitations under the License.
     <!-- ignore generated sources -->
     <suppress checks="." files="target/*"/>
 
-    <suppress checks="MagicNumber" files="src/test/*"/>
+    <suppress checks="MagicNumber" files="src/test/*|EQOParams.java"/>
 </suppressions>

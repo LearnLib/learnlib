@@ -299,22 +299,22 @@ public final class EQOFactory {
             EQOParams eqoParams,
             InputModelSerializer<String, ? super A> serializer,
             Function<EQOParams, T> transformerBuilder) {
-        verifyPath(eqoParams.cliMethod.path);
+        final File path = verifyPath(eqoParams.cliMethod.path);
 
         if (eqoParams.cliMethod.stdin) {
-            return new StdInEQOracle<>(buildCLIEQOCommandLine(eqoParams, eqoParams.cliMethod.path),
+            return new StdInEQOracle<>(buildCLIEQOCommandLine(eqoParams, path),
                                        serializer,
                                        transformerBuilder.apply(eqoParams));
         } else {
-            return new CLIEQOracle<>(buildCLIEQOCommandLine(eqoParams, eqoParams.cliMethod.path),
+            return new CLIEQOracle<>(buildCLIEQOCommandLine(eqoParams, path),
                                      serializer,
                                      transformerBuilder.apply(eqoParams));
         }
     }
 
     private static List<String> buildCLIEQOCommandLine(EQOParams eqoParams, File file) {
-        verifyPath(file);
-        final String absolutePath = file.getAbsolutePath();
+        final File path = verifyPath(file);
+        final String absolutePath = path.getAbsolutePath();
         if (eqoParams.cliMethod.additionalArguments == null) {
             return Collections.singletonList(absolutePath);
         } else {
@@ -325,10 +325,11 @@ public final class EQOFactory {
         }
     }
 
-    private static void verifyPath(File file) {
+    private static File verifyPath(File file) {
         if (file == null || !file.exists()) {
             throw new IllegalArgumentException(String.format("Specified EQO '%s' does not exist", file));
         }
+        return file;
     }
 
     private static String buildErrorMsg(Type type, EQOracle eqo) {

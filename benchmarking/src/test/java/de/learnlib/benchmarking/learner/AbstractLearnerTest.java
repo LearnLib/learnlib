@@ -34,8 +34,6 @@ import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.TypeMismatchException;
 import de.learnlib.factory.option.EQOParams;
-import de.learnlib.factory.option.EQOParams.RandomWpMethod;
-import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
@@ -186,25 +184,11 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
     }
 
     protected EQOConfig buildLearningConfig() {
-        var eqos = Collections.singletonList(EQOracle.RANDOM_WP);
-        var eqoParams = new EQOParams();
-        eqoParams.randomWpMethod = new RandomWpMethod();
-        eqoParams.randomWpMethod.bound = 100;
-        eqoParams.randomWpMethod.minimalSize = 3;
-        eqoParams.randomWpMethod.rndLength = 2;
-        eqoParams.randomWpMethod.seed = 0;
-
-        return new EQOConfig(eqos, eqoParams);
+        return new EQOConfig(Collections.singletonList(EQOracle.RANDOM_WP), new EQOParams());
     }
 
     protected EQOConfig buildDummyConfig() {
-        var eqos = Collections.singletonList(EQOracle.SAMPLE);
-        var eqoParams = new EQOParams();
-        eqoParams.samples = new Samples();
-        eqoParams.samples.samples = Collections.emptyList();
-        eqoParams.samples.split = "";
-
-        return new EQOConfig(eqos, eqoParams);
+        return new EQOConfig(Collections.singletonList(EQOracle.SAMPLE), new EQOParams());
     }
 
     protected interface CountingMQO<I, D> extends MembershipOracle<I, D> {
@@ -272,7 +256,8 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
         private int numQueries;
         private int numSymbols;
 
-        TransMQO(LearnerEndpoint<List<List<String>>, TransducerCounterexampleOutput, ?, ?> endpoint, long experimentId) {
+        TransMQO(LearnerEndpoint<List<List<String>>, TransducerCounterexampleOutput, ?, ?> endpoint,
+                 long experimentId) {
             this.endpoint = endpoint;
             this.experimentId = experimentId;
         }
@@ -329,7 +314,8 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
         private int numCEs;
 
-        protected AbstractAccEQO(LearnerEndpoint<?, ? extends CounterexampleOutput<Boolean>, SPEC, ?> endpoint, long experiment) {
+        protected AbstractAccEQO(LearnerEndpoint<?, ? extends CounterexampleOutput<Boolean>, SPEC, ?> endpoint,
+                                 long experiment) {
             this.endpoint = endpoint;
             this.experimentId = experiment;
         }

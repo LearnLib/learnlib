@@ -32,7 +32,6 @@ import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput
 import de.learnlib.benchmarking.util.service.ModelServiceSBA;
 import de.learnlib.factory.LearnerFactory;
 import de.learnlib.factory.option.EQOParams;
-import de.learnlib.factory.option.EQOParams.Samples;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
@@ -138,7 +137,6 @@ public class SBALearnerTest
     protected EQOConfig buildLearningConfig() {
         var eqos = Collections.singletonList(EQOracle.SAMPLE);
         var eqoParams = new EQOParams();
-        eqoParams.samples = new Samples();
         eqoParams.samples.samples = Arrays.asList("F a F G c R R a R",
                                                   "F b a R",
                                                   "F a F R b",

@@ -30,10 +30,6 @@ import de.learnlib.benchmarking.dto.StatisticsOutput;
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.factory.option.EQOParams;
-import de.learnlib.factory.option.EQOParams.RandomWMethod;
-import de.learnlib.factory.option.EQOParams.RandomWpMethod;
-import de.learnlib.factory.option.EQOParams.WMethod;
-import de.learnlib.factory.option.EQOParams.WpMethod;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
@@ -142,22 +138,8 @@ public abstract class AbstractRunnerTest<SPEC> {
     protected EQOConfig buildConfig(EQOracle oracle) {
         var eqos = Collections.singletonList(oracle);
         var eqoParams = new EQOParams();
-        eqoParams.randomWpMethod = new RandomWpMethod();
         eqoParams.randomWpMethod.bound = 10000;
-        eqoParams.randomWpMethod.minimalSize = 3;
-        eqoParams.randomWpMethod.rndLength = 4;
-        eqoParams.randomWpMethod.seed = 0;
-        eqoParams.randomWMethod = new RandomWMethod();
         eqoParams.randomWMethod.bound = 10000;
-        eqoParams.randomWMethod.minimalSize = 3;
-        eqoParams.randomWMethod.rndLength = 4;
-        eqoParams.randomWMethod.seed = 0;
-        eqoParams.wpMethod = new WpMethod();
-        eqoParams.wpMethod.expectedSize = 3;
-        eqoParams.wpMethod.lookahead = 1;
-        eqoParams.wMethod = new WMethod();
-        eqoParams.wMethod.expectedSize = 3;
-        eqoParams.wMethod.lookahead = 1;
 
         return new EQOConfig(eqos, eqoParams);
     }
