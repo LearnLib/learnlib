@@ -93,12 +93,8 @@ if __name__ == "__main__":
                                                             format_=Format.DOT,
                                                             config=EQOConfig(
                                                                 oracles=[EQOracle.RANDOM_WP],
-                                                                params=EQOParams(
-                                                                    random_wp_method=RandomWpMethod(
-                                                                        minimal_size=5,
-                                                                        rnd_length=2,
-                                                                        bound=1000,
-                                                                        seed=0)))))
+                                                                params=EQOParams()  # use defaults
+                                                            )))
 
         print(f"Created experiment {experiment}", flush=True)
 
