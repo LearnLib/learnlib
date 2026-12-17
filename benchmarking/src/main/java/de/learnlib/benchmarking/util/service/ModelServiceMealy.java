@@ -20,6 +20,7 @@ import java.io.IOException;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
@@ -39,7 +40,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.serialization.json.model.input.RegularInputs;
-import net.automatalib.util.automaton.Automata;
 import net.automatalib.word.Word;
 
 @Singleton
@@ -104,15 +104,8 @@ public class ModelServiceMealy
     }
 
     @Override
-    public RegularInputs getInputs(String model, Format format) throws IOException, FormatException {
+    public RegularInputs getInputs(String model, Format format) throws IOException {
         return new RegularInputs(readMealy(model, format).alphabet);
-    }
-
-    @Override
-    protected boolean testEquivalence(MealyMachine<?, String, ?, String> sul,
-                                      MealyMachine<?, String, ?, String> hyp,
-                                      Alphabet<String> inputs) {
-        return Automata.testEquivalence(sul, hyp, inputs);
     }
 
     @Override
@@ -122,8 +115,12 @@ public class ModelServiceMealy
 
     public static InputModelData<String, ? extends MealyMachine<?, String, ?, String>> readMealy(String path,
                                                                                                  Format format)
-            throws IOException, FormatException {
-        return getParser(format).readModel(ROOT.resolve(path).toFile());
+            throws IOException {
+        try {
+            return getParser(format).readModel(ROOT.resolve(path).toFile());
+        } catch (FormatException e) {
+            throw new ModelNotLoadableException(path, e);
+        }
     }
 
     private static InputModelDeserializer<String, MealyMachine<?, String, ?, String>> getParser(Format format) {

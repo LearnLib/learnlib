@@ -24,7 +24,7 @@ import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.util.SimCountOracle;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
 import de.learnlib.factory.option.Type;
@@ -84,7 +84,7 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
         }
 
         if (experiment.getType() != type) {
-            throw new TypeMismatchException();
+            throw new KindOrTypeMismatchException();
         }
 
         final M model = modelService.readFromPath(experiment);
@@ -113,7 +113,7 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
         }
 
         if (experiment.getType() != type) {
-            throw new TypeMismatchException();
+            throw new KindOrTypeMismatchException();
         }
 
         final M hyp = model.model;

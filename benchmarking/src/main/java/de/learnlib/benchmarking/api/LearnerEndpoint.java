@@ -21,10 +21,12 @@ import java.util.List;
 
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
+import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Post;
 import io.avaje.http.api.Produces;
-import net.automatalib.exception.FormatException;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -51,14 +53,12 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
      *
      * @throws IOException
      *         if reading the specified model fails
-     * @throws FormatException
-     *         if reading the specified  model fails
      */
     //<TAG>
     @Post("experiment")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the specified model cannot be read")
-    EXPOUT createExperiment(LearnerExperimentInput data) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS,
+                     description = ModelNotLoadableException.CONDITION)
+    EXPOUT createExperiment(LearnerExperimentInput data) throws IOException;
 
     /**
      * Submit queries to be answered by the respective system under learning.
@@ -73,10 +73,10 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
     //<TAG>
     @Post("/queries/{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the experiment has a mismatching type")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
-                     description = "if no experiment with the given id can be found")
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
+                     description = KindOrTypeMismatchException.CONDITION)
     MQOUT answerQueries(long id, List<List<String>> queries);
 
     /**
@@ -93,10 +93,10 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
     //<TAG>
     @Post("/counterexample/{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the experiment has a mismatching type")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
-                     description = "if no experiment with the given id can be found")
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
+                     description = KindOrTypeMismatchException.CONDITION)
     @Nullable
     CEOUT findCounterExample(long id, SPEC hypothesis);
 }

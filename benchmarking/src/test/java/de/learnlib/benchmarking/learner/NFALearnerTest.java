@@ -36,7 +36,6 @@ import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.fsa.NFA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.NFASpecification;
 import net.automatalib.util.automaton.Automata;
@@ -53,7 +52,7 @@ public class NFALearnerTest
     static {
         try {
             DATA = ModelServiceNFA.readNFA(MODEL, FORMAT);
-        } catch (IOException | FormatException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -69,8 +68,7 @@ public class NFALearnerTest
     }
 
     @Override
-    protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
-            throws IOException, FormatException {
+    protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(LearnerEndpointMealy.class);
         return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL,
                                                                     MealyLearnerTest.FORMAT,
@@ -78,8 +76,7 @@ public class NFALearnerTest
     }
 
     @Override
-    protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
-            throws IOException, FormatException {
+    protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(TesterEndpointDFA.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }

@@ -20,6 +20,7 @@ import java.io.IOException;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
@@ -39,7 +40,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.SPMMSpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
-import net.automatalib.util.automaton.procedural.SPMMs;
 import net.automatalib.word.Word;
 
 @Singleton
@@ -102,15 +102,8 @@ public class ModelServiceSPMM
     }
 
     @Override
-    public ProceduralInputs getInputs(String model, Format format) throws IOException, FormatException {
+    public ProceduralInputs getInputs(String model, Format format) throws IOException {
         return new ProceduralInputs((ProceduralInputAlphabet<String>) readSPMM(model, format).alphabet);
-    }
-
-    @Override
-    protected boolean testEquivalence(SPMM<?, String, ?, String> sul,
-                                      SPMM<?, String, ?, String> hyp,
-                                      ProceduralInputAlphabet<String> inputs) {
-        return SPMMs.testEquivalence(sul, hyp, inputs);
     }
 
     @Override
@@ -119,8 +112,12 @@ public class ModelServiceSPMM
     }
 
     public static InputModelData<String, ? extends SPMM<?, String, ?, String>> readSPMM(String path, Format format)
-            throws IOException, FormatException {
-        return getParser(format).readModel(ROOT.resolve(path).toFile());
+            throws IOException {
+        try {
+            return getParser(format).readModel(ROOT.resolve(path).toFile());
+        } catch (FormatException e) {
+            throw new ModelNotLoadableException(path, e);
+        }
     }
 
     private static InputModelDeserializer<String, SPMM<?, String, ?, String>> getParser(Format format) {

@@ -26,7 +26,6 @@ import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.transducer.MealyMachine;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.util.automaton.Automata;
 
@@ -42,13 +41,13 @@ public class HypothesisEndpointMealyImpl extends HypothesisEndpointImpl implemen
 
     @Override
     @Transactional
-    public MealySpecification getHypothesis(long id) throws IOException, FormatException {
+    public MealySpecification getHypothesis(long id) throws IOException {
         return modelService.hypToSpec(getExperiment(id));
     }
 
     @Override
     @Transactional
-    public boolean testEquivalence(long id, MealySpecification hypothesis) throws IOException, FormatException {
+    public boolean testEquivalence(long id, MealySpecification hypothesis) throws IOException {
         final AbstractDBExperiment experiment = getExperiment(id);
         final MealyMachine<?, String, ?, String> sul = modelService.readFromPath(experiment);
         final MealyMachine<?, String, ?, String> mealy = hypothesis.toMealy().model;

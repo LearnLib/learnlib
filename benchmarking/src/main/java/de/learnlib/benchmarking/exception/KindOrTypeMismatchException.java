@@ -15,11 +15,13 @@
  */
 package de.learnlib.benchmarking.exception;
 
-public class TypeMismatchException extends RuntimeException {
+public class KindOrTypeMismatchException extends RuntimeException {
 
-    public static final String MSG = "Model type mismatch between endpoint and experiment";
+    public static final int STATUS = 422; // Unprocessable Content
+    public static final String CONDITION = "if the experiment has the wrong kind or type for this endpoint";
+    public static final String MSG = "Experiment has the wrong kind or model type for this endpoint";
 
-    public TypeMismatchException() {
+    public KindOrTypeMismatchException() {
         super(MSG);
     }
 }

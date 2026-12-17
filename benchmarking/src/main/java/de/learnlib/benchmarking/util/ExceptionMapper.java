@@ -15,53 +15,51 @@
  */
 package de.learnlib.benchmarking.util;
 
-import java.net.HttpURLConnection;
-
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.factory.UnsupportedCombinationException;
 import io.avaje.http.api.Controller;
 import io.avaje.http.api.ExceptionHandler;
 import io.avaje.http.api.MediaType;
 import io.avaje.http.api.Produces;
 import jakarta.inject.Singleton;
-import net.automatalib.exception.FormatException;
 
 /**
- * Transform exceptions into HTTP response codes.
+ * Transform exceptions into HTTP responses.
  */
 @Controller
 @Singleton
 public class ExceptionMapper {
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
-    public String exceptionCtx(TypeMismatchException ex) {
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
+    public String exceptionCtx(KindOrTypeMismatchException ex) {
         return ex.getMessage();
     }
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
     public String exceptionCtx(UnsupportedCombinationException ex) {
         return ex.getMessage();
     }
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_NOT_FOUND)
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = ExperimentNotFoundException.STATUS)
     public String exceptionCtx(ExperimentNotFoundException ex) {
         return ex.getMessage();
     }
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_CONFLICT)
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = ExperimentNotYetFinishedException.STATUS)
     public String exceptionCtx(ExperimentNotYetFinishedException ex) {
         return ex.getMessage();
     }
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = HttpURLConnection.HTTP_BAD_REQUEST)
-    public String exceptionCtx(FormatException ex) {
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = ModelNotLoadableException.STATUS)
+    public String exceptionCtx(ModelNotLoadableException ex) {
         return ex.getMessage();
     }
 }

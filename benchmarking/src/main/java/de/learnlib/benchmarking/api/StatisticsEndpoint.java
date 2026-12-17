@@ -15,9 +15,8 @@
  */
 package de.learnlib.benchmarking.api;
 
-import java.net.HttpURLConnection;
-
 import de.learnlib.benchmarking.dto.StatisticsOutput;
+import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import io.avaje.http.api.Get;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Path;
@@ -40,7 +39,7 @@ public interface StatisticsEndpoint {
      */
     @Get("{id}")
     @Tag(name = "misc")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
-                     description = "if no experiment with the given id can be found")
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
     StatisticsOutput getStatistics(long id);
 }

@@ -16,14 +16,15 @@
 package de.learnlib.benchmarking.api;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
 import java.util.List;
 
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
+import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Post;
-import net.automatalib.exception.FormatException;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -46,20 +47,18 @@ public interface TesterEndpoint<CEOUT, EXPOUT extends ExperimentOutput> {
      *
      * @throws IOException
      *         if reading the specified model fails
-     * @throws FormatException
-     *         if reading the specified  model fails
      */
     //<TAG>
     @Post("experiment")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the specified model cannot be read")
-    EXPOUT createExperiment(TesterExperimentInput data) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS,
+                     description = ModelNotLoadableException.CONDITION)
+    EXPOUT createExperiment(TesterExperimentInput data) throws IOException;
 
     /**
-     * Check whether the provided test queries expose a counterexample between the current hypothesis and the SUL of
-     * the given experiment. In case a counterexample is found, this call blocks until the subsequent hypothesis
-     * refinement has finished. This means that after this call returns, a fresh hypothesis can be directly obtained.
-     * Only test queries up until a counterexample has been found will be counted towards the experiment statistics.
+     * Check whether the provided test queries expose a counterexample between the current hypothesis and the SUL of the
+     * given experiment. In case a counterexample is found, this call blocks until the subsequent hypothesis refinement
+     * has finished. This means that after this call returns, a fresh hypothesis can be directly obtained. Only test
+     * queries up until a counterexample has been found will be counted towards the experiment statistics.
      *
      * @param id
      *         the experiment id
@@ -70,16 +69,14 @@ public interface TesterEndpoint<CEOUT, EXPOUT extends ExperimentOutput> {
      *
      * @throws IOException
      *         if loading the suspended experiment fails
-     * @throws FormatException
-     *         if loading the suspended experiment fails
      */
     //<TAG>
     @Post("/counterexample/{id}")
     @Nullable
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the experiment has a mismatching type")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
-                     description = "if no experiment with the given id can be found")
-    CEOUT checkForCounterexamples(long id, List<List<String>> testQueries) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
+                     description = KindOrTypeMismatchException.CONDITION)
+    CEOUT checkForCounterexamples(long id, List<List<String>> testQueries) throws IOException;
 
 }

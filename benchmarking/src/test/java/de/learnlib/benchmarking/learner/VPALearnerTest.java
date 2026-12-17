@@ -41,7 +41,6 @@ import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.VPAlphabet;
 import net.automatalib.automaton.vpa.OneSEVPA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
@@ -59,7 +58,7 @@ public class VPALearnerTest
     static {
         try {
             DATA = ModelServiceVPA.readVPA(MODEL, FORMAT);
-        } catch (IOException | FormatException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -75,8 +74,7 @@ public class VPALearnerTest
     }
 
     @Override
-    protected VisiblyExperimentOutput createExperimentWithWrongType(EQOConfig config)
-            throws IOException, FormatException {
+    protected VisiblyExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
                                                                               DFALearnerTest.FORMAT,
@@ -88,8 +86,7 @@ public class VPALearnerTest
     }
 
     @Override
-    protected VisiblyExperimentOutput createExperimentWithWrongKind(EQOConfig config)
-            throws IOException, FormatException {
+    protected VisiblyExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.VPA, MODEL, FORMAT, Learner.TTT, config));

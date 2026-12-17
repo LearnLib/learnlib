@@ -266,7 +266,6 @@ limitations under the License.
                 </plugin>
             </plugins>
         </pluginManagement>
-
         <plugins>
             <plugin>
                 <groupId>org.codehaus.gmavenplus</groupId>

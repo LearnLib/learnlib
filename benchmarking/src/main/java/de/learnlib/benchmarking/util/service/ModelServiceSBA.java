@@ -20,6 +20,7 @@ import java.io.IOException;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
@@ -39,7 +40,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.SBASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
-import net.automatalib.util.automaton.procedural.SBAs;
 
 @Singleton
 public class ModelServiceSBA
@@ -101,13 +101,8 @@ public class ModelServiceSBA
     }
 
     @Override
-    public ProceduralInputs getInputs(String model, Format format) throws IOException, FormatException {
+    public ProceduralInputs getInputs(String model, Format format) throws IOException {
         return new ProceduralInputs((ProceduralInputAlphabet<String>) readSBA(model, format).alphabet);
-    }
-
-    @Override
-    protected boolean testEquivalence(SBA<?, String> sul, SBA<?, String> hyp, ProceduralInputAlphabet<String> inputs) {
-        return SBAs.testEquivalence(sul, hyp, inputs);
     }
 
     @Override
@@ -116,8 +111,12 @@ public class ModelServiceSBA
     }
 
     public static InputModelData<String, ? extends SBA<?, String>> readSBA(String path, Format format)
-            throws IOException, FormatException {
-        return getParser(format).readModel(ROOT.resolve(path).toFile());
+            throws IOException {
+        try {
+            return getParser(format).readModel(ROOT.resolve(path).toFile());
+        } catch (FormatException e) {
+            throw new ModelNotLoadableException(path, e);
+        }
     }
 
     private static InputModelDeserializer<String, SBA<?, String>> getParser(Format format) {

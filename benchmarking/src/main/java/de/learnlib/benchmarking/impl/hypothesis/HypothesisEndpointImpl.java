@@ -17,7 +17,7 @@ package de.learnlib.benchmarking.impl.hypothesis;
 
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.factory.option.Type;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
@@ -40,7 +40,7 @@ public class HypothesisEndpointImpl {
         }
 
         if (experiment.getType() != type) {
-            throw new TypeMismatchException();
+            throw new KindOrTypeMismatchException();
         }
 
         return experiment;

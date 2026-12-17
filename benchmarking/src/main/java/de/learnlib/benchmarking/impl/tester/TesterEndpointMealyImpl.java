@@ -33,7 +33,6 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.transducer.MealyMachine;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import net.automatalib.word.Word;
@@ -69,7 +68,7 @@ public class TesterEndpointMealyImpl
 
     @Override
     @Transactional
-    public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException, FormatException {
+    public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException {
         final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
@@ -77,7 +76,7 @@ public class TesterEndpointMealyImpl
     @Override
     @Transactional
     public @Nullable TransducerCounterexampleOutput checkForCounterexamples(long id, List<List<String>> testQueries)
-            throws IOException, FormatException {
+            throws IOException {
         return super.checkForCounterexamples(entityManager.get().find(DBTesterExperiment.class, id), testQueries);
     }
 }

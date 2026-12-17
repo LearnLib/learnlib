@@ -36,7 +36,6 @@ import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.transducer.MealyMachine;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.util.automaton.Automata;
@@ -53,7 +52,7 @@ public class MealyLearnerTest
     static {
         try {
             DATA = ModelServiceMealy.readMealy(MODEL, FORMAT);
-        } catch (IOException | FormatException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -69,15 +68,13 @@ public class MealyLearnerTest
     }
 
     @Override
-    protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config)
-            throws IOException, FormatException {
+    protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         return endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL, FORMAT, config));
     }
 
     @Override
-    protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config)
-            throws IOException, FormatException {
+    protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(TesterEndpointMealy.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
     }

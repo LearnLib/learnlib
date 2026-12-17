@@ -17,7 +17,11 @@ package de.learnlib.benchmarking.exception;
 
 public class ModelNotLoadableException extends RuntimeException {
 
+    public static final int STATUS = 422; // Unprocessable Content
+    public static final String CONDITION = "if the specified model could not be loaded (e.g., to due a wrong format)";
+    public static final String MSG = "Could not load model: ";
+
     public ModelNotLoadableException(String s, Exception e) {
-        super("Could not load model: " + s, e);
+        super(MSG + s, e);
     }
 }

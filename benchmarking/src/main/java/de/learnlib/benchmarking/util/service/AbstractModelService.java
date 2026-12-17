@@ -31,8 +31,8 @@ import de.learnlib.benchmarking.entity.DBRunnerExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment.Status;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
-import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.ForyService;
 import de.learnlib.benchmarking.util.LRUCache;
@@ -101,7 +101,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
             }
             return jsonToSpec(runnerExperiment.getFinalHypothesisAsJson());
         } else {
-            throw new ExperimentNotFoundException();
+            throw new KindOrTypeMismatchException();
         }
     }
 
@@ -180,8 +180,6 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
     protected abstract A getAlphabet(AbstractDBExperiment experiment);
 
     public abstract IN getInputs(String model, Format format) throws IOException, FormatException;
-
-    protected abstract boolean testEquivalence(M sul, M hyp, A alphabet);
 
     protected abstract InputModelDeserializer<String, M> getDeserializer(Format format);
 

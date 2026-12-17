@@ -15,9 +15,13 @@
  */
 package de.learnlib.benchmarking.exception;
 
+import java.net.HttpURLConnection;
+
 public class ExperimentNotYetFinishedException extends RuntimeException {
 
-    public static final String MSG = "The experiment has not yet finished.";
+    public static final int STATUS = HttpURLConnection.HTTP_CONFLICT;
+    public static final String CONDITION = "if the hypothesis is not yet available (e.g., if the runner hasn't finished yet)";
+    public static final String MSG = "The experiment has not yet finished";
 
     public ExperimentNotYetFinishedException() {
         super(MSG);

@@ -26,7 +26,6 @@ import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.fsa.DFA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.DFASpecification;
 import net.automatalib.util.automaton.Automata;
 
@@ -48,7 +47,7 @@ public class HypothesisEndpointDFAImpl extends HypothesisEndpointImpl implements
 
     @Override
     @Transactional
-    public boolean testEquivalence(long id, DFASpecification hypothesis) throws IOException, FormatException {
+    public boolean testEquivalence(long id, DFASpecification hypothesis) throws IOException {
         final AbstractDBExperiment experiment = getExperiment(id);
         final DFA<?, String> sul = modelService.readFromPath(experiment);
         final DFA<?, String> dfa = hypothesis.toDFA().model;

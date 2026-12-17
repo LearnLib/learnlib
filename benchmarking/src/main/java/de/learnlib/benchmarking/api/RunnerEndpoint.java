@@ -16,14 +16,13 @@
 package de.learnlib.benchmarking.api;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
 
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Path;
 import io.avaje.http.api.Post;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import net.automatalib.exception.FormatException;
 
 /**
  * Endpoint for runner-specific actions.
@@ -42,12 +41,10 @@ public interface RunnerEndpoint {
      *
      * @throws IOException
      *         if reading the specified model fails
-     * @throws FormatException
-     *         if reading the specified  model fails
      */
     @Post
     @Tag(name = "misc")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the specified model cannot be read")
-    long createExperiment(RunnerExperimentInput data) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS,
+                     description = ModelNotLoadableException.CONDITION)
+    long createExperiment(RunnerExperimentInput data) throws IOException;
 }

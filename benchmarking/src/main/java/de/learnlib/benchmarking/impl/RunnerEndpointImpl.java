@@ -28,7 +28,6 @@ import de.learnlib.factory.option.Type;
 import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
-import net.automatalib.exception.FormatException;
 
 /**
  * The endpoint for all experiment related requests.
@@ -46,7 +45,7 @@ public class RunnerEndpointImpl implements RunnerEndpoint {
 
     @Override
     @Transactional
-    public long createExperiment(RunnerExperimentInput data) throws IOException, FormatException {
+    public long createExperiment(RunnerExperimentInput data) throws IOException {
         final Type type = data.type();
         final String model = data.model();
         final Format format = data.format();

@@ -26,7 +26,6 @@ import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.vpa.OneSEVPA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.util.automaton.vpa.OneSEVPAs;
 
@@ -42,13 +41,13 @@ public class HypothesisEndpointVPAImpl extends HypothesisEndpointImpl implements
 
     @Override
     @Transactional
-    public OneSEVPASpecification getHypothesis(long id) throws IOException, FormatException {
+    public OneSEVPASpecification getHypothesis(long id) throws IOException {
         return modelService.hypToSpec(getExperiment(id));
     }
 
     @Override
     @Transactional
-    public boolean testEquivalence(long id, OneSEVPASpecification hypothesis) throws IOException, FormatException {
+    public boolean testEquivalence(long id, OneSEVPASpecification hypothesis) throws IOException {
         final AbstractDBExperiment experiment = getExperiment(id);
         final OneSEVPA<?, String> sul = modelService.readFromPath(experiment);
         final OneSEVPA<?, String> vpa = hypothesis.toOneSEVPA().model;

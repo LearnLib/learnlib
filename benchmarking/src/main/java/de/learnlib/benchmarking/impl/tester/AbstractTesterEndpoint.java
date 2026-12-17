@@ -24,7 +24,7 @@ import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.util.runner.RunnerManager;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
 import de.learnlib.factory.option.Type;
@@ -83,7 +83,7 @@ public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & Suf
         }
 
         if (experiment.getType() != type) {
-            throw new TypeMismatchException();
+            throw new KindOrTypeMismatchException();
         }
 
         final M hyp = modelCache.getHypothesis(experiment);

@@ -20,6 +20,7 @@ import java.io.IOException;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
@@ -39,7 +40,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
-import net.automatalib.util.automaton.vpa.OneSEVPAs;
 
 @Singleton
 public class ModelServiceVPA
@@ -100,13 +100,8 @@ public class ModelServiceVPA
     }
 
     @Override
-    public VPAInputs getInputs(String model, Format format) throws IOException, FormatException {
+    public VPAInputs getInputs(String model, Format format) throws IOException {
         return new VPAInputs((VPAlphabet<String>) readVPA(model, format).alphabet);
-    }
-
-    @Override
-    protected boolean testEquivalence(OneSEVPA<?, String> sul, OneSEVPA<?, String> hyp, VPAlphabet<String> inputs) {
-        return OneSEVPAs.testEquivalence(sul, hyp, inputs);
     }
 
     @Override
@@ -115,8 +110,12 @@ public class ModelServiceVPA
     }
 
     public static InputModelData<String, ? extends OneSEVPA<?, String>> readVPA(String path, Format format)
-            throws IOException, FormatException {
-        return getParser(format).readModel(ROOT.resolve(path).toFile());
+            throws IOException {
+        try {
+            return getParser(format).readModel(ROOT.resolve(path).toFile());
+        } catch (FormatException e) {
+            throw new ModelNotLoadableException(path, e);
+        }
     }
 
     private static InputModelDeserializer<String, OneSEVPA<?, String>> getParser(Format format) {

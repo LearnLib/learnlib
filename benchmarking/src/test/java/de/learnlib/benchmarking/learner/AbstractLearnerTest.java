@@ -32,7 +32,8 @@ import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
@@ -43,11 +44,9 @@ import de.learnlib.query.DefaultQuery;
 import de.learnlib.query.Query;
 import de.learnlib.util.Experiment;
 import io.avaje.http.client.HttpException;
-import io.avaje.jex.http.HttpStatus;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.FiniteRepresentation;
 import net.automatalib.automaton.concept.Output;
-import net.automatalib.exception.FormatException;
 import net.automatalib.word.Word;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.testng.Assert;
@@ -91,9 +90,9 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
     protected abstract LearnerEndpoint<?, ?, P, EXPOUT> getLearnerEndpoint();
 
-    protected abstract EXPOUT createExperimentWithWrongType(EQOConfig config) throws IOException, FormatException;
+    protected abstract EXPOUT createExperimentWithWrongType(EQOConfig config) throws IOException;
 
-    protected abstract EXPOUT createExperimentWithWrongKind(EQOConfig config) throws IOException, FormatException;
+    protected abstract EXPOUT createExperimentWithWrongKind(EQOConfig config) throws IOException;
 
     protected abstract P getPayload(String model);
 
@@ -109,7 +108,7 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
     protected abstract boolean checkEquivalence(M hypothesis, A inputs);
 
     @Test(dataProvider = "params")
-    public void testExperimentWithWrongType(Learner learner) throws IOException, FormatException {
+    public void testExperimentWithWrongType(Learner learner) throws IOException {
         var config = buildDummyConfig();
         var mismatchedExperiment = this.createExperimentWithWrongType(config);
         var e1 = Assert.expectThrows(HttpException.class,
@@ -118,18 +117,18 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
                                                                                  experiment.symbols()
                                                                                            .iterator()
                                                                                            .next()))));
-        Assert.assertEquals(e1.statusCode(), HttpStatus.BAD_REQUEST_400.status());
-        Assert.assertEquals(e1.bodyAsString(), TypeMismatchException.MSG);
+        Assert.assertEquals(e1.statusCode(), KindOrTypeMismatchException.STATUS);
+        Assert.assertEquals(e1.bodyAsString(), KindOrTypeMismatchException.MSG);
 
         var e2 = Assert.expectThrows(HttpException.class,
                                      () -> learnerEndpoint.findCounterExample(mismatchedExperiment.id(),
                                                                               getPayload(model)));
-        Assert.assertEquals(e2.statusCode(), HttpStatus.BAD_REQUEST_400.status());
-        Assert.assertEquals(e2.bodyAsString(), TypeMismatchException.MSG);
+        Assert.assertEquals(e2.statusCode(), KindOrTypeMismatchException.STATUS);
+        Assert.assertEquals(e2.bodyAsString(), KindOrTypeMismatchException.MSG);
     }
 
     @Test(dataProvider = "params")
-    public void testExperimentWithWrongKind(Learner learner) throws IOException, FormatException {
+    public void testExperimentWithWrongKind(Learner learner) throws IOException {
         var config = buildDummyConfig();
         var mismatchedExperiment = this.createExperimentWithWrongKind(config);
 
@@ -139,18 +138,18 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
                                                                                  mismatchedExperiment.symbols()
                                                                                                      .iterator()
                                                                                                      .next()))));
-        Assert.assertEquals(e1.statusCode(), HttpStatus.NOT_FOUND_404.status());
+        Assert.assertEquals(e1.statusCode(), ExperimentNotFoundException.STATUS);
         Assert.assertEquals(e1.bodyAsString(), ExperimentNotFoundException.MSG);
 
         var e2 = Assert.expectThrows(HttpException.class,
                                      () -> learnerEndpoint.findCounterExample(mismatchedExperiment.id(),
                                                                               getPayload(model)));
-        Assert.assertEquals(e2.statusCode(), HttpStatus.NOT_FOUND_404.status());
+        Assert.assertEquals(e2.statusCode(), ExperimentNotFoundException.STATUS);
         Assert.assertEquals(e2.bodyAsString(), ExperimentNotFoundException.MSG);
     }
 
     @Test(dataProvider = "params")
-    public void testCreateExperiment(Learner learner) throws IOException, FormatException {
+    public void testCreateExperiment(Learner learner) throws IOException {
         var config = buildLearningConfig();
         var experiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(model, format, config));
 
@@ -181,6 +180,17 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
         Assert.assertTrue(statistics.numberOfTesterQueries() > 0);
         Assert.assertTrue(statistics.numberOfTesterSymbols() > 0);
         Assert.assertEquals(statistics.numberOfCounterexamples(), eqo.numberOfCounterexamples());
+    }
+
+    @Test
+    public void testCreationErrorCode() {
+        var config = buildLearningConfig();
+        var e = Assert.expectThrows(HttpException.class,
+                                    () -> learnerEndpoint.createExperiment(new LearnerExperimentInput("broken",
+                                                                                                      format,
+                                                                                                      config)));
+        Assert.assertEquals(e.statusCode(), ModelNotLoadableException.STATUS);
+        Assert.assertTrue(e.bodyAsString().startsWith(ModelNotLoadableException.MSG));
     }
 
     protected EQOConfig buildLearningConfig() {

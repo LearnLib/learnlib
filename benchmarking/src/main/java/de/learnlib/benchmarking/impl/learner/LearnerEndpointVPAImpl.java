@@ -32,7 +32,6 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.vpa.OneSEVPA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -61,7 +60,7 @@ public class LearnerEndpointVPAImpl
 
     @Override
     @Transactional
-    public VisiblyExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
+    public VisiblyExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
         final VPAInputs inputs = modelServiceVPA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }

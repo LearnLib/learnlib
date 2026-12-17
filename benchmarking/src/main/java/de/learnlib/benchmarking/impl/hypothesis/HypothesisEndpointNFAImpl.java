@@ -28,7 +28,6 @@ import jakarta.persistence.EntityManager;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.automaton.fsa.NFA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.NFASpecification;
 import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.fsa.NFAs;
@@ -45,13 +44,13 @@ public class HypothesisEndpointNFAImpl extends HypothesisEndpointImpl implements
 
     @Override
     @Transactional
-    public NFASpecification getHypothesis(long id) throws IOException, FormatException {
+    public NFASpecification getHypothesis(long id) throws IOException {
         return modelService.hypToSpec(getExperiment(id));
     }
 
     @Override
     @Transactional
-    public boolean testEquivalence(long id, NFASpecification hypothesis) throws IOException, FormatException {
+    public boolean testEquivalence(long id, NFASpecification hypothesis) throws IOException {
         final AbstractDBExperiment experiment = getExperiment(id);
         final NFA<?, String> sul = modelService.readFromPath(experiment);
         final NFA<?, String> dfa = hypothesis.toNFA().model;

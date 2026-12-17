@@ -18,11 +18,13 @@ package de.learnlib.benchmarking.api;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 
+import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import io.avaje.http.api.Get;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Post;
 import io.avaje.http.api.Produces;
-import net.automatalib.exception.FormatException;
 
 /**
  * Endpoint for hypothesis-specific actions.
@@ -44,18 +46,16 @@ public interface HypothesisEndpoint<HYP> {
      *
      * @throws IOException
      *         if reading the model fails
-     * @throws FormatException
-     *         if reading the model fails
      */
     //<TAG>
     @Get("{id}")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the experiment has no hypothesis model or a mismatching type")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NOT_FOUND,
-                     description = "if no experiment with the given id can be found")
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_CONFLICT,
-                     description = "if the hypothesis is not yet available (e.g., if the runner hasn't finished yet)")
-    HYP getHypothesis(long id) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = ExperimentNotYetFinishedException.STATUS,
+                     description = ExperimentNotYetFinishedException.CONDITION)
+    @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
+                     description = KindOrTypeMismatchException.CONDITION)
+    HYP getHypothesis(long id) throws IOException;
 
     /**
      * Return whether the given hypothesis is equivalent to the model of the specified experiment.
@@ -70,14 +70,14 @@ public interface HypothesisEndpoint<HYP> {
      *
      * @throws IOException
      *         if reading the model fails
-     * @throws FormatException
-     *         if reading the model fails
      */
     //<TAG>
     @Post("{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
-    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_BAD_REQUEST,
-                     description = "if the type of the experiment model does not match the hypothesis type")
-    boolean testEquivalence(long id, HYP hypothesis) throws IOException, FormatException;
+    @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
+                     description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
+                     description = KindOrTypeMismatchException.CONDITION)
+    boolean testEquivalence(long id, HYP hypothesis) throws IOException;
 
 }

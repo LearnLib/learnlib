@@ -26,7 +26,6 @@ import io.avaje.http.api.Controller;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.procedural.SBA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.SBASpecification;
 import net.automatalib.util.automaton.procedural.SBAs;
 
@@ -42,13 +41,13 @@ public class HypothesisEndpointSBAImpl extends HypothesisEndpointImpl implements
 
     @Override
     @Transactional
-    public SBASpecification getHypothesis(long id) throws IOException, FormatException {
+    public SBASpecification getHypothesis(long id) throws IOException {
         return modelService.hypToSpec(getExperiment(id));
     }
 
     @Override
     @Transactional
-    public boolean testEquivalence(long id, SBASpecification hypothesis) throws IOException, FormatException {
+    public boolean testEquivalence(long id, SBASpecification hypothesis) throws IOException {
         final AbstractDBExperiment experiment = getExperiment(id);
         final SBA<?, String> sul = modelService.readFromPath(experiment);
         final SBA<?, String> sba = hypothesis.toSBA().model;

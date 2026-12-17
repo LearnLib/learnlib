@@ -29,13 +29,13 @@ import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.dto.StatisticsOutput;
 import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import io.avaje.http.client.HttpException;
-import io.avaje.jex.http.HttpStatus;
 import net.automatalib.exception.FormatException;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -80,8 +80,7 @@ public abstract class AbstractRunnerTest<SPEC> {
     }
 
     @Test(dataProvider = "params")
-    public void testCreateExperiment(Learner learner, EQOracle eqo)
-            throws IOException, FormatException, InterruptedException {
+    public void testCreateExperiment(Learner learner, EQOracle eqo) throws IOException, InterruptedException {
         var config = buildConfig(eqo);
 
         this.experimentId =
@@ -89,10 +88,16 @@ public abstract class AbstractRunnerTest<SPEC> {
         Assert.assertTrue(experimentId > 0);
 
         try {
+            hypothesisEndpoint.getHypothesis(experimentId);
+        } catch (HttpException e) { // experiment might not have finished, check response and test later
+            Assert.assertEquals(e.statusCode(), ExperimentNotYetFinishedException.STATUS);
+            Assert.assertEquals(e.bodyAsString(), ExperimentNotYetFinishedException.MSG);
+        }
+        try {
             var statistics = statisticsEndpoint.getStatistics(experimentId);
             testStatistics(statistics);
         } catch (HttpException e) { // experiment might not have finished, check response and test later
-            Assert.assertEquals(e.statusCode(), HttpStatus.CONFLICT_409.status());
+            Assert.assertEquals(e.statusCode(), ExperimentNotYetFinishedException.STATUS);
             Assert.assertEquals(e.bodyAsString(), ExperimentNotYetFinishedException.MSG);
 
             Thread.sleep(50);
@@ -129,6 +134,20 @@ public abstract class AbstractRunnerTest<SPEC> {
 
         // just check that we don't throw exceptions because we cannot ensure correctness.
         this.hypothesisEndpoint.testEquivalence(experimentId, hypothesis);
+    }
+
+    @Test(dataProvider = "params")
+    public void testCreationErrorCode(Learner learner, EQOracle eqo) {
+        var config = buildConfig(eqo);
+        var e = Assert.expectThrows(HttpException.class,
+                                    () -> runnerEndpoint.createExperiment(new RunnerExperimentInput(getType(),
+                                                                                                    "broken",
+                                                                                                    format,
+                                                                                                    learner,
+                                                                                                    config)));
+
+        Assert.assertEquals(e.statusCode(), ModelNotLoadableException.STATUS);
+        Assert.assertTrue(e.bodyAsString().startsWith(ModelNotLoadableException.MSG));
     }
 
     protected abstract Type getType();

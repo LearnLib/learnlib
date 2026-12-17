@@ -33,7 +33,6 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.transducer.MealyMachine;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -62,7 +61,7 @@ public class LearnerEndpointMealyImpl
 
     @Override
     @Transactional
-    public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException, FormatException {
+    public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
         final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }

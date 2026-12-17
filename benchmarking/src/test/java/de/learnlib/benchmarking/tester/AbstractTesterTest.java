@@ -21,7 +21,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.api.HypothesisEndpoint;
@@ -33,12 +32,12 @@ import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
-import de.learnlib.benchmarking.exception.TypeMismatchException;
+import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import io.avaje.http.client.HttpException;
-import io.avaje.jex.http.HttpStatus;
 import net.automatalib.exception.FormatException;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -92,7 +91,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     protected abstract boolean testCounterexampleOutput(CEOUT counterexample);
 
     @Test
-    public void testCreateExperiment() throws IOException, FormatException {
+    public void testCreateExperiment() throws IOException {
         var experiment =
                 testerEndpointModel.createExperiment(new TesterExperimentInput(getModel(), getFormat(), Learner.TTT));
 
@@ -108,12 +107,12 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         var e2 = Assert.expectThrows(HttpException.class,
                                      () -> testerEndpointOther.checkForCounterexamples(experiment.id(),
                                                                                        Collections.emptyList()));
-        Assert.assertEquals(e2.statusCode(), HttpStatus.BAD_REQUEST_400.status());
-        Assert.assertEquals(e2.bodyAsString(), TypeMismatchException.MSG);
+        Assert.assertEquals(e2.statusCode(), KindOrTypeMismatchException.STATUS);
+        Assert.assertEquals(e2.bodyAsString(), KindOrTypeMismatchException.MSG);
     }
 
     @Test(dependsOnMethods = "testCreateExperiment")
-    public void testKindMismatch() throws IOException, FormatException {
+    public void testKindMismatch() throws IOException {
         var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(getModel(),
                                                                                             getFormat(),
                                                                                             new EQOConfig(Collections.emptyList(),
@@ -121,13 +120,13 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
         var e1 = Assert.expectThrows(HttpException.class,
                                      () -> hypothesisEndpoint.getHypothesis(learnerExperiment.id()));
-        Assert.assertEquals(e1.statusCode(), HttpStatus.NOT_FOUND_404.status());
-        Assert.assertEquals(e1.bodyAsString(), ExperimentNotFoundException.MSG);
+        Assert.assertEquals(e1.statusCode(), KindOrTypeMismatchException.STATUS);
+        Assert.assertEquals(e1.bodyAsString(), KindOrTypeMismatchException.MSG);
 
         var e2 = Assert.expectThrows(HttpException.class,
                                      () -> testerEndpointOther.checkForCounterexamples(learnerExperiment.id(),
                                                                                        Collections.emptyList()));
-        Assert.assertEquals(e2.statusCode(), HttpStatus.NOT_FOUND_404.status());
+        Assert.assertEquals(e2.statusCode(), ExperimentNotFoundException.STATUS);
         Assert.assertEquals(e2.bodyAsString(), ExperimentNotFoundException.MSG);
     }
 
@@ -153,7 +152,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     }
 
     @Test(dependsOnMethods = "testInitialEquivalence")
-    public void testPostQueries() throws ExecutionException, InterruptedException, IOException, FormatException {
+    public void testPostQueries() throws IOException, FormatException {
 
         var statistics = statisticsEndpoint.getStatistics(experiment.id());
 
@@ -210,5 +209,16 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     @Test(dependsOnMethods = "testPostQueries")
     public void testFinalEquivalence() throws IOException, FormatException {
         Assert.assertTrue(hypothesisEndpoint.testEquivalence(experiment.id(), getFinalHypothesis()));
+    }
+
+    @Test
+    public void testCreationErrorCode() {
+        var e = Assert.expectThrows(HttpException.class,
+                                    () -> testerEndpointModel.createExperiment(new TesterExperimentInput("broken",
+                                                                                                         getFormat(),
+                                                                                                         Learner.TTT)));
+
+        Assert.assertEquals(e.statusCode(), ModelNotLoadableException.STATUS);
+        Assert.assertTrue(e.bodyAsString().startsWith(ModelNotLoadableException.MSG));
     }
 }

@@ -35,7 +35,6 @@ import de.learnlib.factory.option.Type;
 import io.avaje.jsonb.JsonType;
 import jakarta.inject.Singleton;
 import jakarta.persistence.EntityManagerFactory;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import net.automatalib.serialization.json.model.input.VPAInputs;
@@ -113,7 +112,7 @@ public class RunnerManager {
         EXECUTOR_SERVICE.submit(runnable);
     }
 
-    public String inputsAsJson(Type type, String model, Format modelFormat) throws IOException, FormatException {
+    public String inputsAsJson(Type type, String model, Format modelFormat) throws IOException {
         return switch (type) {
             case DFA -> {
                 final RegularInputs dataDFA = modelServiceDFA.getInputs(model, modelFormat);

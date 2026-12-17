@@ -20,6 +20,7 @@ import java.io.IOException;
 import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.DBRunnerExperiment;
+import de.learnlib.benchmarking.exception.ModelNotLoadableException;
 import de.learnlib.benchmarking.util.runner.RunnerJob;
 import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.LearnerFactory;
@@ -39,7 +40,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.InputModelDeserializer;
 import net.automatalib.serialization.json.model.DFASpecification;
 import net.automatalib.serialization.json.model.input.RegularInputs;
-import net.automatalib.util.automaton.Automata;
 
 @Singleton
 public class ModelServiceDFA
@@ -103,13 +103,8 @@ public class ModelServiceDFA
     }
 
     @Override
-    public RegularInputs getInputs(String model, Format format) throws IOException, FormatException {
+    public RegularInputs getInputs(String model, Format format) throws IOException {
         return new RegularInputs(readDFA(model, format).alphabet);
-    }
-
-    @Override
-    protected boolean testEquivalence(DFA<?, String> sul, DFA<?, String> hyp, Alphabet<String> inputs) {
-        return Automata.testEquivalence(sul, hyp, inputs);
     }
 
     @Override
@@ -118,8 +113,12 @@ public class ModelServiceDFA
     }
 
     public static InputModelData<String, ? extends DFA<?, String>> readDFA(String path, Format format)
-            throws IOException, FormatException {
-        return getParser(format).readModel(ROOT.resolve(path).toFile());
+            throws IOException {
+        try {
+            return getParser(format).readModel(ROOT.resolve(path).toFile());
+        } catch (FormatException e) {
+            throw new ModelNotLoadableException(path, e);
+        }
     }
 
     private static InputModelDeserializer<String, DFA<?, String>> getParser(Format format) {

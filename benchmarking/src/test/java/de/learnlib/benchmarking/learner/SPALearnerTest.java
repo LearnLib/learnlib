@@ -41,7 +41,6 @@ import de.learnlib.oracle.MembershipOracle;
 import de.learnlib.util.Experiment;
 import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.automaton.procedural.SPA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.SPASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
@@ -58,7 +57,7 @@ public class SPALearnerTest
     static {
         try {
             DATA = ModelServiceSPA.readSPA(MODEL, FORMAT);
-        } catch (IOException | FormatException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -74,8 +73,7 @@ public class SPALearnerTest
     }
 
     @Override
-    protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config)
-            throws IOException, FormatException {
+    protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
         var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
                                                                               DFALearnerTest.FORMAT,
@@ -87,8 +85,7 @@ public class SPALearnerTest
     }
 
     @Override
-    protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config)
-            throws IOException, FormatException {
+    protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, FORMAT, Learner.TTT, config));

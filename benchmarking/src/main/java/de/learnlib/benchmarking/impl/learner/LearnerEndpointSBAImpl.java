@@ -32,7 +32,6 @@ import io.avaje.jsonb.JsonType;
 import jakarta.inject.Provider;
 import jakarta.persistence.EntityManager;
 import net.automatalib.automaton.procedural.SBA;
-import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.model.SBASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -61,8 +60,7 @@ public class LearnerEndpointSBAImpl
 
     @Override
     @Transactional
-    public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data)
-            throws IOException, FormatException {
+    public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
         final ProceduralInputs inputs = modelServiceSBA.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
@@ -76,7 +74,6 @@ public class LearnerEndpointSBAImpl
     @Override
     @Transactional
     public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, SBASpecification hypothesis) {
-        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
-                                        hypothesis.toSBA());
+        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toSBA());
     }
 }
