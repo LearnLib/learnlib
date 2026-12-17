@@ -177,10 +177,6 @@ limitations under the License.
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>license-maven-plugin</artifactId>
-                        <configuration>
-                            <excludedScopes>test,provided,system</excludedScopes>
-                            <sortArtifactByName>true</sortArtifactByName>
-                        </configuration>
                         <executions>
                             <execution>
                                 <id>add-third-party</id>

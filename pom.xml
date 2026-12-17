@@ -1120,6 +1120,10 @@ limitations under the License.
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>license-maven-plugin</artifactId>
                     <version>${license-plugin.version}</version>
+                    <configuration>
+                        <excludedScopes>test,provided,system</excludedScopes>
+                        <sortArtifactByName>true</sortArtifactByName>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>

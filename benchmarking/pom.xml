@@ -240,11 +240,37 @@ limitations under the License.
     </dependencies>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.codehaus.gmavenplus</groupId>
+                    <artifactId>gmavenplus-plugin</artifactId>
+                    <version>${gmavenplus-plugin.version}</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.groovy</groupId>
+                            <artifactId>groovy</artifactId>
+                            <version>${groovy.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.groovy</groupId>
+                            <artifactId>groovy-ant</artifactId>
+                            <version>${groovy.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.maven</groupId>
+                            <artifactId>maven-core</artifactId>
+                            <version>${maven.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
         <plugins>
             <plugin>
                 <groupId>org.codehaus.gmavenplus</groupId>
                 <artifactId>gmavenplus-plugin</artifactId>
-                <version>${gmavenplus-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>generate-controllers</id>
@@ -260,48 +286,7 @@ limitations under the License.
                             </scripts>
                         </configuration>
                     </execution>
-                    <execution>
-                        <id>check-python</id>
-                        <phase>pre-integration-test</phase>
-                        <goals>
-                            <goal>execute</goal>
-                        </goals>
-                        <configuration>
-                            <scripts>
-                                <script>
-                                    <![CDATA[
-                                        def cmd = System.getProperty("os.name").toLowerCase().contains("win") ? "python" : "python3"
-                                        try {
-                                            def proc = [cmd, "--version"].execute()
-                                            proc.waitFor()
-                                            project.properties["skipTests"] = (proc.exitValue() != 0).toString()
-                                        } catch (Exception e) {
-                                            log.warn("Python not found on PATH; skipping AALpy integration tests.")
-                                            project.properties["skipTests"] = "true"
-                                        }
-                                    ]]>
-                                </script>
-                            </scripts>
-                        </configuration>
-                    </execution>
                 </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.apache.groovy</groupId>
-                        <artifactId>groovy</artifactId>
-                        <version>${groovy.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.apache.groovy</groupId>
-                        <artifactId>groovy-ant</artifactId>
-                        <version>${groovy.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.apache.maven</groupId>
-                        <artifactId>maven-core</artifactId>
-                        <version>${maven.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -331,17 +316,7 @@ limitations under the License.
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>license-maven-plugin</artifactId>
-                <configuration>
-                    <excludedScopes>test,provided,system</excludedScopes>
-                    <sortArtifactByName>true</sortArtifactByName>
-                </configuration>
                 <executions>
-                    <execution>
-                        <id>download-licenses</id>
-                        <goals>
-                            <goal>download-licenses</goal>
-                        </goals>
-                    </execution>
                     <execution>
                         <id>add-third-party-html</id>
                         <goals>
@@ -352,12 +327,6 @@ limitations under the License.
                             <thirdPartyFilename>index.html</thirdPartyFilename>
                             <outputDirectory>${project.build.outputDirectory}/licenses</outputDirectory>
                         </configuration>
-                    </execution>
-                    <execution>
-                        <id>add-third-party-txt</id>
-                        <goals>
-                            <goal>add-third-party</goal>
-                        </goals>
                     </execution>
                 </executions>
             </plugin>
@@ -384,11 +353,6 @@ limitations under the License.
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <annotationProcessorPaths>
-                        <!--                        <path>-->
-                        <!--                            <groupId>org.eclipse.persistence</groupId>-->
-                        <!--                            <artifactId>org.eclipse.persistence.jpa.modelgen.processor</artifactId>-->
-                        <!--                            <version>${eclipselink.version}</version>-->
-                        <!--                        </path>-->
                         <path>
                             <groupId>io.avaje</groupId>
                             <artifactId>avaje-inject-generator</artifactId>
@@ -446,10 +410,67 @@ limitations under the License.
                     <useModulePath>false</useModulePath>
                     <systemPropertyVariables>
                         <!-- run test DB in-memory -->
-                        <jakarta.persistence.jdbc.url>jdbc:hsqldb:mem:benchmarking;shutdown=true
-                        </jakarta.persistence.jdbc.url>
+                        <jakarta.persistence.jdbc.url>jdbc:hsqldb:mem:benchmarking;shutdown=true</jakarta.persistence.jdbc.url>
                     </systemPropertyVariables>
                 </configuration>
+            </plugin>
+
+            <!-- artifact construction is bound to <phase>none</phase> so that we can selectively trigger it in integration-tests and artifact builds -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jlink-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>jlink-build</id>
+                        <phase>none</phase>
+                        <goals>
+                            <goal>jlink</goal>
+                        </goals>
+                        <configuration>
+                            <attach>false</attach>
+                            <additionalResources>
+                                <resource>
+                                    <directory>${project.build.directory}/generated-sources/license/</directory>
+                                    <includes>THIRD-PARTY.txt</includes>
+                                    <targetPath>legal/third-party</targetPath>
+                                </resource>
+                                <resource>
+                                    <directory>${project.build.directory}/generated-resources/licenses/
+                                    </directory>
+                                    <excludes>index.html</excludes>
+                                    <targetPath>legal/third-party/licenses</targetPath>
+                                </resource>
+                            </additionalResources>
+                            <noHeaderFiles>true</noHeaderFiles>
+                            <noManPages>true</noManPages>
+                            <stripDebug>true</stripDebug>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.panteleyev</groupId>
+                <artifactId>jpackage-maven-plugin</artifactId>
+                <version>1.9.0</version>
+                <executions>
+                    <execution>
+                        <id>jpackage-build</id>
+                        <phase>none</phase>
+                        <goals>
+                            <goal>jpackage</goal>
+                        </goals>
+                        <configuration>
+                            <type>APP_IMAGE</type>
+                            <name>${project.artifactId}</name>
+                            <appVersion>${project.version}</appVersion>
+                            <runtimeImage>${project.build.directory}/maven-jlink/default</runtimeImage>
+                            <module>de.learnlib.benchmarking/de.learnlib.benchmarking.Main</module>
+                            <destination>${project.build.directory}/maven-jpackage</destination>
+                            <removeDestination>true</removeDestination>
+                            <winConsole>true</winConsole>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -460,33 +481,34 @@ limitations under the License.
             <build>
                 <plugins>
                     <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>license-maven-plugin</artifactId>
+                        <configuration>
+                            <excludedScopes>test,provided,system</excludedScopes>
+                            <sortArtifactByName>true</sortArtifactByName>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>download-licenses</id>
+                                <goals>
+                                    <goal>download-licenses</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>add-third-party-txt</id>
+                                <goals>
+                                    <goal>add-third-party</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-jlink-plugin</artifactId>
                         <executions>
                             <execution>
+                                <id>jlink-build</id>
                                 <phase>package</phase>
-                                <goals>
-                                    <goal>jlink</goal>
-                                </goals>
-                                <configuration>
-                                    <attach>false</attach>
-                                    <additionalResources>
-                                        <resource>
-                                            <directory>${project.build.directory}/generated-sources/license/</directory>
-                                            <includes>THIRD-PARTY.txt</includes>
-                                            <targetPath>legal/third-party</targetPath>
-                                        </resource>
-                                        <resource>
-                                            <directory>${project.build.directory}/generated-resources/licenses/
-                                            </directory>
-                                            <excludes>index.html</excludes>
-                                            <targetPath>legal/third-party/licenses</targetPath>
-                                        </resource>
-                                    </additionalResources>
-                                    <noHeaderFiles>true</noHeaderFiles>
-                                    <noManPages>true</noManPages>
-                                    <stripDebug>true</stripDebug>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -496,20 +518,36 @@ limitations under the License.
                         <version>1.9.0</version>
                         <executions>
                             <execution>
+                                <id>jpackage-build</id>
                                 <phase>package</phase>
-                                <goals>
-                                    <goal>jpackage</goal>
-                                </goals>
-                                <configuration>
-                                    <type>APP_IMAGE</type>
-                                    <name>${project.artifactId}</name>
-                                    <appVersion>${project.version}</appVersion>
-                                    <runtimeImage>${project.build.directory}/maven-jlink/default</runtimeImage>
-                                    <module>de.learnlib.benchmarking/de.learnlib.benchmarking.Main</module>
-                                    <destination>${project.build.directory}/maven-jpackage</destination>
-                                    <removeDestination>true</removeDestination>
-                                    <winConsole>true</winConsole>
-                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>integration-tests</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jlink-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>jlink-build</id>
+                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>1.9.0</version>
+                        <executions>
+                            <execution>
+                                <id>jpackage-build</id>
+                                <phase>package</phase>
                             </execution>
                         </executions>
                     </plugin>
@@ -528,6 +566,36 @@ limitations under the License.
                                     <portNames>
                                         <portName>server.port</portName>
                                     </portNames>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.gmavenplus</groupId>
+                        <artifactId>gmavenplus-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>check-python</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>execute</goal>
+                                </goals>
+                                <configuration>
+                                    <scripts>
+                                        <script>
+                                            <![CDATA[
+                                                def cmd = System.getProperty("os.name").toLowerCase().contains("win") ? "python" : "python3"
+                                                try {
+                                                    def proc = [cmd, "--version"].execute()
+                                                    proc.waitFor()
+                                                    project.properties["skipTests"] = (proc.exitValue() != 0).toString()
+                                                } catch (Exception e) {
+                                                    log.warn("Python not found on PATH; skipping AALpy integration tests.")
+                                                    project.properties["skipTests"] = "true"
+                                                }
+                                            ]]>
+                                        </script>
+                                    </scripts>
                                 </configuration>
                             </execution>
                         </executions>
