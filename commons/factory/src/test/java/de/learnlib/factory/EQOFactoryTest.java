@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.cli.factory;
+package de.learnlib.factory;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.PrintWriter;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -31,20 +30,13 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Stream;
 
-import de.learnlib.cli.AbstractPythonTest;
-import de.learnlib.cli.Application;
-import de.learnlib.cli.ApplicationIT;
-import de.learnlib.cli.option.Options;
-import de.learnlib.cli.util.AcceptorNullOracle;
-import de.learnlib.cli.util.AdaptiveNullOracle;
-import de.learnlib.cli.util.TransducerNullOracle;
-import de.learnlib.cli.util.Util;
-import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.option.EQOParams;
-import de.learnlib.factory.option.EQOParams.CLIMethod;
 import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.util.AcceptorNullOracle;
+import de.learnlib.factory.util.AdaptiveNullOracle;
+import de.learnlib.factory.util.TransducerNullOracle;
+import de.learnlib.factory.util.Util;
 import de.learnlib.oracle.equivalence.CLIEQOracle;
 import de.learnlib.oracle.equivalence.EQOracleChain;
 import de.learnlib.oracle.equivalence.KWayStateCoverEQOracle;
@@ -75,20 +67,15 @@ import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import picocli.CommandLine;
 
-public class EQOFactoryTest extends AbstractPythonTest {
+public class EQOFactoryTest {
 
-    private final CommandLine cmd;
     private final String cliAccPath;
     private final String stdinAccPath;
     private final String cliOutputPath;
     private final String stdinOutputPath;
 
     public EQOFactoryTest() throws URISyntaxException {
-        cmd = new CommandLine(new Application());
-        cmd.setErr(new PrintWriter(OutputStream.nullOutputStream()));
-
         cliAccPath = resourceToPath("/eqo/cli_acc.py");
         stdinAccPath = resourceToPath("/eqo/stdin_acc.py");
         cliOutputPath = resourceToPath("/eqo/cli_output.py");
@@ -107,21 +94,20 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testRegularEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining,
-                                             EQOracle.SAMPLE,
-                                             EQOracle.RANDOM,
-                                             EQOracle.KWAY_S,
-                                             EQOracle.W,
-                                             EQOracle.RANDOM_WP,
-                                             EQOracle.KWAY_T,
-                                             EQOracle.CLI,
-                                             EQOracle.WP,
-                                             EQOracle.RANDOM_W);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE,
+                                                  EQOracle.RANDOM,
+                                                  EQOracle.KWAY_S,
+                                                  EQOracle.W,
+                                                  EQOracle.RANDOM_WP,
+                                                  EQOracle.KWAY_T,
+                                                  EQOracle.CLI,
+                                                  EQOracle.WP,
+                                                  EQOracle.RANDOM_W);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
 
         final EQOracleChain<? extends RegularAutomaton<?, String, ?, ?, ?>, String, Boolean> chain =
-                EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                     options.eqoParams,
+                EQOFactory.getRegularAcceptorOracles(eqos,
+                                                     buildDefaultParams(),
                                                      new AcceptorNullOracle(),
                                                      new MockSerializer<>());
         var oracles = chain.getOracles();
@@ -143,21 +129,20 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testAdaptiveEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining,
-                                             EQOracle.SAMPLE,
-                                             EQOracle.CLI,
-                                             EQOracle.RANDOM,
-                                             EQOracle.KWAY_S,
-                                             EQOracle.W,
-                                             EQOracle.RANDOM_WP,
-                                             EQOracle.KWAY_T,
-                                             EQOracle.WP,
-                                             EQOracle.RANDOM_W);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE,
+                                                  EQOracle.CLI,
+                                                  EQOracle.RANDOM,
+                                                  EQOracle.KWAY_S,
+                                                  EQOracle.W,
+                                                  EQOracle.RANDOM_WP,
+                                                  EQOracle.KWAY_T,
+                                                  EQOracle.WP,
+                                                  EQOracle.RANDOM_W);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
 
         final EQOracleChain<? extends RegularAutomaton<?, String, ?, ?, ?>, String, Word<String>> chain =
-                EQOFactory.getAdaptiveOracles(options.eqos,
-                                              options.eqoParams,
+                EQOFactory.getAdaptiveOracles(eqos,
+                                              buildDefaultParams(),
                                               new AdaptiveNullOracle(),
                                               new MockSerializer<>());
         var oracles = chain.getOracles();
@@ -179,22 +164,19 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testNFAEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining,
-                                             EQOracle.SAMPLE,
-                                             EQOracle.RANDOM,
-                                             EQOracle.KWAY_S,
-                                             EQOracle.W,
-                                             EQOracle.RANDOM_WP,
-                                             EQOracle.KWAY_T,
-                                             EQOracle.WP,
-                                             EQOracle.RANDOM_W,
-                                             EQOracle.CLI);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE,
+                                                  EQOracle.RANDOM,
+                                                  EQOracle.KWAY_S,
+                                                  EQOracle.W,
+                                                  EQOracle.RANDOM_WP,
+                                                  EQOracle.KWAY_T,
+                                                  EQOracle.WP,
+                                                  EQOracle.RANDOM_W,
+                                                  EQOracle.CLI);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
 
-        final EQOracleChain<NFA<?, String>, String, Boolean> chain = EQOFactory.getNFAOracles(options.eqos,
-                                                                                              options.eqoParams,
-                                                                                              new AcceptorNullOracle(),
-                                                                                              new MockSerializer<>());
+        final EQOracleChain<NFA<?, String>, String, Boolean> chain =
+                EQOFactory.getNFAOracles(eqos, buildDefaultParams(), new AcceptorNullOracle(), new MockSerializer<>());
         var oracles = chain.getOracles();
 
         Assert.assertEquals(oracles.size(), 9);
@@ -203,13 +185,12 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testSBAEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining, EQOracle.SAMPLE, EQOracle.RANDOM, EQOracle.CLI, EQOracle.W);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE, EQOracle.RANDOM, EQOracle.CLI, EQOracle.W);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
+        final EQOParams params = buildDefaultParams();
 
-        final EQOracleChain<SBA<?, String>, String, Boolean> chain = EQOFactory.getSBAOracles(options.eqos,
-                                                                                              options.eqoParams,
-                                                                                              new AcceptorNullOracle(),
-                                                                                              new MockSerializer<>());
+        final EQOracleChain<SBA<?, String>, String, Boolean> chain =
+                EQOFactory.getSBAOracles(eqos, params, new AcceptorNullOracle(), new MockSerializer<>());
         var oracles = chain.getOracles();
 
         Assert.assertEquals(oracles.size(), 4);
@@ -219,9 +200,8 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertTrue(oracles.get(3) instanceof de.learnlib.oracle.equivalence.sba.WMethodEQOracle);
 
         for (EQOracle oracle : remaining) {
-            final Options opt = buildOptions(remaining, oracle);
-            Assert.assertThrows(() -> EQOFactory.getSBAOracles(opt.eqos,
-                                                               opt.eqoParams,
+            Assert.assertThrows(() -> EQOFactory.getSBAOracles(EnumSet.of(oracle),
+                                                               params,
                                                                new AcceptorNullOracle(),
                                                                new MockSerializer<>()));
         }
@@ -229,14 +209,13 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testSPAEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options =
-                buildOptions(remaining, EQOracle.CLI, EQOracle.SAMPLE, EQOracle.WP, EQOracle.RANDOM, EQOracle.W);
+        final List<EQOracle> eqos =
+                Arrays.asList(EQOracle.CLI, EQOracle.SAMPLE, EQOracle.WP, EQOracle.RANDOM, EQOracle.W);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
+        final EQOParams params = buildDefaultParams();
 
-        final EQOracleChain<SPA<?, String>, String, Boolean> chain = EQOFactory.getSPAOracles(options.eqos,
-                                                                                              options.eqoParams,
-                                                                                              new AcceptorNullOracle(),
-                                                                                              new MockSerializer<>());
+        final EQOracleChain<SPA<?, String>, String, Boolean> chain =
+                EQOFactory.getSPAOracles(eqos, params, new AcceptorNullOracle(), new MockSerializer<>());
         var oracles = chain.getOracles();
 
         Assert.assertEquals(oracles.size(), 5);
@@ -247,9 +226,8 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertTrue(oracles.get(4) instanceof de.learnlib.oracle.equivalence.spa.WMethodEQOracle);
 
         for (EQOracle oracle : remaining) {
-            final Options opt = buildOptions(remaining, oracle);
-            Assert.assertThrows(() -> EQOFactory.getSPAOracles(opt.eqos,
-                                                               opt.eqoParams,
+            Assert.assertThrows(() -> EQOFactory.getSPAOracles(EnumSet.of(oracle),
+                                                               params,
                                                                new AcceptorNullOracle(),
                                                                new MockSerializer<>()));
         }
@@ -257,14 +235,12 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testSPMMEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining, EQOracle.SAMPLE, EQOracle.RANDOM, EQOracle.W, EQOracle.CLI);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE, EQOracle.RANDOM, EQOracle.W, EQOracle.CLI);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
+        final EQOParams params = buildDefaultParams();
 
         final EQOracleChain<SPMM<?, String, ?, String>, String, Word<String>> chain =
-                EQOFactory.getSPMMOracles(options.eqos,
-                                          options.eqoParams,
-                                          new TransducerNullOracle(),
-                                          new MockSerializer<>());
+                EQOFactory.getSPMMOracles(eqos, params, new TransducerNullOracle(), new MockSerializer<>());
         var oracles = chain.getOracles();
 
         Assert.assertEquals(oracles.size(), 4);
@@ -274,9 +250,8 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertTrue(oracles.get(3) instanceof CLIEQOracle);
 
         for (EQOracle oracle : remaining) {
-            final Options opt = buildOptions(remaining, oracle);
-            Assert.assertThrows(() -> EQOFactory.getSPMMOracles(opt.eqos,
-                                                                opt.eqoParams,
+            Assert.assertThrows(() -> EQOFactory.getSPMMOracles(EnumSet.of(oracle),
+                                                                params,
                                                                 new TransducerNullOracle(),
                                                                 new MockSerializer<>()));
         }
@@ -284,13 +259,12 @@ public class EQOFactoryTest extends AbstractPythonTest {
 
     @Test
     public void testVPAEQOs() {
-        final Set<EQOracle> remaining = EnumSet.allOf(EQOracle.class);
-        final Options options = buildOptions(remaining, EQOracle.SAMPLE, EQOracle.CLI, EQOracle.RANDOM);
+        final List<EQOracle> eqos = Arrays.asList(EQOracle.SAMPLE, EQOracle.CLI, EQOracle.RANDOM);
+        final Set<EQOracle> remaining = EnumSet.complementOf(EnumSet.copyOf(eqos));
+        final EQOParams params = buildDefaultParams();
 
-        final EQOracleChain<OneSEVPA<?, String>, String, Boolean> chain = EQOFactory.getVPAOracles(options.eqos,
-                                                                                                   options.eqoParams,
-                                                                                                   new AcceptorNullOracle(),
-                                                                                                   new MockSerializer<>());
+        final EQOracleChain<OneSEVPA<?, String>, String, Boolean> chain =
+                EQOFactory.getVPAOracles(eqos, params, new AcceptorNullOracle(), new MockSerializer<>());
         var oracles = chain.getOracles();
 
         Assert.assertEquals(oracles.size(), 3);
@@ -299,9 +273,8 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertTrue(oracles.get(2) instanceof RandomWellMatchedWordsEQOracle);
 
         for (EQOracle oracle : remaining) {
-            final Options opt = buildOptions(remaining, oracle);
-            Assert.assertThrows(() -> EQOFactory.getVPAOracles(opt.eqos,
-                                                               opt.eqoParams,
+            Assert.assertThrows(() -> EQOFactory.getVPAOracles(EnumSet.of(oracle),
+                                                               params,
                                                                new AcceptorNullOracle(),
                                                                new MockSerializer<>()));
         }
@@ -314,58 +287,55 @@ public class EQOFactoryTest extends AbstractPythonTest {
         final Random r = new Random(42);
         final int randomBound = 1_000;
         final int batchSize = 42;
-        final List<String> args = new ArrayList<>();
 
-        args.add(ApplicationIT.STATEFUL);
-        args.add(ApplicationIT.STATEFUL);
-        args.add("-sa");
-        Arrays.stream(EQOracle.values()).map(EQOracle::name).forEach(n -> args.add("-e" + n));
+        final Set<EQOracle> eqos = EnumSet.allOf(EQOracle.class);
+        final EQOParams eqoParams = new EQOParams();
 
-        args.add("--eqo-batch-size=" + batchSize);
+        eqoParams.batchSize = batchSize;
 
-        args.add("--eqo-cli-path=" + "/dev/null");
-        args.add("--eqo-cli-args=" + "arg1");
-        args.add("--eqo-cli-args=" + "arg2");
-        args.add("--eqo-cli-stdin=" + "false");
-        args.add("--eqo-cli-delim-output=" + "||");
-        args.add("--eqo-cli-delim-input=" + "-");
+        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.additionalArguments = Arrays.asList("arg1", "arg2");
+        eqoParams.cliMethod.stdin = false;
+        eqoParams.cliMethod.outputDelimiter = "-";
+        eqoParams.cliMethod.outputDelimiter = "||";
 
-        args.add("--eqo-kway-s-combinationMethod=" + RandomUtil.choose(r, CombinationMethod.values()));
-        args.add("--eqo-kway-s-k=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-s-randomWalkLen=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-s-seed=" + r.nextInt(randomBound));
+        eqoParams.kWayState.combinationMethod = RandomUtil.choose(r, CombinationMethod.values());
+        eqoParams.kWayState.k = r.nextInt(randomBound);
+        eqoParams.kWayState.randomWalkLen = r.nextInt(randomBound);
+        eqoParams.kWayState.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-kway-t-randomWalkLen=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-t-numGeneratePaths=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-t-maxPathLen=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-t-maxNumberOfSteps=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-t-k=" + r.nextInt(randomBound));
-        args.add("--eqo-kway-t-optimizationMetric=" + RandomUtil.choose(r, OptimizationMetric.values()));
-        args.add("--eqo-kway-t-generationMethod=" + RandomUtil.choose(r, GenerationMethod.values()));
-        args.add("--eqo-kway-t-seed=" + r.nextInt(randomBound));
+        eqoParams.kWayTransition.randomWalkLen = r.nextInt(randomBound);
+        eqoParams.kWayTransition.numGeneratePaths = r.nextInt(randomBound);
+        eqoParams.kWayTransition.maxPathLen = r.nextInt(randomBound);
+        eqoParams.kWayTransition.maxNumberOfSteps = r.nextInt(randomBound);
+        eqoParams.kWayTransition.k = r.nextInt(randomBound);
+        eqoParams.kWayTransition.optimizationMetric = RandomUtil.choose(r, OptimizationMetric.values());
+        eqoParams.kWayTransition.generationMethod = RandomUtil.choose(r, GenerationMethod.values());
+        eqoParams.kWayTransition.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-random-minLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxTests=" + r.nextInt(randomBound));
-        args.add("--eqo-random-seed=" + r.nextInt(randomBound));
+        eqoParams.random.minLength = r.nextInt(randomBound);
+        eqoParams.random.maxLength = r.nextInt(randomBound);
+        eqoParams.random.maxTests = r.nextInt(randomBound);
+        eqoParams.random.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-random-w-minimalSize=" + r.nextInt(randomBound));
-        args.add("--eqo-random-w-rndLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-w-bound=" + r.nextInt(randomBound));
-        args.add("--eqo-random-w-seed=" + r.nextInt(randomBound));
+        eqoParams.randomWMethod.minimalSize = r.nextInt(randomBound);
+        eqoParams.randomWMethod.rndLength = r.nextInt(randomBound);
+        eqoParams.randomWMethod.bound = r.nextInt(randomBound);
+        eqoParams.randomWMethod.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-random-wp-minimalSize=" + r.nextInt(randomBound));
-        args.add("--eqo-random-wp-rndLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-wp-bound=" + r.nextInt(randomBound));
-        args.add("--eqo-random-wp-seed=" + r.nextInt(randomBound));
+        eqoParams.randomWpMethod.minimalSize = r.nextInt(randomBound);
+        eqoParams.randomWpMethod.rndLength = r.nextInt(randomBound);
+        eqoParams.randomWpMethod.bound = r.nextInt(randomBound);
+        eqoParams.randomWpMethod.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-w-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-w-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.samples.samples = Arrays.asList("s 1", "s 2");
+        eqoParams.samples.split = " ";
 
-        args.add("--eqo-wp-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-wp-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.wMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        final Options options = Util.parseOptions(cmd, args.toArray(new String[0]));
+        eqoParams.wpMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wpMethod.expectedSize = r.nextInt(randomBound);
 
         // Mock constructors and spy on calls
         final AcceptorNullOracle oracle = new AcceptorNullOracle();
@@ -399,11 +369,7 @@ public class EQOFactoryTest extends AbstractPythonTest {
              MockedConstruction<?> cli = Mockito.mockConstruction(CLIEQOracle.class,
                                                                   (mock, context) -> cliArgs.addAll(context.arguments()))) {
 
-            EQOFactory.getRegularOracles(options.eqos,
-                                         options.eqoParams,
-                                         oracle,
-                                         mockSerializer,
-                                         opt -> mockTransformer);
+            EQOFactory.getRegularOracles(eqos, eqoParams, oracle, mockSerializer, opt -> mockTransformer);
 
             Assert.assertEquals(kWayS.constructed().size(), 1);
             Assert.assertEquals(kWayT.constructed().size(), 1);
@@ -423,10 +389,10 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertSame(kWaySArgs.get(0), oracle);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) kWaySArgs.get(1)).nextInt(randomBound),
-                            new Random(options.eqoParams.kWayState.seed).nextInt(randomBound));
-        Assert.assertEquals(kWaySArgs.get(2), options.eqoParams.kWayState.randomWalkLen);
-        Assert.assertEquals(kWaySArgs.get(3), options.eqoParams.kWayState.k);
-        Assert.assertEquals(kWaySArgs.get(4), options.eqoParams.kWayState.combinationMethod);
+                            new Random(eqoParams.kWayState.seed).nextInt(randomBound));
+        Assert.assertEquals(kWaySArgs.get(2), eqoParams.kWayState.randomWalkLen);
+        Assert.assertEquals(kWaySArgs.get(3), eqoParams.kWayState.k);
+        Assert.assertEquals(kWaySArgs.get(4), eqoParams.kWayState.combinationMethod);
         Assert.assertEquals(kWaySArgs.get(5), batchSize);
 
         // KWayTransitionCoverEQOracle
@@ -434,70 +400,70 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertSame(kWayTArgs.get(0), oracle);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) kWayTArgs.get(1)).nextInt(randomBound),
-                            new Random(options.eqoParams.kWayTransition.seed).nextInt(randomBound));
-        Assert.assertEquals(kWayTArgs.get(2), options.eqoParams.kWayTransition.randomWalkLen);
-        Assert.assertEquals(kWayTArgs.get(3), options.eqoParams.kWayTransition.numGeneratePaths);
-        Assert.assertEquals(kWayTArgs.get(4), options.eqoParams.kWayTransition.maxPathLen);
-        Assert.assertEquals(kWayTArgs.get(5), options.eqoParams.kWayTransition.maxNumberOfSteps);
-        Assert.assertEquals(kWayTArgs.get(6), options.eqoParams.kWayTransition.k);
-        Assert.assertEquals(kWayTArgs.get(7), options.eqoParams.kWayTransition.optimizationMetric);
-        Assert.assertEquals(kWayTArgs.get(8), options.eqoParams.kWayTransition.generationMethod);
+                            new Random(eqoParams.kWayTransition.seed).nextInt(randomBound));
+        Assert.assertEquals(kWayTArgs.get(2), eqoParams.kWayTransition.randomWalkLen);
+        Assert.assertEquals(kWayTArgs.get(3), eqoParams.kWayTransition.numGeneratePaths);
+        Assert.assertEquals(kWayTArgs.get(4), eqoParams.kWayTransition.maxPathLen);
+        Assert.assertEquals(kWayTArgs.get(5), eqoParams.kWayTransition.maxNumberOfSteps);
+        Assert.assertEquals(kWayTArgs.get(6), eqoParams.kWayTransition.k);
+        Assert.assertEquals(kWayTArgs.get(7), eqoParams.kWayTransition.optimizationMetric);
+        Assert.assertEquals(kWayTArgs.get(8), eqoParams.kWayTransition.generationMethod);
         Assert.assertEquals(kWayTArgs.get(9), batchSize);
 
         // RandomWordsEQOracle
         Assert.assertEquals(randomArgs.size(), 6);
         Assert.assertSame(randomArgs.get(0), oracle);
-        Assert.assertEquals(randomArgs.get(1), options.eqoParams.random.minLength);
-        Assert.assertEquals(randomArgs.get(2), options.eqoParams.random.maxLength);
-        Assert.assertEquals(randomArgs.get(3), options.eqoParams.random.maxTests);
+        Assert.assertEquals(randomArgs.get(1), eqoParams.random.minLength);
+        Assert.assertEquals(randomArgs.get(2), eqoParams.random.maxLength);
+        Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomArgs.get(4)).nextInt(randomBound),
-                            new Random(options.eqoParams.random.seed).nextInt(randomBound));
+                            new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertEquals(randomArgs.get(5), batchSize);
 
         // RandomWMethodEQOracle
         Assert.assertEquals(randomWArgs.size(), 6);
         Assert.assertSame(randomWArgs.get(0), oracle);
-        Assert.assertEquals(randomWArgs.get(1), options.eqoParams.randomWMethod.minimalSize);
-        Assert.assertEquals(randomWArgs.get(2), options.eqoParams.randomWMethod.rndLength);
-        Assert.assertEquals(randomWArgs.get(3), options.eqoParams.randomWMethod.bound);
+        Assert.assertEquals(randomWArgs.get(1), eqoParams.randomWMethod.minimalSize);
+        Assert.assertEquals(randomWArgs.get(2), eqoParams.randomWMethod.rndLength);
+        Assert.assertEquals(randomWArgs.get(3), eqoParams.randomWMethod.bound);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomWArgs.get(4)).nextInt(randomBound),
-                            new Random(options.eqoParams.randomWMethod.seed).nextInt(randomBound));
+                            new Random(eqoParams.randomWMethod.seed).nextInt(randomBound));
         Assert.assertEquals(randomWArgs.get(5), batchSize);
 
         // RandomWpMethodEQOracle
         Assert.assertEquals(randomWpArgs.size(), 6);
         Assert.assertSame(randomWArgs.get(0), oracle);
-        Assert.assertEquals(randomWpArgs.get(1), options.eqoParams.randomWpMethod.minimalSize);
-        Assert.assertEquals(randomWpArgs.get(2), options.eqoParams.randomWpMethod.rndLength);
-        Assert.assertEquals(randomWpArgs.get(3), options.eqoParams.randomWpMethod.bound);
+        Assert.assertEquals(randomWpArgs.get(1), eqoParams.randomWpMethod.minimalSize);
+        Assert.assertEquals(randomWpArgs.get(2), eqoParams.randomWpMethod.rndLength);
+        Assert.assertEquals(randomWpArgs.get(3), eqoParams.randomWpMethod.bound);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomWpArgs.get(4)).nextInt(randomBound),
-                            new Random(options.eqoParams.randomWpMethod.seed).nextInt(randomBound));
+                            new Random(eqoParams.randomWpMethod.seed).nextInt(randomBound));
         Assert.assertEquals(randomWpArgs.get(5), batchSize);
 
         // WMethodEQOracle
         Assert.assertEquals(wArgs.size(), 4);
         Assert.assertSame(wArgs.get(0), oracle);
-        Assert.assertEquals(wArgs.get(1), options.eqoParams.wMethod.lookahead);
-        Assert.assertEquals(wArgs.get(2), options.eqoParams.wMethod.expectedSize);
+        Assert.assertEquals(wArgs.get(1), eqoParams.wMethod.lookahead);
+        Assert.assertEquals(wArgs.get(2), eqoParams.wMethod.expectedSize);
         Assert.assertEquals(wArgs.get(3), batchSize);
 
         // WpMethodEQOracle
         Assert.assertEquals(wpArgs.size(), 4);
         Assert.assertSame(wpArgs.get(0), oracle);
-        Assert.assertEquals(wpArgs.get(1), options.eqoParams.wpMethod.lookahead);
-        Assert.assertEquals(wpArgs.get(2), options.eqoParams.wpMethod.expectedSize);
+        Assert.assertEquals(wpArgs.get(1), eqoParams.wpMethod.lookahead);
+        Assert.assertEquals(wpArgs.get(2), eqoParams.wpMethod.expectedSize);
         Assert.assertEquals(wpArgs.get(3), batchSize);
 
         // CLIEQOracle
         Assert.assertEquals(cliArgs.size(), 3);
-        Assert.assertEquals(options.eqoParams.cliMethod.additionalArguments.size(), 2);
+        Assert.assertEquals(eqoParams.cliMethod.additionalArguments.size(), 2);
         Assert.assertEquals(cliArgs.get(0),
-                            Arrays.asList(options.eqoParams.cliMethod.path.getPath(),
-                                          options.eqoParams.cliMethod.additionalArguments.get(0),
-                                          options.eqoParams.cliMethod.additionalArguments.get(1)));
+                            Arrays.asList(eqoParams.cliMethod.path.getPath(),
+                                          eqoParams.cliMethod.additionalArguments.get(0),
+                                          eqoParams.cliMethod.additionalArguments.get(1)));
         Assert.assertSame(cliArgs.get(1), mockSerializer);
         Assert.assertSame(cliArgs.get(2), mockTransformer);
     }
@@ -509,29 +475,22 @@ public class EQOFactoryTest extends AbstractPythonTest {
         final Random r = new Random(42);
         final int randomBound = 1_000;
         final int batchSize = 42;
-        final List<String> args = new ArrayList<>();
 
-        args.add(ApplicationIT.STATEFUL);
-        args.add(ApplicationIT.STATEFUL);
-        args.add("-sa");
-        Stream.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.CLI)
-              .map(EQOracle::name)
-              .forEach(n -> args.add("-e" + n));
+        final Set<EQOracle> eqos = EnumSet.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.CLI);
+        final EQOParams eqoParams = new EQOParams();
 
-        args.add("--eqo-batch-size=" + batchSize);
+        eqoParams.batchSize = batchSize;
 
-        args.add("--eqo-random-minLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxTests=" + r.nextInt(randomBound));
-        args.add("--eqo-random-seed=" + r.nextInt(randomBound));
+        eqoParams.random.minLength = r.nextInt(randomBound);
+        eqoParams.random.maxLength = r.nextInt(randomBound);
+        eqoParams.random.maxTests = r.nextInt(randomBound);
+        eqoParams.random.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-w-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-w-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.wMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        args.add("--eqo-cli-path=" + "/dev/null");
-        args.add("--eqo-cli-stdin=" + "true");
-
-        final Options options = Util.parseOptions(cmd, args.toArray(new String[0]));
+        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.stdin = true;
 
         // Mock constructors and spy on calls
         final AcceptorNullOracle oracle = new AcceptorNullOracle();
@@ -549,7 +508,7 @@ public class EQOFactoryTest extends AbstractPythonTest {
              MockedConstruction<?> cli = Mockito.mockConstruction(StdInEQOracle.class,
                                                                   (mock, context) -> cliArgs.addAll(context.arguments()))) {
 
-            EQOFactory.getSBAOracles(options.eqos, options.eqoParams, oracle, mockSerializer);
+            EQOFactory.getSBAOracles(eqos, eqoParams, oracle, mockSerializer);
 
             Assert.assertEquals(random.constructed().size(), 1);
             Assert.assertEquals(sample.constructed().size(), 1);
@@ -563,24 +522,24 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertEquals(randomArgs.size(), 7);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
-                            new Random(options.eqoParams.random.seed).nextInt(randomBound));
+                            new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
         Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
-        Assert.assertEquals(randomArgs.get(3), options.eqoParams.random.maxTests);
-        Assert.assertEquals(randomArgs.get(4), options.eqoParams.random.minLength);
-        Assert.assertEquals(randomArgs.get(5), options.eqoParams.random.maxLength);
+        Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
+        Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
+        Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);
         Assert.assertEquals(randomArgs.get(6), batchSize);
 
         // WMethodEQOracle
         Assert.assertEquals(wArgs.size(), 4);
         Assert.assertSame(wArgs.get(0), oracle);
-        Assert.assertEquals(wArgs.get(1), options.eqoParams.wMethod.lookahead);
-        Assert.assertEquals(wArgs.get(2), options.eqoParams.wMethod.expectedSize);
+        Assert.assertEquals(wArgs.get(1), eqoParams.wMethod.lookahead);
+        Assert.assertEquals(wArgs.get(2), eqoParams.wMethod.expectedSize);
         Assert.assertEquals(wArgs.get(3), batchSize);
 
         // StdInOracle
         Assert.assertEquals(cliArgs.size(), 3);
-        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(options.eqoParams.cliMethod.path.getPath()));
+        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(eqoParams.cliMethod.path.getPath()));
         Assert.assertSame(cliArgs.get(1), mockSerializer);
         // transformer is an internal implementation
     }
@@ -592,32 +551,25 @@ public class EQOFactoryTest extends AbstractPythonTest {
         final Random r = new Random(42);
         final int randomBound = 1_000;
         final int batchSize = 42;
-        final List<String> args = new ArrayList<>();
 
-        args.add(ApplicationIT.STATEFUL);
-        args.add(ApplicationIT.STATEFUL);
-        args.add("-sa");
-        Stream.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.WP, EQOracle.CLI)
-              .map(EQOracle::name)
-              .forEach(n -> args.add("-e" + n));
+        final Set<EQOracle> eqos = EnumSet.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.WP, EQOracle.CLI);
+        final EQOParams eqoParams = new EQOParams();
 
-        args.add("--eqo-batch-size=" + batchSize);
+        eqoParams.batchSize = batchSize;
 
-        args.add("--eqo-random-minLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxTests=" + r.nextInt(randomBound));
-        args.add("--eqo-random-seed=" + r.nextInt(randomBound));
+        eqoParams.random.minLength = r.nextInt(randomBound);
+        eqoParams.random.maxLength = r.nextInt(randomBound);
+        eqoParams.random.maxTests = r.nextInt(randomBound);
+        eqoParams.random.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-w-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-w-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.wMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        args.add("--eqo-wp-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-wp-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.wpMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wpMethod.expectedSize = r.nextInt(randomBound);
 
-        args.add("--eqo-cli-path=" + "/dev/null");
-        args.add("--eqo-cli-stdin=" + "true");
-
-        final Options options = Util.parseOptions(cmd, args.toArray(new String[0]));
+        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.stdin = true;
 
         // Mock constructors and spy on calls
         final AcceptorNullOracle oracle = new AcceptorNullOracle();
@@ -638,7 +590,7 @@ public class EQOFactoryTest extends AbstractPythonTest {
              MockedConstruction<?> cli = Mockito.mockConstruction(StdInEQOracle.class,
                                                                   (mock, context) -> cliArgs.addAll(context.arguments()))) {
 
-            EQOFactory.getSPAOracles(options.eqos, options.eqoParams, oracle, mockSerializer);
+            EQOFactory.getSPAOracles(eqos, eqoParams, oracle, mockSerializer);
 
             Assert.assertEquals(random.constructed().size(), 1);
             Assert.assertEquals(sample.constructed().size(), 1);
@@ -653,31 +605,31 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertEquals(randomArgs.size(), 7);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
-                            new Random(options.eqoParams.random.seed).nextInt(randomBound));
+                            new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
         Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
-        Assert.assertEquals(randomArgs.get(3), options.eqoParams.random.maxTests);
-        Assert.assertEquals(randomArgs.get(4), options.eqoParams.random.minLength);
-        Assert.assertEquals(randomArgs.get(5), options.eqoParams.random.maxLength);
+        Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
+        Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
+        Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);
         Assert.assertEquals(randomArgs.get(6), batchSize);
 
         // WMethodEQOracle
         Assert.assertEquals(wArgs.size(), 4);
         Assert.assertSame(wArgs.get(0), oracle);
-        Assert.assertEquals(wArgs.get(1), options.eqoParams.wMethod.lookahead);
-        Assert.assertEquals(wArgs.get(2), options.eqoParams.wMethod.expectedSize);
+        Assert.assertEquals(wArgs.get(1), eqoParams.wMethod.lookahead);
+        Assert.assertEquals(wArgs.get(2), eqoParams.wMethod.expectedSize);
         Assert.assertEquals(wArgs.get(3), batchSize);
 
         // WpMethodEQOracle
         Assert.assertEquals(wpArgs.size(), 4);
         Assert.assertSame(wpArgs.get(0), oracle);
-        Assert.assertEquals(wpArgs.get(1), options.eqoParams.wpMethod.lookahead);
-        Assert.assertEquals(wpArgs.get(2), options.eqoParams.wpMethod.expectedSize);
+        Assert.assertEquals(wpArgs.get(1), eqoParams.wpMethod.lookahead);
+        Assert.assertEquals(wpArgs.get(2), eqoParams.wpMethod.expectedSize);
         Assert.assertEquals(wpArgs.get(3), batchSize);
 
         // StdInOracle
         Assert.assertEquals(cliArgs.size(), 3);
-        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(options.eqoParams.cliMethod.path.getPath()));
+        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(eqoParams.cliMethod.path.getPath()));
         Assert.assertSame(cliArgs.get(1), mockSerializer);
         // transformer is an internal implementation
     }
@@ -688,28 +640,21 @@ public class EQOFactoryTest extends AbstractPythonTest {
         final Random r = new Random(42);
         final int randomBound = 1_000;
         final int batchSize = 42;
-        final List<String> args = new ArrayList<>();
 
-        args.add(ApplicationIT.STATEFUL);
-        args.add(ApplicationIT.STATEFUL);
-        args.add("-sa");
-        Stream.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.CLI)
-              .map(EQOracle::name)
-              .forEach(n -> args.add("-e" + n));
+        final Set<EQOracle> eqos = EnumSet.of(EQOracle.RANDOM, EQOracle.SAMPLE, EQOracle.W, EQOracle.CLI);
+        final EQOParams eqoParams = new EQOParams();
 
-        args.add("--eqo-batch-size=" + batchSize);
+        eqoParams.batchSize = batchSize;
 
-        args.add("--eqo-random-minLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxLength=" + r.nextInt(randomBound));
-        args.add("--eqo-random-maxTests=" + r.nextInt(randomBound));
-        args.add("--eqo-random-seed=" + r.nextInt(randomBound));
+        eqoParams.random.minLength = r.nextInt(randomBound);
+        eqoParams.random.maxLength = r.nextInt(randomBound);
+        eqoParams.random.maxTests = r.nextInt(randomBound);
+        eqoParams.random.seed = r.nextInt(randomBound);
 
-        args.add("--eqo-w-lookahead=" + r.nextInt(randomBound));
-        args.add("--eqo-w-expectedSize=" + r.nextInt(randomBound));
+        eqoParams.wMethod.lookahead = r.nextInt(randomBound);
+        eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        args.add("--eqo-cli-path=" + "/dev/null");
-
-        final Options options = Util.parseOptions(cmd, args.toArray(new String[0]));
+        eqoParams.cliMethod.path = new File("/dev/null");
 
         // Mock constructors and spy on calls
         final TransducerNullOracle oracle = new TransducerNullOracle();
@@ -727,7 +672,7 @@ public class EQOFactoryTest extends AbstractPythonTest {
              MockedConstruction<?> cli = Mockito.mockConstruction(CLIEQOracle.class,
                                                                   (mock, context) -> cliArgs.addAll(context.arguments()))) {
 
-            EQOFactory.getSPMMOracles(options.eqos, options.eqoParams, oracle, mockSerializer);
+            EQOFactory.getSPMMOracles(eqos, eqoParams, oracle, mockSerializer);
 
             Assert.assertEquals(random.constructed().size(), 1);
             Assert.assertEquals(sample.constructed().size(), 1);
@@ -741,104 +686,104 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertEquals(randomArgs.size(), 7);
         // compare seeds by sampling a value from the random object
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
-                            new Random(options.eqoParams.random.seed).nextInt(randomBound));
+                            new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
         Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
-        Assert.assertEquals(randomArgs.get(3), options.eqoParams.random.maxTests);
-        Assert.assertEquals(randomArgs.get(4), options.eqoParams.random.minLength);
-        Assert.assertEquals(randomArgs.get(5), options.eqoParams.random.maxLength);
-        Assert.assertEquals(randomArgs.get(6), options.eqoParams.batchSize);
+        Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
+        Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
+        Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);
+        Assert.assertEquals(randomArgs.get(6), eqoParams.batchSize);
 
         // WMethodEQOracle
         Assert.assertEquals(wArgs.size(), 4);
         Assert.assertSame(wArgs.get(0), oracle);
-        Assert.assertEquals(wArgs.get(1), options.eqoParams.wMethod.lookahead);
-        Assert.assertEquals(wArgs.get(2), options.eqoParams.wMethod.expectedSize);
+        Assert.assertEquals(wArgs.get(1), eqoParams.wMethod.lookahead);
+        Assert.assertEquals(wArgs.get(2), eqoParams.wMethod.expectedSize);
         Assert.assertEquals(wArgs.get(3), batchSize);
 
         // CLIOracle
         Assert.assertEquals(cliArgs.size(), 3);
-        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(options.eqoParams.cliMethod.path.getPath()));
+        Assert.assertEquals(cliArgs.get(0), Collections.singletonList(eqoParams.cliMethod.path.getPath()));
         Assert.assertSame(cliArgs.get(1), mockSerializer);
         // transformer is an internal implementation
     }
 
     @Test
     public void testMissingCLIPath() {
-        final Options options = new Options();
-        options.eqos = Collections.singletonList(EQOracle.CLI);
+        Util.requirePython();
 
-        Assert.assertThrows(IllegalArgumentException.class, () -> testAcceptor(options));
+        var eqoParams = new EQOParams();
 
-        options.eqoParams = new EQOParams();
-        options.eqoParams.cliMethod = new CLIMethod();
-        options.eqoParams.cliMethod.path = new File("/does/not/exist.py");
+        Assert.assertThrows(IllegalArgumentException.class, () -> testAcceptor(eqoParams));
 
-        Assert.assertThrows(IllegalArgumentException.class, () -> testAcceptor(options));
+        eqoParams.cliMethod.path = new File("/does/not/exist.py");
+
+        Assert.assertThrows(IllegalArgumentException.class, () -> testAcceptor(eqoParams));
     }
 
     @Test
     public void testAcceptorOutputTransformer() {
-        final Options options = new Options();
-        options.eqos = Collections.singletonList(EQOracle.CLI);
-        options.eqoParams = new EQOParams();
-        options.eqoParams.cliMethod = new CLIMethod();
-        options.eqoParams.cliMethod.path = new File(AbstractPythonTest.PROGRAM);
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliAccPath);
-        options.eqoParams.cliMethod.stdin = false;
+        Util.requirePython();
 
-        testAcceptor(options);
+        var eqoParams = new EQOParams();
 
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinAccPath);
-        options.eqoParams.cliMethod.stdin = true;
+        eqoParams.cliMethod.path = new File(Util.PROGRAM);
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliAccPath);
+        eqoParams.cliMethod.stdin = false;
 
-        testAcceptor(options);
+        testAcceptor(eqoParams);
+
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinAccPath);
+        eqoParams.cliMethod.stdin = true;
+
+        testAcceptor(eqoParams);
     }
 
     @Test
     public void testWordOutputTransformer() {
-        final Options options = new Options();
-        options.eqos = Collections.singletonList(EQOracle.CLI);
-        options.eqoParams = new EQOParams();
-        options.eqoParams.cliMethod = new CLIMethod();
-        options.eqoParams.cliMethod.path = new File(AbstractPythonTest.PROGRAM);
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliOutputPath);
-        options.eqoParams.cliMethod.stdin = false;
+        Util.requirePython();
 
-        testWordOutput(options);
+        var eqoParams = new EQOParams();
 
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinOutputPath);
-        options.eqoParams.cliMethod.stdin = true;
+        eqoParams.cliMethod.path = new File(Util.PROGRAM);
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliOutputPath);
+        eqoParams.cliMethod.stdin = false;
 
-        testWordOutput(options);
+        testWordOutput(eqoParams);
+
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinOutputPath);
+        eqoParams.cliMethod.stdin = true;
+
+        testWordOutput(eqoParams);
     }
 
     @Test
     public void testFaultyOutputTransformer() {
-        final Options options = new Options();
-        options.eqos = Collections.singletonList(EQOracle.CLI);
-        options.eqoParams = new EQOParams();
-        options.eqoParams.cliMethod = new CLIMethod();
-        options.eqoParams.cliMethod.path = new File(AbstractPythonTest.PROGRAM);
-        options.eqoParams.cliMethod.inputDelimiter = "-";
-        options.eqoParams.cliMethod.outputDelimiter = "/";
+        Util.requirePython();
 
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliAccPath);
-        options.eqoParams.cliMethod.stdin = false;
+        var eqos = Collections.singletonList(EQOracle.CLI);
+        var eqoParams = new EQOParams();
 
-        var eqo = EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                       options.eqoParams,
+        eqoParams.cliMethod.path = new File(Util.PROGRAM);
+        eqoParams.cliMethod.inputDelimiter = "-";
+        eqoParams.cliMethod.outputDelimiter = "/";
+
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(cliAccPath);
+        eqoParams.cliMethod.stdin = false;
+
+        var eqo = EQOFactory.getRegularAcceptorOracles(eqos,
+                                                       eqoParams,
                                                        new AcceptorNullOracle(),
                                                        new FaultyMockSerializer<>());
         var ce = eqo.findCounterExample(null, Collections.emptyList());
 
         Assert.assertNull(ce);
 
-        options.eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinAccPath);
-        options.eqoParams.cliMethod.stdin = true;
+        eqoParams.cliMethod.additionalArguments = Collections.singletonList(stdinAccPath);
+        eqoParams.cliMethod.stdin = true;
 
-        eqo = EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                   options.eqoParams,
+        eqo = EQOFactory.getRegularAcceptorOracles(eqos,
+                                                   eqoParams,
                                                    new AcceptorNullOracle(),
                                                    new FaultyMockSerializer<>());
         ce = eqo.findCounterExample(null, Collections.emptyList());
@@ -846,27 +791,24 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertNull(ce);
     }
 
-    private void testAcceptor(Options options) {
-        options.eqoParams.cliMethod.inputDelimiter = "-";
-        options.eqoParams.cliMethod.outputDelimiter = "\\|";
+    private void testAcceptor(EQOParams eqoParams) {
+        final var eqos = Collections.singletonList(EQOracle.CLI);
+
+        eqoParams.cliMethod.inputDelimiter = "-";
+        eqoParams.cliMethod.outputDelimiter = "\\|";
 
         final var alphabet = Alphabets.closedCharStringRange('a', 'c');
-        var eqo = EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                       options.eqoParams,
-                                                       new AcceptorNullOracle(),
-                                                       new MockSerializer<>());
+        var eqo =
+                EQOFactory.getRegularAcceptorOracles(eqos, eqoParams, new AcceptorNullOracle(), new MockSerializer<>());
         var ce = eqo.findCounterExample(null, alphabet);
 
         Assert.assertNotNull(ce);
         Assert.assertEquals(ce.getInput(), alphabet);
         Assert.assertEquals(ce.getOutput(), false);
 
-        options.eqoParams.cliMethod.inputDelimiter = " ";
+        eqoParams.cliMethod.inputDelimiter = " ";
 
-        eqo = EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                   options.eqoParams,
-                                                   new AcceptorNullOracle(),
-                                                   new MockSerializer<>());
+        eqo = EQOFactory.getRegularAcceptorOracles(eqos, eqoParams, new AcceptorNullOracle(), new MockSerializer<>());
         ce = eqo.findCounterExample(null, alphabet);
 
         Assert.assertNotNull(ce);
@@ -874,36 +816,31 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertEquals(ce.getInput().getSymbol(0), "a-b-c");
         Assert.assertFalse(ce.getOutput());
 
-        options.eqoParams.cliMethod.outputDelimiter = "/";
+        eqoParams.cliMethod.outputDelimiter = "/";
 
-        final var finalEQO = EQOFactory.getRegularAcceptorOracles(options.eqos,
-                                                                  options.eqoParams,
-                                                                  new AcceptorNullOracle(),
-                                                                  new MockSerializer<>());
+        final var finalEQO =
+                EQOFactory.getRegularAcceptorOracles(eqos, eqoParams, new AcceptorNullOracle(), new MockSerializer<>());
         Assert.assertThrows(IllegalArgumentException.class, () -> finalEQO.findCounterExample(null, alphabet));
     }
 
-    private void testWordOutput(Options options) {
-        options.eqoParams.cliMethod.inputDelimiter = "-";
-        options.eqoParams.cliMethod.outputDelimiter = "\\|";
+    private void testWordOutput(EQOParams eqoParams) {
+        final var eqos = Collections.singletonList(EQOracle.CLI);
+
+        eqoParams.cliMethod.inputDelimiter = "-";
+        eqoParams.cliMethod.outputDelimiter = "\\|";
 
         final var alphabet = Alphabets.closedCharStringRange('a', 'd');
-        var eqo = EQOFactory.getRegularOutputOracles(options.eqos,
-                                                     options.eqoParams,
-                                                     new TransducerNullOracle(),
-                                                     new MockSerializer<>());
+        var eqo =
+                EQOFactory.getRegularOutputOracles(eqos, eqoParams, new TransducerNullOracle(), new MockSerializer<>());
         var ce = eqo.findCounterExample(null, alphabet);
 
         Assert.assertNotNull(ce);
         Assert.assertEquals(ce.getInput(), alphabet);
         Assert.assertEquals(ce.getOutput().asList(), alphabet.reversed());
 
-        options.eqoParams.cliMethod.inputDelimiter = " ";
+        eqoParams.cliMethod.inputDelimiter = " ";
 
-        eqo = EQOFactory.getRegularOutputOracles(options.eqos,
-                                                 options.eqoParams,
-                                                 new TransducerNullOracle(),
-                                                 new MockSerializer<>());
+        eqo = EQOFactory.getRegularOutputOracles(eqos, eqoParams, new TransducerNullOracle(), new MockSerializer<>());
         ce = eqo.findCounterExample(null, alphabet);
 
         Assert.assertNotNull(ce);
@@ -911,31 +848,19 @@ public class EQOFactoryTest extends AbstractPythonTest {
         Assert.assertEquals(ce.getInput().getSymbol(0), "a-b-c-d");
         Assert.assertEquals(ce.getOutput().getSymbol(0), "d-c-b-a");
 
-        options.eqoParams.cliMethod.outputDelimiter = "/";
+        eqoParams.cliMethod.outputDelimiter = "/";
 
-        final var finalEQO = EQOFactory.getRegularOutputOracles(options.eqos,
-                                                                options.eqoParams,
-                                                                new TransducerNullOracle(),
-                                                                new MockSerializer<>());
+        final var finalEQO =
+                EQOFactory.getRegularOutputOracles(eqos, eqoParams, new TransducerNullOracle(), new MockSerializer<>());
         Assert.assertThrows(IllegalArgumentException.class, () -> finalEQO.findCounterExample(null, alphabet));
     }
 
-    private Options buildOptions(Set<EQOracle> remaining, EQOracle... oracles) {
+    private EQOParams buildDefaultParams() {
 
-        final int offset = 3;
-        final String[] args = new String[oracles.length + offset];
+        final var params = new EQOParams();
+        params.cliMethod.path = new File(cliAccPath);
 
-        args[0] = ApplicationIT.STATELESS;
-        args[1] = "-sa";
-        args[2] = "--eqo-cli-path=" + cliAccPath;
-
-        for (int i = 0; i < oracles.length; i++) {
-            EQOracle oracle = oracles[i];
-            remaining.remove(oracle);
-            args[i + offset] = "-e" + oracle.name();
-        }
-
-        return Util.parseOptions(cmd, args);
+        return params;
     }
 
     private static final class MockSerializer<M> implements InputModelSerializer<String, M> {

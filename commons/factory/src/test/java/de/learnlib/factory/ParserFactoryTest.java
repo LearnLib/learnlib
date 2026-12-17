@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import de.learnlib.factory.option.Format;
+import de.learnlib.factory.util.Util;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.fsa.NFA;

@@ -279,7 +279,7 @@ public final class EQOFactory {
         final List<String> samples = eqoParams.samples.samples;
         final SampleSetEQOracle<String, D> sampleSetOracle = new SampleSetEQOracle<>();
 
-        if (samples != null) {
+        if (!samples.isEmpty()) {
 
             final Pattern pattern = Pattern.compile(eqoParams.samples.split);
             final List<Word<String>> tmp = new ArrayList<>(samples.size());
@@ -315,7 +315,7 @@ public final class EQOFactory {
     private static List<String> buildCLIEQOCommandLine(EQOParams eqoParams, File file) {
         final File path = verifyPath(file);
         final String absolutePath = path.getAbsolutePath();
-        if (eqoParams.cliMethod.additionalArguments == null) {
+        if (eqoParams.cliMethod.additionalArguments.isEmpty()) {
             return Collections.singletonList(absolutePath);
         } else {
             final List<String> cmd = new ArrayList<>(eqoParams.cliMethod.additionalArguments.size() + 1);

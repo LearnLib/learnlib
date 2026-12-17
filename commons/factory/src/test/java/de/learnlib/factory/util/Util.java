@@ -13,8 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.factory;
+package de.learnlib.factory.util;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Random;
 
@@ -33,15 +37,47 @@ import net.automatalib.automaton.procedural.impl.StackSPA;
 import net.automatalib.automaton.procedural.impl.StackSPMM;
 import net.automatalib.automaton.transducer.impl.CompactMealy;
 import net.automatalib.automaton.vpa.OneSEVPA;
+import net.automatalib.common.util.process.ProcessUtil;
 import net.automatalib.util.automaton.builder.AutomatonBuilders;
 import net.automatalib.util.automaton.fsa.MutableDFAs;
 import net.automatalib.util.automaton.random.RandomAutomata;
 import net.automatalib.util.automaton.transducer.MutableMealyMachines;
+import org.testng.SkipException;
 
 public final class Util {
 
+    private static final boolean AVAILABLE;
+    public static final String PROGRAM;
+
+    static {
+        String path = "";
+        boolean available = false;
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            // if python is available, we can also use it to give us the absolute path to its interpreter
+            if (ProcessUtil.invokeProcess(new String[] {"python3", "-c", "import sys; print(sys.executable, end=\"\")"},
+                                          null,
+                                          baos,
+                                          OutputStream.nullOutputStream()) == 0) {
+                path = baos.toString(StandardCharsets.UTF_8);
+                available = true;
+            }
+        } catch (IOException | InterruptedException ignored) {
+            // use defaults
+        }
+
+        AVAILABLE = available;
+        PROGRAM = path;
+    }
+
     private Util() {
         // prevent instantiation
+    }
+
+    public static void requirePython() {
+        if (!AVAILABLE) {
+            throw new SkipException("python3 not supported");
+        }
     }
 
     public static CompactDFA<String> getExampleDFA() {
