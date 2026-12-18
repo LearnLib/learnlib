@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Stream;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.api.HypothesisEndpoint;
@@ -34,6 +35,7 @@ import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.exception.ModelNotLoadableException;
+import de.learnlib.benchmarking.exception.NoResumableLearnerException;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
@@ -41,9 +43,14 @@ import io.avaje.http.client.HttpException;
 import net.automatalib.exception.FormatException;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 public abstract class AbstractTesterTest<SPEC, CEOUT> {
+
+    private final String model;
+    private final Format format;
+    private final Collection<String> inputs;
 
     private StatisticsEndpoint statisticsEndpoint;
 
@@ -53,6 +60,12 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     private HypothesisEndpoint<SPEC> hypothesisEndpoint;
 
     private ExperimentOutput experiment;
+
+    public AbstractTesterTest(String model, Format format, Collection<String> inputs) {
+        this.model = model;
+        this.format = format;
+        this.inputs = inputs;
+    }
 
     @BeforeClass // don't override in child
     public final void beforeAbstractClass() {
@@ -64,6 +77,11 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         this.hypothesisEndpoint = getHypothesisEndpoint();
     }
 
+    @DataProvider(name = "learners")
+    public Object[] learners() {
+        return Stream.of(Learner.values()).filter(this::isValidLearner).toArray();
+    }
+
     protected abstract TesterEndpoint<CEOUT, ?> getTesterEndpointModel();
 
     protected abstract TesterEndpoint<?, ?> getTesterEndpointOther();
@@ -72,11 +90,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     protected abstract HypothesisEndpoint<SPEC> getHypothesisEndpoint();
 
-    protected abstract String getModel();
-
-    protected abstract Format getFormat();
-
-    protected abstract Collection<String> getInputs();
+    protected abstract boolean isValidLearner(Learner learner);
 
     protected abstract SPEC getInitialHypothesis() throws IOException, FormatException;
 
@@ -92,11 +106,10 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     @Test
     public void testCreateExperiment() throws IOException {
-        var experiment =
-                testerEndpointModel.createExperiment(new TesterExperimentInput(getModel(), getFormat(), Learner.TTT));
+        var experiment = testerEndpointModel.createExperiment(new TesterExperimentInput(model, format, Learner.TTT));
 
         Assert.assertNotNull(experiment);
-        Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(getInputs()));
+        Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(inputs));
         Assert.assertTrue(experiment.id() > 0);
 
         this.experiment = experiment;
@@ -113,8 +126,8 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     @Test(dependsOnMethods = "testCreateExperiment")
     public void testKindMismatch() throws IOException {
-        var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(getModel(),
-                                                                                            getFormat(),
+        var learnerExperiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(model,
+                                                                                            format,
                                                                                             new EQOConfig(Collections.emptyList(),
                                                                                                           new EQOParams())));
 
@@ -212,13 +225,42 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
     }
 
     @Test
-    public void testCreationErrorCode() {
+    public void testParseErrorCode() {
         var e = Assert.expectThrows(HttpException.class,
                                     () -> testerEndpointModel.createExperiment(new TesterExperimentInput("broken",
-                                                                                                         getFormat(),
+                                                                                                         format,
                                                                                                          Learner.TTT)));
 
         Assert.assertEquals(e.statusCode(), ModelNotLoadableException.STATUS);
         Assert.assertTrue(e.bodyAsString().startsWith(ModelNotLoadableException.MSG));
+    }
+
+    @Test(dataProvider = "learners")
+    public void testValidConfigurations(Learner learner) throws IOException {
+
+        if (learner == Learner.SPARSE) {
+            var e = Assert.expectThrows(HttpException.class,
+                                        () -> testerEndpointModel.createExperiment(new TesterExperimentInput(model,
+                                                                                                             format,
+                                                                                                             learner)));
+            Assert.assertEquals(e.statusCode(), NoResumableLearnerException.STATUS);
+            Assert.assertTrue(e.bodyAsString().endsWith(NoResumableLearnerException.MSG));
+        } else if (isValidLearner(learner)) {
+            var exp = testerEndpointModel.createExperiment(new TesterExperimentInput(model, format, learner));
+            Assert.assertNotNull(exp);
+            Assert.assertTrue(exp.id() > 0);
+
+            var hypothesis = hypothesisEndpoint.getHypothesis(experiment.id());
+            Assert.assertNotNull(hypothesis);
+        } else {
+            var e = Assert.expectThrows(HttpException.class,
+                                        () -> testerEndpointModel.createExperiment(new TesterExperimentInput(model,
+                                                                                                             format,
+                                                                                                             learner)));
+            Assert.assertEquals(e.statusCode(), KindOrTypeMismatchException.STATUS);
+            // UnsupportedCombinationException has no fixed error message
+            var response = e.bodyAsString();
+            Assert.assertTrue(response.contains("does not support"), response);
+        }
     }
 }

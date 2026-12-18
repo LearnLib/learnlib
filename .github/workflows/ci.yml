@@ -81,7 +81,7 @@ jobs:
           mvn -B install -DskipTests
           cd $GITHUB_WORKSPACE
       - name: Run Maven
-        run: mvn -B install -Pcli,benchmarking
+        run: mvn -B install -Pbenchmarking,cli
   coverage:
     name: "Coverage"
     needs: [ platform-integration ]

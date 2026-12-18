@@ -47,7 +47,6 @@ import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SBAs;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
-import org.testng.annotations.Factory;
 
 public class SBALearnerTest
         extends AbstractLearnerTest<SBA<?, String>, Boolean, SBASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
@@ -64,9 +63,8 @@ public class SBALearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validSBALearners")
-    public SBALearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
+    public SBALearnerTest() {
+        super(MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
     }
 
     @BeforeClass
@@ -98,6 +96,16 @@ public class SBALearnerTest
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SBA, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,
                                               new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidSBALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSBAOracle(oracle);
     }
 
     @Override

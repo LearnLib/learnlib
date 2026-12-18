@@ -34,8 +34,8 @@ public class HypothesisEndpointSBAImpl extends HypothesisEndpointImpl implements
 
     private final ModelServiceSBA modelService;
 
-    public HypothesisEndpointSBAImpl(Provider<EntityManager> em, ModelServiceSBA modelService) {
-        super(em, Type.SBA);
+    public HypothesisEndpointSBAImpl(Provider<EntityManager> emp, ModelServiceSBA modelService) {
+        super(emp, Type.SBA);
         this.modelService = modelService;
     }
 

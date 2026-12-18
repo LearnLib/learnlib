@@ -16,7 +16,6 @@
 package de.learnlib.benchmarking.runner;
 
 import java.util.Arrays;
-import java.util.Collections;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.Util;
@@ -28,20 +27,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.OneSEVPASpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
 
-    @Factory(dataProvider = "configs")
-    public VPARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, VPALearnerTest.MODEL, VPALearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        // only run for 1 EQ oracle which we override below
-        return buildConfig(Util::isValidVPALearner, EQOracle.W::equals);
+    public VPARunnerTest() {
+        super(VPALearnerTest.MODEL, VPALearnerTest.FORMAT);
     }
 
     @Override
@@ -55,12 +45,22 @@ public class VPARunnerTest extends AbstractRunnerTest<OneSEVPASpecification> {
     }
 
     @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidVPALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidVPAOracle(oracle);
+    }
+
+    @Override
     protected EQOConfig buildConfig(EQOracle oracle) {
         var config = super.buildConfig(oracle);
         var params = config.params();
         params.samples.samples = Arrays.asList("F a F G c R R a R", "a F R");
         params.samples.split = " ";
 
-        return new EQOConfig(Collections.singletonList(EQOracle.SAMPLE), params);
+        return new EQOConfig(Arrays.asList(EQOracle.SAMPLE, config.oracles().getFirst()), params);
     }
 }

@@ -34,9 +34,10 @@ import de.learnlib.benchmarking.entity.DBTesterExperiment;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.exception.ModelNotLoadableException;
+import de.learnlib.benchmarking.exception.NoResumableLearnerException;
 import de.learnlib.benchmarking.util.ForyService;
 import de.learnlib.benchmarking.util.LRUCache;
-import de.learnlib.benchmarking.util.SimCountOracle;
+import de.learnlib.benchmarking.util.statistic.SimCountOracle;
 import de.learnlib.factory.adapter.Constructor;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
@@ -58,7 +59,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractModelService.class);
     private static final int POOL_SIZE = 64;
-    protected static final Path ROOT = Path.of(System.getProperty("de.learnlib.systems.root", "systems/"));
+    protected static final Path ROOT = Path.of("systems");
 
     static {
         try (Stream<Path> stream = Files.walk(ROOT)) {
@@ -80,7 +81,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
         InputModelData<String, M> entry = cache.get(model);
 
         if (entry == null) {
-            final InputModelDeserializer<String, M> deserializer = getDeserializer(experiment.getModelFormat());
+            final InputModelDeserializer<String, M> deserializer = getDeserializer(experiment.getFormat());
             try {
                 entry = deserializer.readModel(ROOT.resolve(model).toFile());
                 cache.put(model, entry);
@@ -134,7 +135,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
             statistics.setNumberOfLearnerSymbols(mqo.getNumberOfSymbols());
             experiment.setLearnerState(ForyService.toBytes(resumable.suspend()));
         } else {
-            throw new IllegalArgumentException("Not a resumable learner");
+            throw new NoResumableLearnerException(experiment.getLearner());
         }
     }
 
@@ -148,7 +149,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
         if (learner instanceof Resumable<?> resumable) {
             resumable.resume(ForyService.fromBytes(experiment.getLearnerState()));
         } else {
-            throw new IllegalArgumentException("Not a resumable learner");
+            throw new NoResumableLearnerException(experiment.getLearner());
         }
 
         return learner.getHypothesisModel();
@@ -173,7 +174,7 @@ public abstract class AbstractModelService<M extends SimpleTS<?, String> & Suffi
 
             experiment.setLearnerState(ForyService.toBytes(resumable.suspend()));
         } else {
-            throw new IllegalArgumentException("Not a resumable learner");
+            throw new NoResumableLearnerException(experiment.getLearner());
         }
     }
 

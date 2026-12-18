@@ -28,19 +28,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.SPASpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
 
-    @Factory(dataProvider = "configs")
-    public SPARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, SPALearnerTest.MODEL, SPALearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidSPALearner, Util::isValidSPAOracle);
+    public SPARunnerTest() {
+        super(SPALearnerTest.MODEL, SPALearnerTest.FORMAT);
     }
 
     @Override
@@ -51,6 +43,16 @@ public class SPARunnerTest extends AbstractRunnerTest<SPASpecification> {
     @Override
     protected HypothesisEndpoint<SPASpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointSPA.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidSPALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPAOracle(oracle);
     }
 
     @Override

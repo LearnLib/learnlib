@@ -20,7 +20,7 @@ import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointSPMM;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -41,16 +41,16 @@ public class LearnerEndpointSPMMImpl
         extends AbstractTransducerLearnerEndpoint<SPMM<?, String, ?, String>, ProceduralInputs, ProceduralExperimentOutput>
         implements LearnerEndpointSPMM {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceSPMM modelServiceSPMM;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceSPMM modelService;
 
-    public LearnerEndpointSPMMImpl(Provider<EntityManager> em,
+    public LearnerEndpointSPMMImpl(Provider<EntityManager> emp,
                                    JsonType<EQOConfig> eqoSerializer,
                                    JsonType<ProceduralInputs> alphabetSerializer,
-                                   ModelServiceSPMM modelServiceSPMM) {
-        super(em, modelServiceSPMM, eqoSerializer, alphabetSerializer, Type.SPMM);
-        this.entityManager = em;
-        this.modelServiceSPMM = modelServiceSPMM;
+                                   ModelServiceSPMM modelService) {
+        super(emp, modelService, eqoSerializer, alphabetSerializer, Type.SPMM);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -61,19 +61,19 @@ public class LearnerEndpointSPMMImpl
     @Override
     @Transactional
     public ProceduralExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
-        final ProceduralInputs inputs = modelServiceSPMM.getInputs(data.model(), data.format());
+        final ProceduralInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
     @Override
     @Transactional
     public List<List<String>> answerQueries(long id, List<List<String>> queries) {
-        return super.answerQueries(entityManager.get().find(DBLearnerExperiment.class, id), queries);
+        return super.answerQueries(emp.get().find(DBLearnerExperiment.class, id), queries);
     }
 
     @Override
     @Transactional
     public @Nullable TransducerCounterexampleOutput findCounterExample(long id, SPMMSpecification hypothesis) {
-        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toSPMM());
+        return super.findCounterExample(emp.get().find(DBLearnerExperiment.class, id), hypothesis.toSPMM());
     }
 }

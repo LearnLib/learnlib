@@ -25,8 +25,8 @@ import java.util.function.Function;
 import de.learnlib.Resumable;
 import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.cli.option.Options;
-import de.learnlib.factory.EQOFactory.EQOCreator;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.adapter.EQOConstructor;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.logging.Category;
@@ -52,13 +52,13 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
     private final Function<Options, A> alphabetCreator;
     private final BiFunction<Options, ? super A, OR> mqoCreator;
     private final Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator;
-    private final EQOCreator<M, I, D, OR> eqoCreator;
+    private final EQOConstructor<M, I, D, OR> eqoCreator;
     private final Function<Format, InputModelSerializer<I, M>> serializerCreator;
 
     public AbstractRunner(Function<Options, A> alphabetCreator,
                           BiFunction<Options, ? super A, OR> mqoCreator,
                           Function<Learner, Constructor<A, M, I, D, OR>> learnerCreator,
-                          EQOCreator<M, I, D, OR> eqoCreator,
+                          EQOConstructor<M, I, D, OR> eqoCreator,
                           Function<Format, InputModelSerializer<I, M>> serializerCreator) {
         this.alphabetCreator = alphabetCreator;
         this.mqoCreator = mqoCreator;
@@ -91,7 +91,7 @@ public abstract class AbstractRunner<A extends Alphabet<I>, M extends SimpleTS<?
         }
 
         final InputModelSerializer<I, M> serializer = serializerCreator.apply(options.format);
-        final EquivalenceOracle<M, I, D> eqo = eqoCreator.create(options.eqos, options.eqoParams, eqoOracle, serializer);
+        final EquivalenceOracle<M, I, D> eqo = eqoCreator.constructEquivalenceOracle(options.eqos, options.eqoParams, eqoOracle, serializer);
         final Experiment<M, I, D> experiment = buildExperiment(learner, eqo, alphabet, serializer, options);
 
         final M hyp = experiment.run();

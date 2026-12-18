@@ -21,7 +21,7 @@ import java.util.function.Function;
 
 import de.learnlib.benchmarking.api.LearnerEndpointMealy;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -42,16 +42,16 @@ public class LearnerEndpointMealyImpl
         extends AbstractTransducerLearnerEndpoint<MealyMachine<?, String, ?, String>, RegularInputs, RegularExperimentOutput>
         implements LearnerEndpointMealy {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceMealy modelServiceMealy;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceMealy modelService;
 
-    public LearnerEndpointMealyImpl(Provider<EntityManager> em,
+    public LearnerEndpointMealyImpl(Provider<EntityManager> emp,
                                     JsonType<EQOConfig> eqoSerializer,
                                     JsonType<RegularInputs> alphabetSerializer,
-                                    ModelServiceMealy modelServiceMealy) {
-        super(em, modelServiceMealy, eqoSerializer, alphabetSerializer, Type.MEALY);
-        this.entityManager = em;
-        this.modelServiceMealy = modelServiceMealy;
+                                    ModelServiceMealy modelService) {
+        super(emp, modelService, eqoSerializer, alphabetSerializer, Type.MEALY);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -62,20 +62,20 @@ public class LearnerEndpointMealyImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
-        final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.format());
+        final RegularInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
     @Override
     @Transactional
     public List<List<String>> answerQueries(long id, List<List<String>> queries) {
-        return super.answerQueries(entityManager.get().find(DBLearnerExperiment.class, id), queries);
+        return super.answerQueries(emp.get().find(DBLearnerExperiment.class, id), queries);
     }
 
     @Override
     @Transactional
     public @Nullable TransducerCounterexampleOutput findCounterExample(long id, MealySpecification hypothesis) {
-        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
+        return super.findCounterExample(emp.get().find(DBLearnerExperiment.class, id),
                                         hypothesis.toMealy(Function.identity(), Function.identity()));
     }
 }

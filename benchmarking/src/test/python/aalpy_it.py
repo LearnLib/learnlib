@@ -1,15 +1,13 @@
 import os
 import sys
 
-
 # Add the OpenAPI-generated Python client to the module path
 sys.path.insert(0, os.path.abspath(sys.argv[1]))
 
-import httpx2
 from learn_lib_benchmarking_client.api.learner_mealy import post_learner_mealy_counterexample_id, \
     post_learner_mealy_queries_id, post_learner_mealy_experiment
 from learn_lib_benchmarking_client.models import LearnerExperimentInput, Format, EQOConfig, EQOracle, EQOParams, \
-    RandomWpMethod, RegularExperimentOutput, MealySpecification, RegularInputs, MealyStructure, InputOutputTransition
+    RegularExperimentOutput, MealySpecification, RegularInputs, MealyStructure, InputOutputTransition
 
 from learn_lib_benchmarking_client import Client
 
@@ -72,21 +70,11 @@ class EndpointEQO(Oracle):
         return MealyStructure(initial=init, transitions=transitions)
 
 
-def empty_json_to_null(response: httpx2.Response) -> None:
-    if "0" == response.headers.get("content-length", "-1"):
-        response._content = b"null"
-
-
 if __name__ == "__main__":
     host_url = sys.argv[2] if len(sys.argv) > 2 else "http://localhost:8080"
     dot_output_base = os.path.join(sys.argv[3] if len(sys.argv) > 3 else "target", "learned_model")
 
-    httpx_client = httpx2.Client(
-        base_url=host_url,
-        event_hooks={"response": [empty_json_to_null]},
-    )
-
-    with Client(base_url=host_url, raise_on_unexpected_status=True).set_httpx_client(httpx_client) as client:
+    with Client(base_url=host_url, raise_on_unexpected_status=True) as client:
         experiment = post_learner_mealy_experiment.sync(client=client,
                                                         body=LearnerExperimentInput(
                                                             model="mealy/CoffeeMealyMachine.dot",

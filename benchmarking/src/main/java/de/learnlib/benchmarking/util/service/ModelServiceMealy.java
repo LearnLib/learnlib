@@ -126,5 +126,4 @@ public class ModelServiceMealy
     private static InputModelDeserializer<String, MealyMachine<?, String, ?, String>> getParser(Format format) {
         return ParserFactory.getMealyDeserializer(format);
     }
-
 }

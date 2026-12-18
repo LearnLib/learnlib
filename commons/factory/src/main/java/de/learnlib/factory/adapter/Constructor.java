@@ -23,23 +23,67 @@ import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.transducer.MealyMachine;
 import net.automatalib.word.Word;
 
+/**
+ * A utility interface to give various learner creation methods a material type.
+ *
+ * @param <A>
+ *         alphabet type
+ * @param <M>
+ *         model type
+ * @param <I>
+ *         input symbol type
+ * @param <D>
+ *         output domain type
+ * @param <OR>
+ *         membership oracle type
+ */
 @FunctionalInterface
 public interface Constructor<A extends Alphabet<I>, M, I, D, OR> {
 
     LearningAlgorithm<M, I, D> constructLearner(A alphabet, OR oracle);
 
+    /**
+     * {@link Constructor} refinement for {@link MembershipOracle}s.
+     *
+     * @param <A>
+     *         alphabet type
+     * @param <M>
+     *         model type
+     * @param <I>
+     *         input symbol type
+     * @param <D>
+     *         output domain type
+     */
     @FunctionalInterface
     interface PresetConstructor<A extends Alphabet<I>, M, I, D>
             extends Constructor<A, M, I, D, MembershipOracle<I, D>> {
 
     }
 
+    /**
+     * {@link Constructor} refinement for {@link AdaptiveMembershipOracle}s.
+     *
+     * @param <A>
+     *         alphabet type
+     * @param <M>
+     *         model type
+     * @param <I>
+     *         input symbol type
+     */
     @FunctionalInterface
     interface AdaptiveConstructor<A extends Alphabet<I>, M, I, O>
             extends Constructor<A, M, I, Word<O>, AdaptiveMembershipOracle<I, O>> {
 
     }
 
+    /**
+     * {@link PresetConstructor} refinement for {@link MealyMachine}s.
+     *
+     * @param <A>
+     *         alphabet type
+     * @param <I>
+     *         input symbol type
+     */
     @FunctionalInterface
     interface MealyConstructor<A extends Alphabet<I>, I, O>
             extends PresetConstructor<A, MealyMachine<?, I, ?, O>, I, Word<O>> {
@@ -48,6 +92,14 @@ public interface Constructor<A extends Alphabet<I>, M, I, D, OR> {
         ProceduralMealyAdapter<I, O> constructLearner(A alphabet, MembershipOracle<I, Word<O>> oracle);
     }
 
+    /**
+     * {@link PresetConstructor} refinement for {@link DFA}s.
+     *
+     * @param <A>
+     *         alphabet type
+     * @param <I>
+     *         input symbol type
+     */
     @FunctionalInterface
     interface DFAConstructor<A extends Alphabet<I>, I> extends PresetConstructor<A, DFA<?, I>, I, Boolean> {
 

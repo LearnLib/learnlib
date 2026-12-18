@@ -20,8 +20,8 @@ import java.net.HttpURLConnection;
 public class ExperimentNotFoundException extends RuntimeException {
 
     public static final int STATUS = HttpURLConnection.HTTP_NOT_FOUND;
-    public static final String CONDITION = "if no experiment with the given id cannot be found";
-    public static final String MSG = "No experiment with the given id has been found.";
+    public static final String CONDITION = "if no experiment with the given id can be found";
+    public static final String MSG = "No experiment with the given id has been found";
 
     public ExperimentNotFoundException() {
         super(MSG);

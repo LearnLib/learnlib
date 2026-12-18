@@ -29,16 +29,16 @@ import jakarta.persistence.EntityManager;
 @Controller
 public class StatisticsEndpointImpl implements StatisticsEndpoint {
 
-    private final Provider<EntityManager> entityManager;
+    private final Provider<EntityManager> emp;
 
-    public StatisticsEndpointImpl(Provider<EntityManager> em) {
-        this.entityManager = em;
+    public StatisticsEndpointImpl(Provider<EntityManager> emp) {
+        this.emp = emp;
     }
 
     @Override
     @Transactional
     public StatisticsOutput getStatistics(long id) {
-        final AbstractDBExperiment e = entityManager.get().find(AbstractDBExperiment.class, id);
+        final AbstractDBExperiment e = emp.get().find(AbstractDBExperiment.class, id);
 
         if (e instanceof DBRunnerExperiment exp && exp.getStatus() != Status.FINISHED) {
             throw new ExperimentNotYetFinishedException();

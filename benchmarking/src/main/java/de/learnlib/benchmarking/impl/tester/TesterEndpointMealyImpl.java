@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
-import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
@@ -44,16 +44,16 @@ public class TesterEndpointMealyImpl
         extends AbstractTesterEndpoint<MealyMachine<?, String, ?, String>, Word<String>, TransducerCounterexampleOutput, MealySpecification, RegularInputs, RegularExperimentOutput>
         implements TesterEndpointMealy {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceMealy modelServiceMealy;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceMealy modelService;
 
-    public TesterEndpointMealyImpl(Provider<EntityManager> em,
-                                   ModelServiceMealy modelServiceMealy,
+    public TesterEndpointMealyImpl(Provider<EntityManager> emp,
+                                   ModelServiceMealy modelService,
                                    RunnerManager runnerManager,
                                    JsonType<RegularInputs> alphabetSerializer) {
-        super(em, runnerManager, modelServiceMealy, alphabetSerializer, Type.MEALY);
-        this.entityManager = em;
-        this.modelServiceMealy = modelServiceMealy;
+        super(emp, runnerManager, modelService, alphabetSerializer, Type.MEALY);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -69,7 +69,7 @@ public class TesterEndpointMealyImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException {
-        final RegularInputs inputs = modelServiceMealy.getInputs(data.model(), data.format());
+        final RegularInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -77,6 +77,6 @@ public class TesterEndpointMealyImpl
     @Transactional
     public @Nullable TransducerCounterexampleOutput checkForCounterexamples(long id, List<List<String>> testQueries)
             throws IOException {
-        return super.checkForCounterexamples(entityManager.get().find(DBTesterExperiment.class, id), testQueries);
+        return super.checkForCounterexamples(emp.get().find(DBTesterExperiment.class, id), testQueries);
     }
 }

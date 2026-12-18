@@ -24,19 +24,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.NFASpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class NFARunnerTest extends AbstractRunnerTest<NFASpecification> {
 
-    @Factory(dataProvider = "configs")
-    public NFARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, NFALearnerTest.MODEL, NFALearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidNFALearner, Util::isValidNFAOracle);
+    public NFARunnerTest() {
+        super(NFALearnerTest.MODEL, NFALearnerTest.FORMAT);
     }
 
     @Override
@@ -47,6 +39,16 @@ public class NFARunnerTest extends AbstractRunnerTest<NFASpecification> {
     @Override
     protected HypothesisEndpoint<NFASpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointNFA.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidNFALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidNFAOracle(oracle);
     }
 
 }

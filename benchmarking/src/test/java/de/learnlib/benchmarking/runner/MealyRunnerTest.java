@@ -24,19 +24,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.MealySpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class MealyRunnerTest extends AbstractRunnerTest<MealySpecification> {
 
-    @Factory(dataProvider = "configs")
-    public MealyRunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidMealyLearner, Util::isValidMealyOracle);
+    public MealyRunnerTest() {
+        super(MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT);
     }
 
     @Override
@@ -47,6 +39,16 @@ public class MealyRunnerTest extends AbstractRunnerTest<MealySpecification> {
     @Override
     protected HypothesisEndpoint<MealySpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointMealy.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidMealyLearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidMealyOracle(oracle);
     }
 
 }

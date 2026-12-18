@@ -19,8 +19,8 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointVPA;
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.VisiblyExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -41,16 +41,16 @@ public class LearnerEndpointVPAImpl
         extends AbstractAcceptorLearnerEndpoint<OneSEVPA<?, String>, VPAInputs, VisiblyExperimentOutput>
         implements LearnerEndpointVPA {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceVPA modelServiceVPA;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceVPA modelService;
 
-    public LearnerEndpointVPAImpl(Provider<EntityManager> em,
+    public LearnerEndpointVPAImpl(Provider<EntityManager> emp,
                                   JsonType<EQOConfig> eqoSerializer,
                                   JsonType<VPAInputs> alphabetSerializer,
-                                  ModelServiceVPA modelServiceVPA) {
-        super(em, modelServiceVPA, eqoSerializer, alphabetSerializer, Type.VPA);
-        this.entityManager = em;
-        this.modelServiceVPA = modelServiceVPA;
+                                  ModelServiceVPA modelService) {
+        super(emp, modelService, eqoSerializer, alphabetSerializer, Type.VPA);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -61,20 +61,19 @@ public class LearnerEndpointVPAImpl
     @Override
     @Transactional
     public VisiblyExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
-        final VPAInputs inputs = modelServiceVPA.getInputs(data.model(), data.format());
+        final VPAInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
     @Override
     @Transactional
     public List<Boolean> answerQueries(long id, List<List<String>> queries) {
-        return super.answerQueries(entityManager.get().find(DBLearnerExperiment.class, id), queries);
+        return super.answerQueries(emp.get().find(DBLearnerExperiment.class, id), queries);
     }
 
     @Override
     @Transactional
     public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, OneSEVPASpecification hypothesis) {
-        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id),
-                                        hypothesis.toOneSEVPA());
+        return super.findCounterExample(emp.get().find(DBLearnerExperiment.class, id), hypothesis.toOneSEVPA());
     }
 }

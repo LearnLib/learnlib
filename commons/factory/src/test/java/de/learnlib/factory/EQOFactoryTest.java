@@ -481,6 +481,7 @@ public class EQOFactoryTest {
 
         eqoParams.batchSize = batchSize;
 
+        eqoParams.random.callProb = r.nextDouble();
         eqoParams.random.minLength = r.nextInt(randomBound);
         eqoParams.random.maxLength = r.nextInt(randomBound);
         eqoParams.random.maxTests = r.nextInt(randomBound);
@@ -524,7 +525,7 @@ public class EQOFactoryTest {
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
                             new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
-        Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
+        Assert.assertEquals(randomArgs.get(2), eqoParams.random.callProb);
         Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
         Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
         Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);
@@ -557,6 +558,7 @@ public class EQOFactoryTest {
 
         eqoParams.batchSize = batchSize;
 
+        eqoParams.random.callProb = r.nextDouble();
         eqoParams.random.minLength = r.nextInt(randomBound);
         eqoParams.random.maxLength = r.nextInt(randomBound);
         eqoParams.random.maxTests = r.nextInt(randomBound);
@@ -607,7 +609,7 @@ public class EQOFactoryTest {
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
                             new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
-        Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
+        Assert.assertEquals(randomArgs.get(2), eqoParams.random.callProb);
         Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
         Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
         Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);
@@ -646,6 +648,7 @@ public class EQOFactoryTest {
 
         eqoParams.batchSize = batchSize;
 
+        eqoParams.random.callProb = r.nextDouble();
         eqoParams.random.minLength = r.nextInt(randomBound);
         eqoParams.random.maxLength = r.nextInt(randomBound);
         eqoParams.random.maxTests = r.nextInt(randomBound);
@@ -688,7 +691,7 @@ public class EQOFactoryTest {
         Assert.assertEquals(((Random) randomArgs.get(0)).nextInt(randomBound),
                             new Random(eqoParams.random.seed).nextInt(randomBound));
         Assert.assertSame(randomArgs.get(1), oracle);
-        Assert.assertEquals(randomArgs.get(2), EQOFactory.RANDOM_CALL_PROB);
+        Assert.assertEquals(randomArgs.get(2), eqoParams.random.callProb);
         Assert.assertEquals(randomArgs.get(3), eqoParams.random.maxTests);
         Assert.assertEquals(randomArgs.get(4), eqoParams.random.minLength);
         Assert.assertEquals(randomArgs.get(5), eqoParams.random.maxLength);

@@ -19,16 +19,18 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Stream;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
 import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
-import de.learnlib.benchmarking.dto.CounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
-import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.CounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
@@ -56,30 +58,29 @@ import org.testng.annotations.Test;
 
 public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, A extends Alphabet<String>, EXPOUT extends ExperimentOutput> {
 
-    private final Learner learner;
     private final String model;
     private final Format format;
     private final A alphabet;
 
     private StatisticsEndpoint statisticsEndpoint;
     private LearnerEndpoint<?, ?, P, EXPOUT> learnerEndpoint;
-    private EXPOUT experiment;
 
-    public AbstractLearnerTest(Learner learner, String model, Format format, A alphabet) {
-        this.learner = learner;
+    public AbstractLearnerTest(String model, Format format, A alphabet) {
         this.model = model;
         this.format = format;
         this.alphabet = alphabet;
     }
 
-    /**
-     * Re-provide parameters so that test name are properly names.
-     *
-     * @return the test parameters
-     */
-    @DataProvider(name = "params")
-    public Object[][] params() {
-        return new Object[][] {{this.learner}};
+    @DataProvider(name = "learners")
+    public Object[] learners() {
+        return Stream.of(Learner.values()).filter(this::isValidLearner).toArray();
+    }
+
+    @DataProvider(name = "eqos")
+    public Object[] eqos() {
+        var result = EnumSet.allOf(EQOracle.class);
+        result.remove(EQOracle.CLI);
+        return result.toArray();
     }
 
     @BeforeClass // don't override in child
@@ -94,6 +95,10 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
     protected abstract EXPOUT createExperimentWithWrongKind(EQOConfig config) throws IOException;
 
+    protected abstract boolean isValidLearner(Learner learner);
+
+    protected abstract boolean isValidOracle(EQOracle oracle);
+
     protected abstract P getPayload(String model);
 
     protected abstract CountingMQO<String, D> buildMQO(EXPOUT experiment);
@@ -107,16 +112,13 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
 
     protected abstract boolean checkEquivalence(M hypothesis, A inputs);
 
-    @Test(dataProvider = "params")
-    public void testExperimentWithWrongType(Learner learner) throws IOException {
+    @Test
+    public void testExperimentWithWrongType() throws IOException {
         var config = buildDummyConfig();
         var mismatchedExperiment = this.createExperimentWithWrongType(config);
         var e1 = Assert.expectThrows(HttpException.class,
                                      () -> learnerEndpoint.answerQueries(mismatchedExperiment.id(),
-                                                                         Collections.singletonList(Collections.singletonList(
-                                                                                 experiment.symbols()
-                                                                                           .iterator()
-                                                                                           .next()))));
+                                                                         Collections.emptyList()));
         Assert.assertEquals(e1.statusCode(), KindOrTypeMismatchException.STATUS);
         Assert.assertEquals(e1.bodyAsString(), KindOrTypeMismatchException.MSG);
 
@@ -127,8 +129,8 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
         Assert.assertEquals(e2.bodyAsString(), KindOrTypeMismatchException.MSG);
     }
 
-    @Test(dataProvider = "params")
-    public void testExperimentWithWrongKind(Learner learner) throws IOException {
+    @Test
+    public void testExperimentWithWrongKind() throws IOException {
         var config = buildDummyConfig();
         var mismatchedExperiment = this.createExperimentWithWrongKind(config);
 
@@ -148,20 +150,17 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
         Assert.assertEquals(e2.bodyAsString(), ExperimentNotFoundException.MSG);
     }
 
-    @Test(dataProvider = "params")
-    public void testCreateExperiment(Learner learner) throws IOException {
+    @Test(dataProvider = "learners")
+    public void testRunExperiment(Learner learner) throws IOException {
         var config = buildLearningConfig();
-        var experiment = learnerEndpoint.createExperiment(new LearnerExperimentInput(model, format, config));
+        var input = new LearnerExperimentInput(model, format, config);
+
+        var experiment = learnerEndpoint.createExperiment(input);
 
         Assert.assertNotNull(experiment);
         Assert.assertEquals(new HashSet<>(experiment.symbols()), new HashSet<>(alphabet));
         Assert.assertTrue(experiment.id() > 0);
 
-        this.experiment = experiment;
-    }
-
-    @Test(dependsOnMethods = "testCreateExperiment", dataProvider = "params")
-    public void testRunExperiment(Learner learner) {
         var mqo = buildMQO(experiment);
         var eqo = buildEQO(experiment);
         var exp = buildExperiment(experiment, learner, mqo, eqo);
@@ -182,9 +181,24 @@ public abstract class AbstractLearnerTest<M extends FiniteRepresentation, D, P, 
         Assert.assertEquals(statistics.numberOfCounterexamples(), eqo.numberOfCounterexamples());
     }
 
+    @Test(dataProvider = "eqos")
+    public void testEquivalenceOracles(EQOracle oracle) throws IOException {
+        var config = new EQOConfig(Collections.singletonList(oracle), new EQOParams());
+        var input = new LearnerExperimentInput(model, format, config);
+
+        if (isValidOracle(oracle)) {
+            learnerEndpoint.createExperiment(input);
+        } else {
+            var e = Assert.expectThrows(HttpException.class, () -> learnerEndpoint.createExperiment(input));
+            Assert.assertEquals(e.statusCode(), KindOrTypeMismatchException.STATUS);
+            // UnsupportedCombinationException has no fixed error message
+            Assert.assertTrue(e.bodyAsString().contains(oracle.toString()));
+        }
+    }
+
     @Test
-    public void testCreationErrorCode() {
-        var config = buildLearningConfig();
+    public void testParseErrorCode() {
+        var config = buildDummyConfig();
         var e = Assert.expectThrows(HttpException.class,
                                     () -> learnerEndpoint.createExperiment(new LearnerExperimentInput("broken",
                                                                                                       format,

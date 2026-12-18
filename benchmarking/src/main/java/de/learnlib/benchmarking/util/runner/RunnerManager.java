@@ -32,6 +32,8 @@ import de.learnlib.benchmarking.util.service.ModelServiceVPA;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
+import de.learnlib.setting.LearnLibProperty;
+import de.learnlib.setting.LearnLibSettings;
 import io.avaje.jsonb.JsonType;
 import jakarta.inject.Singleton;
 import jakarta.persistence.EntityManagerFactory;
@@ -45,8 +47,11 @@ import org.slf4j.LoggerFactory;
 public class RunnerManager {
 
     static final Logger LOGGER = LoggerFactory.getLogger(RunnerManager.class);
-    private static final ExecutorService EXECUTOR_SERVICE =
-            Executors.newFixedThreadPool(Math.floorDiv(Runtime.getRuntime().availableProcessors(), 2) + 1);
+    private static final int POOL_SIZE = LearnLibSettings.getInstance()
+                                                         .getInt(LearnLibProperty.PARALLEL_POOL_SIZE,
+                                                                 Math.ceilDiv(Runtime.getRuntime()
+                                                                                     .availableProcessors(), 2));
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newFixedThreadPool(POOL_SIZE);
 
     private final ModelServiceDFA modelServiceDFA;
     private final ModelServiceNFA modelServiceNFA;
@@ -144,5 +149,4 @@ public class RunnerManager {
             }
         };
     }
-
 }

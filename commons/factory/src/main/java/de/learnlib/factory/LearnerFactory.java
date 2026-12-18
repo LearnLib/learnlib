@@ -15,6 +15,7 @@
  */
 package de.learnlib.factory;
 
+import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.algorithm.adt.learner.ADTLearner;
 import de.learnlib.algorithm.lsharp.LSharpMealy;
 import de.learnlib.algorithm.nlstar.NLStarLearner;
@@ -59,6 +60,10 @@ import net.automatalib.automaton.transducer.MealyMachine;
 import net.automatalib.automaton.vpa.OneSEVPA;
 import net.automatalib.word.Word;
 
+/**
+ * Methods for constructing {@link LearningAlgorithm}s. {@link UnsupportedCombinationException}s may be thrown in case
+ * learners for unsupported {@link Type}s are requested.
+ */
 public final class LearnerFactory {
 
     private LearnerFactory() {

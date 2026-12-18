@@ -21,6 +21,7 @@ import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOracle;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A configuration of equivalence oracles to use during counterexample search.
@@ -32,4 +33,4 @@ import io.avaje.jsonb.Json.Import;
  */
 @Json
 @Import({EQOracle.class, EQOParams.class})
-public record EQOConfig(List<EQOracle> oracles, EQOParams params) {}
+public record EQOConfig(@NonNull List<EQOracle> oracles, @NonNull EQOParams params) {}

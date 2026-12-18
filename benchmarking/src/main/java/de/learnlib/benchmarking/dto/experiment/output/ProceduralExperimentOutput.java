@@ -19,6 +19,7 @@ import java.util.Collection;
 
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A description of a new (procedural) experiment.
@@ -29,7 +30,8 @@ import net.automatalib.serialization.json.model.input.ProceduralInputs;
  *         the alphabet definition of the loaded model
  */
 @Json
-public record ProceduralExperimentOutput(long id, ProceduralInputs alphabet) implements ExperimentOutput {
+public record ProceduralExperimentOutput(@NonNull long id, @NonNull ProceduralInputs alphabet)
+        implements ExperimentOutput {
 
     @Override
     public Collection<String> symbols() {

@@ -34,12 +34,8 @@ public class DBLearnerExperiment extends AbstractDBExperiment {
     @Lob
     private String eqoConfigAsJson;
 
-    public DBLearnerExperiment(Type type,
-                               String model,
-                               Format modelFormat,
-                               String alphabetAsJson,
-                               String eqoConfigAsJson) {
-        super(type, model, modelFormat, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
+    public DBLearnerExperiment(Type type, String model, Format format, String alphabetAsJson, String eqoConfigAsJson) {
+        super(type, model, format, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
         this.eqoConfigAsJson = eqoConfigAsJson;
     }
 

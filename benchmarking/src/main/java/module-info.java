@@ -18,9 +18,13 @@ import de.jsonb.GeneratedJsonComponent;
 import de.learnlib.benchmarking.BenchmarkingModule;
 import io.avaje.inject.spi.InjectExtension;
 import io.avaje.jsonb.spi.JsonbExtension;
-import org.jspecify.annotations.NullMarked;
 
-@NullMarked
+/**
+ * A module for building a (docker-based) microservice for benchmarking active learning algorithms.
+ * <p>
+ * <b>Note:</b> This artifact is not intended as a library and therefore not deployed to Maven Central but instead
+ * provided as a direct download (e.g., from GitHub packages).
+ */
 // needs to be open for jex to find our resources
 open module de.learnlib.benchmarking {
 

@@ -32,17 +32,17 @@ import jakarta.persistence.criteria.Root;
 @Controller
 public class ExperimentsEndpointImpl implements ExperimentsEndpoint {
 
-    private final Provider<EntityManager> entityManager;
+    private final Provider<EntityManager> emp;
 
-    public ExperimentsEndpointImpl(Provider<EntityManager> em) {
-        this.entityManager = em;
+    public ExperimentsEndpointImpl(Provider<EntityManager> emp) {
+        this.emp = emp;
     }
 
     @Override
     @Transactional
     public List<ExperimentOutput> getAllExperiments() {
         @SuppressWarnings("PMD.CloseResource") // this call doesn't open a new resource
-        final EntityManager em = entityManager.get();
+        final EntityManager em = emp.get();
         final CriteriaBuilder builder = em.getCriteriaBuilder();
         final CriteriaQuery<AbstractDBExperiment> q = builder.createQuery(AbstractDBExperiment.class);
         final Root<AbstractDBExperiment> from = q.from(AbstractDBExperiment.class);
@@ -51,6 +51,3 @@ public class ExperimentsEndpointImpl implements ExperimentsEndpoint {
         return query.getResultStream().map(ExperimentOutput::new).toList();
     }
 }
-
-
-

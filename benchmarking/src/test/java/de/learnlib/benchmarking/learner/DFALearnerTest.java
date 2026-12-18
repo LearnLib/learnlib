@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.util.service.ModelServiceDFA;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -39,7 +40,6 @@ import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.DFASpecification;
 import net.automatalib.util.automaton.Automata;
-import org.testng.annotations.Factory;
 
 public class DFALearnerTest
         extends AbstractLearnerTest<DFA<?, String>, Boolean, DFASpecification, Alphabet<String>, RegularExperimentOutput> {
@@ -56,9 +56,8 @@ public class DFALearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validDFALearners")
-    public DFALearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, DATA.alphabet);
+    public DFALearnerTest() {
+        super(MODEL, FORMAT, DATA.alphabet);
     }
 
     @Override
@@ -78,6 +77,16 @@ public class DFALearnerTest
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(TesterEndpointDFA.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidDFALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidDFAOracle(oracle);
     }
 
     @Override

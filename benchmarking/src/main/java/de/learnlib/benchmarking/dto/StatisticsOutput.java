@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.dto;
 
 import de.learnlib.benchmarking.entity.DBStatistics;
 import io.avaje.jsonb.Json;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * An aggregation of statistical data.
@@ -33,8 +34,9 @@ import io.avaje.jsonb.Json;
  *         the number of successfully found counterexamples
  */
 @Json
-public record StatisticsOutput(int numberOfLearnerQueries, int numberOfLearnerSymbols, int numberOfTesterQueries,
-                               int numberOfTesterSymbols, int numberOfCounterexamples) {
+public record StatisticsOutput(@NonNull int numberOfLearnerQueries, @NonNull int numberOfLearnerSymbols,
+                               @NonNull int numberOfTesterQueries, @NonNull int numberOfTesterSymbols,
+                               @NonNull int numberOfCounterexamples) {
 
     public StatisticsOutput(DBStatistics statistics) {
         this(statistics.getNumberOfLearnerQueries(),

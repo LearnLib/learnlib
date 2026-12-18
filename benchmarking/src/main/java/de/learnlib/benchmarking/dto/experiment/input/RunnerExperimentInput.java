@@ -21,6 +21,7 @@ import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Input parameters of a new runner experiment.
@@ -37,5 +38,6 @@ import io.avaje.jsonb.Json.Import;
  *         the configuration of equivalence oracles to use during counterexample search
  */
 @Json
-@Import({Learner.class, EQOConfig.class})
-public record RunnerExperimentInput(Type type, String model, Format format, Learner learner, EQOConfig config) {}
+@Import(EQOConfig.class)
+public record RunnerExperimentInput(@NonNull Type type, @NonNull String model, @NonNull Format format,
+                                    @NonNull Learner learner, @NonNull EQOConfig config) {}

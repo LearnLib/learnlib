@@ -13,25 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.dto;
+package de.learnlib.benchmarking.dto.counterexample;
 
 import java.util.List;
 
-import de.learnlib.query.DefaultQuery;
-import io.avaje.jsonb.Json;
-
 /**
- * A counterexample description for a system with acceptor semantics.
+ * A utility interface for unifying various counterexample responses.
  *
- * @param input
- *         the input sequence of the counterexample
- * @param output
- *         the system's output to the counterexample
+ * @param <D>
+ *         (output) domain type
  */
-@Json
-public record AcceptorCounterexampleOutput(List<String> input, Boolean output) implements CounterexampleOutput<Boolean> {
+public interface CounterexampleOutput<D> {
 
-    public AcceptorCounterexampleOutput(DefaultQuery<String, Boolean> query) {
-        this(query.getInput().asList(), query.getOutput());
-    }
+    List<String> input();
+
+    D output();
 }

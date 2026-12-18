@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.util;
+package de.learnlib.benchmarking.util.statistic;
 
 import java.util.Collection;
 

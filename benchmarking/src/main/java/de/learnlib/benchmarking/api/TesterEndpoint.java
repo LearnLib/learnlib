@@ -16,6 +16,7 @@
 package de.learnlib.benchmarking.api;
 
 import java.io.IOException;
+import java.net.HttpURLConnection;
 import java.util.List;
 
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
@@ -43,15 +44,14 @@ public interface TesterEndpoint<CEOUT, EXPOUT extends ExperimentOutput> {
      * @param data
      *         the parameters of the experiment
      *
-     * @return an experiment descriptor for subsequent interactions.
+     * @return an experiment descriptor for subsequent interactions
      *
      * @throws IOException
      *         if reading the specified model fails
      */
     //<TAG>
     @Post("experiment")
-    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS,
-                     description = ModelNotLoadableException.CONDITION)
+    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS, description = ModelNotLoadableException.CONDITION)
     EXPOUT createExperiment(TesterExperimentInput data) throws IOException;
 
     /**
@@ -65,18 +65,20 @@ public interface TesterEndpoint<CEOUT, EXPOUT extends ExperimentOutput> {
      * @param testQueries
      *         the queries to check
      *
-     * @return the test query (including the SUL's response) if a counterexample has been found, {@code null} otherwise
+     * @return the test query (including the SUL's response) that exposed a behavioral mismatch, {@code null} (204)
+     * otherwise
      *
      * @throws IOException
      *         if loading the suspended experiment fails
      */
     //<TAG>
     @Post("/counterexample/{id}")
-    @Nullable
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NO_CONTENT, description = "if no counterexample was found")
     @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
                      description = ExperimentNotFoundException.CONDITION)
     @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,
                      description = KindOrTypeMismatchException.CONDITION)
+    @Nullable
     CEOUT checkForCounterexamples(long id, List<List<String>> testQueries) throws IOException;
 
 }

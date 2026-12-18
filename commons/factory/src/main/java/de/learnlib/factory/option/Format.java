@@ -15,6 +15,9 @@
  */
 package de.learnlib.factory.option;
 
+/**
+ * Supported serialization formats.
+ */
 public enum Format {
     AUT,
     BA,

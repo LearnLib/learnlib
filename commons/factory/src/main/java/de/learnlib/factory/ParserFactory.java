@@ -45,6 +45,10 @@ import net.automatalib.serialization.mata.parser.MataNFAParser;
 import net.automatalib.serialization.taf.parser.TAFParsers;
 import net.automatalib.ts.simple.SimpleTS;
 
+/**
+ * Methods for constructing {@link InputModelDeserializer}s. {@link UnsupportedCombinationException}s may be thrown in
+ * case parsers for unsupported {@link Format}s are requested.
+ */
 public final class ParserFactory {
 
     private ParserFactory() {

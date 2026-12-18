@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBTesterExperiment;
@@ -43,16 +43,16 @@ public class TesterEndpointDFAImpl
         extends AbstractTesterEndpoint<DFA<?, String>, Boolean, AcceptorCounterexampleOutput, DFASpecification, RegularInputs, RegularExperimentOutput>
         implements TesterEndpointDFA {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceDFA modelServiceDFA;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceDFA modelService;
 
-    public TesterEndpointDFAImpl(Provider<EntityManager> em,
-                                 ModelServiceDFA modelServiceDFA,
+    public TesterEndpointDFAImpl(Provider<EntityManager> emp,
+                                 ModelServiceDFA modelService,
                                  RunnerManager runnerManager,
                                  JsonType<RegularInputs> alphabetSerializer) {
-        super(em, runnerManager, modelServiceDFA, alphabetSerializer, Type.DFA);
-        this.entityManager = em;
-        this.modelServiceDFA = modelServiceDFA;
+        super(emp, runnerManager, modelService, alphabetSerializer, Type.DFA);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -68,7 +68,7 @@ public class TesterEndpointDFAImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(TesterExperimentInput data) throws IOException {
-        RegularInputs inputs = modelServiceDFA.getInputs(data.model(), data.format());
+        RegularInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
@@ -76,6 +76,6 @@ public class TesterEndpointDFAImpl
     @Transactional
     public @Nullable AcceptorCounterexampleOutput checkForCounterexamples(long id, List<List<String>> testQueries)
             throws IOException {
-        return super.checkForCounterexamples(entityManager.get().find(DBTesterExperiment.class, id), testQueries);
+        return super.checkForCounterexamples(emp.get().find(DBTesterExperiment.class, id), testQueries);
     }
 }

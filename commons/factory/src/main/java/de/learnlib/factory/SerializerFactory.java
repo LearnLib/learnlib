@@ -42,6 +42,10 @@ import net.automatalib.serialization.mata.writer.MataNFAWriter;
 import net.automatalib.serialization.saf.SAFWriters;
 import net.automatalib.serialization.taf.writer.TAFWriters;
 
+/**
+ * Methods for constricting {@link InputModelSerializer}s. {@link UnsupportedCombinationException}s may be thrown in
+ * case writers for unsupported {@link Format}s are requested.
+ */
 public final class SerializerFactory {
 
     private SerializerFactory() {

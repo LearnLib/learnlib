@@ -37,8 +37,8 @@ public class HypothesisEndpointNFAImpl extends HypothesisEndpointImpl implements
 
     private final ModelServiceNFA modelService;
 
-    public HypothesisEndpointNFAImpl(Provider<EntityManager> em, ModelServiceNFA modelService) {
-        super(em, Type.NFA);
+    public HypothesisEndpointNFAImpl(Provider<EntityManager> emp, ModelServiceNFA modelService) {
+        super(emp, Type.NFA);
         this.modelService = modelService;
     }
 

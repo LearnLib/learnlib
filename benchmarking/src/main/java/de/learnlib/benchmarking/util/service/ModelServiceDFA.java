@@ -124,5 +124,4 @@ public class ModelServiceDFA
     private static InputModelDeserializer<String, DFA<?, String>> getParser(Format format) {
         return ParserFactory.getDFADeserializer(format);
     }
-
 }

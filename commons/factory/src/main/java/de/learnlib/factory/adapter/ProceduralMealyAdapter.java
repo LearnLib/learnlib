@@ -32,6 +32,15 @@ import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.SupportsGrowingAlphabet;
 import net.automatalib.word.Word;
 
+/**
+ * Utility interface for unifying the concepts of {@link MealyLearner}, {@link SupportsGrowingAlphabet}, and
+ * {@link AccessSequenceTransformer}.
+ *
+ * @param <I>
+ *         input symbol type
+ * @param <O>
+ *         output symbol type
+ */
 public interface ProceduralMealyAdapter<I, O>
         extends MealyLearner<I, O>, SupportsGrowingAlphabet<I>, AccessSequenceTransformer<I> {
 

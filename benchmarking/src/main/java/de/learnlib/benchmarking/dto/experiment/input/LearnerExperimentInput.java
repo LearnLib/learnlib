@@ -19,6 +19,7 @@ import de.learnlib.benchmarking.dto.EQOConfig;
 import de.learnlib.factory.option.Format;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Json.Import;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Input parameters of a new learning experiment.
@@ -32,4 +33,4 @@ import io.avaje.jsonb.Json.Import;
  */
 @Json
 @Import(EQOConfig.class)
-public record LearnerExperimentInput(String model, Format format, EQOConfig config) {}
+public record LearnerExperimentInput(@NonNull String model, @NonNull Format format, @NonNull EQOConfig config) {}

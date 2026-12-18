@@ -34,8 +34,8 @@ public class HypothesisEndpointVPAImpl extends HypothesisEndpointImpl implements
 
     private final ModelServiceVPA modelService;
 
-    public HypothesisEndpointVPAImpl(Provider<EntityManager> em, ModelServiceVPA modelService) {
-        super(em, Type.VPA);
+    public HypothesisEndpointVPAImpl(Provider<EntityManager> emp, ModelServiceVPA modelService) {
+        super(emp, Type.VPA);
         this.modelService = modelService;
     }
 

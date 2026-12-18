@@ -34,8 +34,8 @@ public class HypothesisEndpointMealyImpl extends HypothesisEndpointImpl implemen
 
     private final ModelServiceMealy modelService;
 
-    public HypothesisEndpointMealyImpl(Provider<EntityManager> em, ModelServiceMealy modelService) {
-        super(em, Type.MEALY);
+    public HypothesisEndpointMealyImpl(Provider<EntityManager> emp, ModelServiceMealy modelService) {
+        super(emp, Type.MEALY);
         this.modelService = modelService;
     }
 

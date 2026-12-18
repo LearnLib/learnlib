@@ -45,7 +45,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.SPASpecification;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.util.automaton.procedural.SPAs;
-import org.testng.annotations.Factory;
 
 public class SPALearnerTest
         extends AbstractLearnerTest<SPA<?, String>, Boolean, SPASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
@@ -62,9 +61,8 @@ public class SPALearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validSPALearners")
-    public SPALearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
+    public SPALearnerTest() {
+        super(MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
     }
 
     @Override
@@ -91,6 +89,16 @@ public class SPALearnerTest
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,
                                               new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidSPALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPAOracle(oracle);
     }
 
     @Override

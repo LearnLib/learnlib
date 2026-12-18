@@ -28,19 +28,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.SBASpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
 
-    @Factory(dataProvider = "configs")
-    public SBARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, SBALearnerTest.MODEL, SBALearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidSBALearner, Util::isValidSBAOracle);
+    public SBARunnerTest() {
+        super(SBALearnerTest.MODEL, SBALearnerTest.FORMAT);
     }
 
     @Override
@@ -51,6 +43,16 @@ public class SBARunnerTest extends AbstractRunnerTest<SBASpecification> {
     @Override
     protected HypothesisEndpoint<SBASpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointSBA.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidSBALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSBAOracle(oracle);
     }
 
     @Override

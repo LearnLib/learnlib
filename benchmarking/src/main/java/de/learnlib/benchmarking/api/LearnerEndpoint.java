@@ -49,15 +49,14 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
      * @param data
      *         the parameters of the experiment
      *
-     * @return an experiment descriptor for subsequent interactions.
+     * @return an experiment descriptor for subsequent interactions
      *
      * @throws IOException
      *         if reading the specified model fails
      */
     //<TAG>
     @Post("experiment")
-    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS,
-                     description = ModelNotLoadableException.CONDITION)
+    @OpenAPIResponse(responseCode = ModelNotLoadableException.STATUS, description = ModelNotLoadableException.CONDITION)
     EXPOUT createExperiment(LearnerExperimentInput data) throws IOException;
 
     /**
@@ -81,18 +80,19 @@ public interface LearnerEndpoint<MQOUT, CEOUT, SPEC, EXPOUT extends ExperimentOu
 
     /**
      * Submit a (tentative) hypothesis model to let the experiment runner search for counterexamples. This call blocks
-     * until the equivalence oracle specified by the experiment's configuration has reached a conclusion.
+     * until the equivalence oracles specified by the experiment's configuration have reached a conclusion.
      *
      * @param id
      *         the experiment id
      * @param hypothesis
      *         the hypothesis
      *
-     * @return a counterexample to the provided hypothesis or {@code null} if no such counterexample can be found
+     * @return a counterexample to the provided hypothesis or {@code null} (204) if no such counterexample can be found
      */
     //<TAG>
     @Post("/counterexample/{id}")
     @Produces(statusCode = HttpURLConnection.HTTP_OK)
+    @OpenAPIResponse(responseCode = HttpURLConnection.HTTP_NO_CONTENT, description = "if no counterexample was found")
     @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
                      description = ExperimentNotFoundException.CONDITION)
     @OpenAPIResponse(responseCode = KindOrTypeMismatchException.STATUS,

@@ -20,6 +20,7 @@ import java.util.Collections;
 
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.RegularInputs;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A description of a new (regular) experiment.
@@ -30,7 +31,7 @@ import net.automatalib.serialization.json.model.input.RegularInputs;
  *         the alphabet definition of the loaded model
  */
 @Json
-public record RegularExperimentOutput(long id, RegularInputs alphabet) implements ExperimentOutput {
+public record RegularExperimentOutput(@NonNull long id, @NonNull RegularInputs alphabet) implements ExperimentOutput {
 
     @Override
     public Collection<String> symbols() {

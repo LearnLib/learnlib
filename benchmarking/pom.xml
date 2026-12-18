@@ -176,14 +176,6 @@ limitations under the License.
             <artifactId>checker-qual</artifactId>
         </dependency>
 
-        <!-- TODO: workaround for json schema -->
-        <dependency>
-            <groupId>org.jspecify</groupId>
-            <artifactId>jspecify</artifactId>
-            <version>1.0.1</version>
-            <scope>provided</scope>
-        </dependency>
-
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -240,34 +232,8 @@ limitations under the License.
     </dependencies>
 
     <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.codehaus.gmavenplus</groupId>
-                    <artifactId>gmavenplus-plugin</artifactId>
-                    <version>${gmavenplus-plugin.version}</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.apache.groovy</groupId>
-                            <artifactId>groovy</artifactId>
-                            <version>${groovy.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.apache.groovy</groupId>
-                            <artifactId>groovy-ant</artifactId>
-                            <version>${groovy.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.apache.maven</groupId>
-                            <artifactId>maven-core</artifactId>
-                            <version>${maven.version}</version>
-                        </dependency>
-                    </dependencies>
-                </plugin>
-            </plugins>
-        </pluginManagement>
         <plugins>
-            <plugin>
+            <plugin><!-- since avaje only includes methods defined directly on the interface, we need to copy the parent interfaces with replaced type variables -->
                 <groupId>org.codehaus.gmavenplus</groupId>
                 <artifactId>gmavenplus-plugin</artifactId>
                 <executions>
@@ -332,7 +298,6 @@ limitations under the License.
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>${build-helper-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>add-generated-sources</id>
@@ -450,7 +415,6 @@ limitations under the License.
             <plugin>
                 <groupId>org.panteleyev</groupId>
                 <artifactId>jpackage-maven-plugin</artifactId>
-                <version>1.9.0</version>
                 <executions>
                     <execution>
                         <id>jpackage-build</id>
@@ -514,7 +478,6 @@ limitations under the License.
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
-                        <version>1.9.0</version>
                         <executions>
                             <execution>
                                 <id>jpackage-build</id>
@@ -542,7 +505,6 @@ limitations under the License.
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
-                        <version>1.9.0</version>
                         <executions>
                             <execution>
                                 <id>jpackage-build</id>
@@ -553,7 +515,6 @@ limitations under the License.
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>${build-helper-plugin.version}</version>
                         <executions>
                             <execution>
                                 <id>reserve-network-port</id>
@@ -602,10 +563,8 @@ limitations under the License.
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.6.3</version>
                         <configuration>
                             <skip>${skipTests}</skip>
-                            <useMavenLogger>true</useMavenLogger>
                         </configuration>
                         <executions>
                             <execution>

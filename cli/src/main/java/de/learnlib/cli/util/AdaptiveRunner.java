@@ -19,8 +19,8 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import de.learnlib.cli.option.Options;
-import de.learnlib.factory.EQOFactory;
 import de.learnlib.factory.adapter.Constructor;
+import de.learnlib.factory.adapter.EQOConstructor;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.filter.statistic.oracle.CounterAdaptiveQueryOracle;
@@ -37,7 +37,7 @@ public class AdaptiveRunner<A extends Alphabet<I>, M extends SimpleTS<?, I> & Fi
     public AdaptiveRunner(Function<Options, A> alphabetCreator,
                           BiFunction<Options, ? super A, AdaptiveMembershipOracle<I, O>> mqoCreator,
                           Function<Learner, Constructor<A, M, I, Word<O>, AdaptiveMembershipOracle<I, O>>> learnerCreator,
-                          EQOFactory.EQOCreator<M, I, Word<O>, AdaptiveMembershipOracle<I, O>> eqoCreator,
+                          EQOConstructor<M, I, Word<O>, AdaptiveMembershipOracle<I, O>> eqoCreator,
                           Function<Format, InputModelSerializer<I, M>> serializerCreator) {
         super(alphabetCreator, mqoCreator, learnerCreator, eqoCreator, serializerCreator);
     }

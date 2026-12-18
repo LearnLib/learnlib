@@ -31,20 +31,19 @@ import lombok.Setter;
 
 @Entity
 @Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DBRunnerExperiment extends AbstractDBExperiment {
 
     @Enumerated(EnumType.STRING)
-    @Setter
     private Status status;
 
     @Lob
-    @Setter
     private String finalHypothesisAsJson;
 
-    public DBRunnerExperiment(Type type, String model, Format modelFormat, String alphabetAsJson, Status status) {
-        super(type, model, modelFormat, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
+    public DBRunnerExperiment(Type type, String model, Format format, String alphabetAsJson, Status status) {
+        super(type, model, format, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
         this.status = status;
     }
 

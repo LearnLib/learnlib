@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.api;
 
 import de.learnlib.benchmarking.dto.StatisticsOutput;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
+import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import io.avaje.http.api.Get;
 import io.avaje.http.api.OpenAPIResponse;
 import io.avaje.http.api.Path;
@@ -41,5 +42,7 @@ public interface StatisticsEndpoint {
     @Tag(name = "misc")
     @OpenAPIResponse(responseCode = ExperimentNotFoundException.STATUS,
                      description = ExperimentNotFoundException.CONDITION)
+    @OpenAPIResponse(responseCode = ExperimentNotYetFinishedException.STATUS,
+                     description = ExperimentNotYetFinishedException.CONDITION)
     StatisticsOutput getStatistics(long id);
 }

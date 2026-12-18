@@ -1,4 +1,4 @@
-FROM maven:3.9.16-eclipse-temurin-25-alpine AS builder
+FROM maven:3.10.2-eclipse-temurin-25-alpine AS builder
 
 RUN apk add git
 
@@ -13,7 +13,7 @@ RUN mvn -B package -DskipTests -Pbenchmarking
 
 ##########################
 
-FROM alpine:3.23.5
+FROM alpine:3.25.1
 
 EXPOSE 8080
 VOLUME ["/app/data", "/app/systems"]

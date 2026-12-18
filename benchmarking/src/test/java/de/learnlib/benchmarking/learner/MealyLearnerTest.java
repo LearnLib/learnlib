@@ -29,6 +29,7 @@ import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.util.service.ModelServiceMealy;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.oracle.EquivalenceOracle;
@@ -40,7 +41,6 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.MealySpecification;
 import net.automatalib.util.automaton.Automata;
 import net.automatalib.word.Word;
-import org.testng.annotations.Factory;
 
 public class MealyLearnerTest
         extends AbstractLearnerTest<MealyMachine<?, String, ?, String>, Word<String>, MealySpecification, Alphabet<String>, RegularExperimentOutput> {
@@ -57,9 +57,8 @@ public class MealyLearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validMealyLearners")
-    public MealyLearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, DATA.alphabet);
+    public MealyLearnerTest() {
+        super(MODEL, FORMAT, DATA.alphabet);
     }
 
     @Override
@@ -77,6 +76,16 @@ public class MealyLearnerTest
     protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
         var endpoint = ServerLifecycleListener.provide(TesterEndpointMealy.class);
         return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidMealyLearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidMealyOracle(oracle);
     }
 
     @Override

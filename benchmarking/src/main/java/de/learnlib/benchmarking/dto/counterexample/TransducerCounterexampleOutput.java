@@ -13,11 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.dto;
+package de.learnlib.benchmarking.dto.counterexample;
 
 import java.util.List;
 
 import io.avaje.jsonb.Json;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A counterexample description for a system with transducer semantics.
@@ -28,4 +29,5 @@ import io.avaje.jsonb.Json;
  *         the system's output to the counterexample
  */
 @Json
-public record TransducerCounterexampleOutput(List<String> input, List<String> output) implements CounterexampleOutput<List<String>> {}
+public record TransducerCounterexampleOutput(@NonNull List<String> input, @NonNull List<String> output)
+        implements CounterexampleOutput<List<String>> {}

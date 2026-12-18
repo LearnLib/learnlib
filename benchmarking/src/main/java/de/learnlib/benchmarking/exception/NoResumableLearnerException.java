@@ -13,19 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package de.learnlib.benchmarking.dto;
+package de.learnlib.benchmarking.exception;
 
-import java.util.List;
+import de.learnlib.factory.option.Learner;
 
-/**
- * A utility interface for unifying various counterexample responses.
- *
- * @param <D>
- *         (output) domain type
- */
-public interface CounterexampleOutput<D> {
+public class NoResumableLearnerException extends RuntimeException {
 
-    List<String> input();
+    public static final int STATUS = KindOrTypeMismatchException.STATUS;
+    public static final String CONDITION = "if the learner is not resumable";
+    public static final String MSG = " is not a resumable learner";
 
-    D output();
+    public NoResumableLearnerException(Learner learner) {
+        super(learner + MSG);
+    }
 }

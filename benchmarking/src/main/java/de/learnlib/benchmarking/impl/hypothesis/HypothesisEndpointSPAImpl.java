@@ -34,8 +34,8 @@ public class HypothesisEndpointSPAImpl extends HypothesisEndpointImpl implements
 
     private final ModelServiceSPA modelService;
 
-    public HypothesisEndpointSPAImpl(Provider<EntityManager> em, ModelServiceSPA modelService) {
-        super(em, Type.SPA);
+    public HypothesisEndpointSPAImpl(Provider<EntityManager> emp, ModelServiceSPA modelService) {
+        super(emp, Type.SPA);
         this.modelService = modelService;
     }
 

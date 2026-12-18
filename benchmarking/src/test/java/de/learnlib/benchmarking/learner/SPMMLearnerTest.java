@@ -49,7 +49,6 @@ import net.automatalib.util.automaton.procedural.SPMMs;
 import net.automatalib.word.Word;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
-import org.testng.annotations.Factory;
 
 public class SPMMLearnerTest
         extends AbstractLearnerTest<SPMM<?, String, ?, String>, Word<String>, SPMMSpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
@@ -66,9 +65,8 @@ public class SPMMLearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validSPMMLearners")
-    public SPMMLearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
+    public SPMMLearnerTest() {
+        super(MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
     }
 
     @BeforeClass
@@ -96,6 +94,16 @@ public class SPMMLearnerTest
                 endpoint.createExperiment(new RunnerExperimentInput(Type.SPMM, MODEL, FORMAT, Learner.TTT, config));
         return new ProceduralExperimentOutput(experiment,
                                               new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidSPMMLearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPMMOracle(oracle);
     }
 
     @Override

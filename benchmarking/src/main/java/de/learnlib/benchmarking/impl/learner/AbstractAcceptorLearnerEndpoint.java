@@ -15,8 +15,8 @@
  */
 package de.learnlib.benchmarking.impl.learner;
 
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
 import de.learnlib.factory.option.Type;
@@ -30,12 +30,12 @@ import net.automatalib.ts.simple.SimpleTS;
 public abstract class AbstractAcceptorLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, Boolean>, IN, EXPOUT extends ExperimentOutput>
         extends AbstractLearnerEndpoint<M, Boolean, IN, Boolean, AcceptorCounterexampleOutput, EXPOUT> {
 
-    public AbstractAcceptorLearnerEndpoint(Provider<EntityManager> entityManager,
+    public AbstractAcceptorLearnerEndpoint(Provider<EntityManager> emp,
                                            AbstractModelService<M, Boolean, ?, ?, ?> modelService,
                                            JsonType<EQOConfig> eqoSerializer,
                                            JsonType<IN> alphabetSerializer,
                                            Type type) {
-        super(entityManager, modelService, eqoSerializer, alphabetSerializer, type);
+        super(emp, modelService, eqoSerializer, alphabetSerializer, type);
     }
 
     @Override

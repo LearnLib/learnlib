@@ -42,8 +42,8 @@ public class DBTesterExperiment extends AbstractDBExperiment {
     @Enumerated(EnumType.STRING)
     private Learner learner;
 
-    public DBTesterExperiment(Type type, String model, Format modelFormat, String alphabetAsJson, Learner learner) {
-        super(type, model, modelFormat, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
+    public DBTesterExperiment(Type type, String model, Format format, String alphabetAsJson, Learner learner) {
+        super(type, model, format, ZonedDateTime.now(), alphabetAsJson, new DBStatistics());
         this.learner = learner;
     }
 

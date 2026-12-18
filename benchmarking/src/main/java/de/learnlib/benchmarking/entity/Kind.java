@@ -16,7 +16,7 @@
 package de.learnlib.benchmarking.entity;
 
 /**
- * The kind of an experiment.
+ * The kind of experiment.
  */
 public enum Kind {
     /**

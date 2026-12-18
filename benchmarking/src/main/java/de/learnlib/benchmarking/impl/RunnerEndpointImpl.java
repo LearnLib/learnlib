@@ -35,11 +35,11 @@ import jakarta.persistence.EntityManager;
 @Controller
 public class RunnerEndpointImpl implements RunnerEndpoint {
 
-    private final Provider<EntityManager> entityManager;
+    private final Provider<EntityManager> emp;
     private final RunnerManager runnerManager;
 
-    public RunnerEndpointImpl(Provider<EntityManager> em, RunnerManager runnerManager) {
-        this.entityManager = em;
+    public RunnerEndpointImpl(Provider<EntityManager> emp, RunnerManager runnerManager) {
+        this.emp = emp;
         this.runnerManager = runnerManager;
     }
 
@@ -55,19 +55,12 @@ public class RunnerEndpointImpl implements RunnerEndpoint {
                                                                      runnerManager.inputsAsJson(type, model, format),
                                                                      Status.RUNNING);
         @SuppressWarnings("PMD.CloseResource") // this call doesn't open a new resource
-        final EntityManager em = entityManager.get();
+        final EntityManager em = emp.get();
         em.persist(experiment);
         em.flush(); // flush to make data visible in runner
 
-        runnerManager.submitRunnerAsync(experiment,
-                                        em.getEntityManagerFactory(),
-                                        data.learner(),
-                                        type,
-                                        data.config());
+        runnerManager.submitRunnerAsync(experiment, em.getEntityManagerFactory(), data.learner(), type, data.config());
 
         return experiment.getId();
     }
 }
-
-
-

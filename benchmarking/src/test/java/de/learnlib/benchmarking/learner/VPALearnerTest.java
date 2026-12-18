@@ -46,7 +46,6 @@ import net.automatalib.serialization.json.model.OneSEVPASpecification;
 import net.automatalib.serialization.json.model.input.VPAInputs;
 import net.automatalib.util.automaton.vpa.OneSEVPAs;
 import net.automatalib.word.Word;
-import org.testng.annotations.Factory;
 
 public class VPALearnerTest
         extends AbstractLearnerTest<OneSEVPA<?, String>, Boolean, OneSEVPASpecification, VPAlphabet<String>, VisiblyExperimentOutput> {
@@ -63,9 +62,8 @@ public class VPALearnerTest
         }
     }
 
-    @Factory(dataProviderClass = Util.class, dataProvider = "validVPALearners")
-    public VPALearnerTest(Learner learner) {
-        super(learner, MODEL, FORMAT, (VPAlphabet<String>) DATA.alphabet);
+    public VPALearnerTest() {
+        super(MODEL, FORMAT, (VPAlphabet<String>) DATA.alphabet);
     }
 
     @Override
@@ -91,6 +89,16 @@ public class VPALearnerTest
         var experiment =
                 endpoint.createExperiment(new RunnerExperimentInput(Type.VPA, MODEL, FORMAT, Learner.TTT, config));
         return new VisiblyExperimentOutput(experiment, new VPAInputs((VPAlphabet<String>) DATA.alphabet));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidVPALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidVPAOracle(oracle);
     }
 
     @Override

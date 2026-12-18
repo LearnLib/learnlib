@@ -28,19 +28,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.SPMMSpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
 
-    @Factory(dataProvider = "configs")
-    public SPMMRunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, SPMMLearnerTest.MODEL, SPMMLearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidSPMMLearner, Util::isValidSPMMOracle);
+    public SPMMRunnerTest() {
+        super(SPMMLearnerTest.MODEL, SPMMLearnerTest.FORMAT);
     }
 
     @Override
@@ -51,6 +43,16 @@ public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
     @Override
     protected HypothesisEndpoint<SPMMSpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointSPMM.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidSPMMLearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPMMOracle(oracle);
     }
 
     @Override

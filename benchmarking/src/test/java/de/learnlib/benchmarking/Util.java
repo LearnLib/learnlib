@@ -15,13 +15,12 @@
  */
 package de.learnlib.benchmarking;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.function.Consumer;
 
 import de.learnlib.factory.EQOFactory;
-import de.learnlib.factory.EQOFactory.EQOCreator;
 import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.adapter.EQOConstructor;
 import de.learnlib.factory.option.EQOParams;
 import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
@@ -34,7 +33,6 @@ import net.automatalib.automaton.procedural.SPMM;
 import net.automatalib.automaton.transducer.MealyMachine;
 import net.automatalib.automaton.vpa.OneSEVPA;
 import net.automatalib.word.Word;
-import org.testng.annotations.DataProvider;
 
 public final class Util {
 
@@ -42,41 +40,6 @@ public final class Util {
 
     private Util() {
         // prevent instantiation
-    }
-
-    @DataProvider(name = "validDFALearners")
-    public static Object[] validDFALearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidDFALearner).toArray();
-    }
-
-    @DataProvider(name = "validNFALearners")
-    public static Object[] validNFALearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidNFALearner).toArray();
-    }
-
-    @DataProvider(name = "validMealyLearners")
-    public static Object[] validMealyLearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidMealyLearner).toArray();
-    }
-
-    @DataProvider(name = "validSBALearners")
-    public static Object[] validSBALearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidSBALearner).toArray();
-    }
-
-    @DataProvider(name = "validSPALearners")
-    public static Object[] validSPALearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidSPALearner).toArray();
-    }
-
-    @DataProvider(name = "validSPMMLearners")
-    public static Object[] validSPMMLearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidSPMMLearner).toArray();
-    }
-
-    @DataProvider(name = "validVPALearners")
-    public static Object[] validVPALearners() {
-        return Arrays.stream(Learner.values()).filter(Util::isValidVPALearner).toArray();
     }
 
     public static boolean isValidDFALearner(Learner learner) {
@@ -118,51 +81,51 @@ public final class Util {
     }
 
     public static boolean isValidDFAOracle(EQOracle oracle) {
-        final EQOCreator<DFA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
+        final EQOConstructor<DFA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
                 EQOFactory::getRegularAcceptorOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidNFAOracle(EQOracle oracle) {
-        final EQOCreator<NFA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
+        final EQOConstructor<NFA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
                 EQOFactory::getNFAOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidMealyOracle(EQOracle oracle) {
-        final EQOCreator<MealyMachine<?, String, ?, String>, String, Word<String>, MembershipOracle<String, Word<String>>>
+        final EQOConstructor<MealyMachine<?, String, ?, String>, String, Word<String>, MembershipOracle<String, Word<String>>>
                 factory = EQOFactory::getRegularOutputOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidSBAOracle(EQOracle oracle) {
-        final EQOCreator<SBA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
+        final EQOConstructor<SBA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
                 EQOFactory::getSBAOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidSPAOracle(EQOracle oracle) {
-        final EQOCreator<SPA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
+        final EQOConstructor<SPA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
                 EQOFactory::getSPAOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidSPMMOracle(EQOracle oracle) {
-        final EQOCreator<SPMM<?, String, ?, String>, String, Word<String>, MembershipOracle<String, Word<String>>>
+        final EQOConstructor<SPMM<?, String, ?, String>, String, Word<String>, MembershipOracle<String, Word<String>>>
                 factory = EQOFactory::getSPMMOracles;
         return isValidOracle(oracle, factory);
     }
 
     public static boolean isValidVPAOracle(EQOracle oracle) {
-        final EQOCreator<OneSEVPA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
+        final EQOConstructor<OneSEVPA<?, String>, String, Boolean, MembershipOracle<String, Boolean>> factory =
                 EQOFactory::getVPAOracles;
         return isValidOracle(oracle, factory);
     }
 
-    private static boolean isValidOracle(EQOracle oracle, EQOCreator<?, ?, ?, ?> factory) {
+    private static boolean isValidOracle(EQOracle oracle, EQOConstructor<?, ?, ?, ?> factory) {
         // let the factory decide
         try {
-            factory.create(Collections.singletonList(oracle), DUMMY_PARAMS, null, null);
+            factory.constructEquivalenceOracle(Collections.singletonList(oracle), DUMMY_PARAMS, null, null);
         } catch (IllegalArgumentException e) {
             return false;
         }

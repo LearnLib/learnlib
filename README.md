@@ -39,6 +39,14 @@ Also, more nuanced setups such as Black-Box-Checking (via [LTSmin][ltsmin] or [M
 While we strive to deliver code at a high quality, a healthy community is central to future growth.
 Contributions -- whether it is in the form of new features, improved documentation or bugfixes -- are welcome.
 
+
+## Documentation
+
+* **Maven Project Site:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
+* **API Documentation:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/apidocs/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
+* **learnlib-benchmarking** [README](./benchmarking/README.md)
+
+
 ## Build Instructions
 
 For simply using LearnLib you may use the Maven artifacts which are available in the [Maven Central repository][maven-central].
@@ -79,12 +87,6 @@ For developing the code base of LearnLib it is suggested to use one of the major
   2. Select `File` -> `Import...` and select "Existing Maven Projects".
   3. Select the folder containing the development checkout as the root directory and click `Finish`.
   4. In order to have both development versions of AutomataLib and LearnLib available at once, continue to import AutomataLib as documented in the project's README.
-
-
-## Documentation
-
-* **Maven Project Site:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
-* **API Documentation:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/apidocs/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
 
 
 ## Questions?

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+* Added `learnlib-benchmarking`, a docker-based microservice for benchmarking custom learning and testing algorithms and comparing them with algorithms available in LearnLib.
 * Added the `CLIEQOracle` and `StdInEQOracle` equivalence oracles which allow delegating the search for counterexamples to external binaries. These have also been included as options in the `learnlib-cli` artifact.
 
 ### Removed

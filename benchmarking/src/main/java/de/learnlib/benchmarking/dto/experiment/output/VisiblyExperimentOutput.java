@@ -19,6 +19,7 @@ import java.util.Collection;
 
 import io.avaje.jsonb.Json;
 import net.automatalib.serialization.json.model.input.VPAInputs;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A description of a new (visibly pushdown) experiment.
@@ -29,7 +30,7 @@ import net.automatalib.serialization.json.model.input.VPAInputs;
  *         the alphabet definition of the loaded model
  */
 @Json
-public record VisiblyExperimentOutput(long id, VPAInputs alphabet) implements ExperimentOutput {
+public record VisiblyExperimentOutput(@NonNull long id, @NonNull VPAInputs alphabet) implements ExperimentOutput {
 
     @Override
     public Collection<String> symbols() {

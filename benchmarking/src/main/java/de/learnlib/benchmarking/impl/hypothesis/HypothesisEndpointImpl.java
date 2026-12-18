@@ -24,16 +24,16 @@ import jakarta.persistence.EntityManager;
 
 public class HypothesisEndpointImpl {
 
-    private final Provider<EntityManager> entityManager;
+    private final Provider<EntityManager> emp;
     private final Type type;
 
-    protected HypothesisEndpointImpl(Provider<EntityManager> em, Type type) {
-        this.entityManager = em;
+    protected HypothesisEndpointImpl(Provider<EntityManager> emp, Type type) {
+        this.emp = emp;
         this.type = type;
     }
 
     protected AbstractDBExperiment getExperiment(long id) {
-        final AbstractDBExperiment experiment = this.entityManager.get().find(AbstractDBExperiment.class, id);
+        final AbstractDBExperiment experiment = this.emp.get().find(AbstractDBExperiment.class, id);
 
         if (experiment == null) {
             throw new ExperimentNotFoundException();

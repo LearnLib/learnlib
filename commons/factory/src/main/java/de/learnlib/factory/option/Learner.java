@@ -15,17 +15,19 @@
  */
 package de.learnlib.factory.option;
 
+import de.learnlib.algorithm.LearningAlgorithm;
 import io.avaje.jsonb.Json.Ignore;
 
+/**
+ * Supported {@link LearningAlgorithm} implementations.
+ */
 public enum Learner {
 
-    @Ignore
-    ADT,
+    @Ignore ADT,
     DHC,
     KEARNS_VAZIRANI,
     L_LAMBDA,
-    @Ignore
-    L_SHARP,
+    @Ignore L_SHARP,
     L_STAR,
     NL_STAR,
     MALER_PNUELI,

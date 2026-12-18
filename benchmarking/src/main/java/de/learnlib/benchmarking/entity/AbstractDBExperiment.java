@@ -44,7 +44,7 @@ public abstract class AbstractDBExperiment extends DBIdentified {
     private String model;
 
     @Enumerated(EnumType.STRING)
-    private Format modelFormat;
+    private Format format;
 
     private ZonedDateTime timestamp;
 

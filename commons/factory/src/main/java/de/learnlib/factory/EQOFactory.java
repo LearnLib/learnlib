@@ -57,15 +57,16 @@ import net.automatalib.serialization.InputModelSerializer;
 import net.automatalib.util.automaton.fsa.NFAs;
 import net.automatalib.word.Word;
 
+/**
+ * Methods for constricting {@link EquivalenceOracle}s.
+ */
 public final class EQOFactory {
-
-    public static final double RANDOM_CALL_PROB = 0.5;
 
     private EQOFactory() {
         // prevent instantiation
     }
 
-    public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, D>, D, T extends CLIEQOracle.OutputTransformer<String, D> & StdInEQOracle.OutputTransformer<String, D>> EQOracleChain<M, String, D> getRegularOracles(
+    static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, D>, D, T extends CLIEQOracle.OutputTransformer<String, D> & StdInEQOracle.OutputTransformer<String, D>> EQOracleChain<M, String, D> getRegularOracles(
             Collection<EQOracle> eqos,
             EQOParams eqoParams,
             MembershipOracle<String, D> mqo,
@@ -126,6 +127,23 @@ public final class EQOFactory {
         return chain;
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link RegularAutomaton regular automata} that output
+     * {@link Boolean}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     * @param <M>
+     *         model type
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Boolean>> EQOracleChain<M, String, Boolean> getRegularAcceptorOracles(
             Collection<EQOracle> eqos,
             EQOParams eqoParams,
@@ -134,6 +152,23 @@ public final class EQOFactory {
         return getRegularOracles(eqos, eqoParams, mqo, serializer, AcceptorOutputTransformer::new);
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link RegularAutomaton regular automata} that output
+     * {@link Word}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     * @param <M>
+     *         model type
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Word<String>>> EQOracleChain<M, String, Word<String>> getRegularOutputOracles(
             Collection<EQOracle> eqos,
             EQOParams eqoParams,
@@ -142,6 +177,23 @@ public final class EQOFactory {
         return getRegularOracles(eqos, eqoParams, mqo, serializer, WordOutputTransformer::new);
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link RegularAutomaton regular automata} that output
+     * {@link Word}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     * @param <M>
+     *         model type
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static <M extends RegularAutomaton<?, String, ?, ?, ?> & SuffixOutput<String, Word<String>>> EQOracleChain<M, String, Word<String>> getAdaptiveOracles(
             Collection<EQOracle> eqos,
             EQOParams eqoParams,
@@ -154,6 +206,20 @@ public final class EQOFactory {
                                  WordOutputTransformer::new);
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link NFA}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static EQOracleChain<NFA<?, String>, String, Boolean> getNFAOracles(Collection<EQOracle> eqos,
                                                                                EQOParams eqoParams,
                                                                                MembershipOracle<String, Boolean> mqo,
@@ -171,6 +237,20 @@ public final class EQOFactory {
         return result;
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link SBA}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static EQOracleChain<SBA<?, String>, String, Boolean> getSBAOracles(Collection<EQOracle> eqos,
                                                                                EQOParams eqoParams,
                                                                                MembershipOracle<String, Boolean> mqo,
@@ -194,6 +274,20 @@ public final class EQOFactory {
         return chain;
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link SPA}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static EQOracleChain<SPA<?, String>, String, Boolean> getSPAOracles(Collection<EQOracle> eqos,
                                                                                EQOParams eqoParams,
                                                                                MembershipOracle<String, Boolean> mqo,
@@ -221,6 +315,20 @@ public final class EQOFactory {
         return chain;
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link SPMM}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static EQOracleChain<SPMM<?, String, ?, String>, String, Word<String>> getSPMMOracles(Collection<EQOracle> eqos,
                                                                                                  EQOParams eqoParams,
                                                                                                  MembershipOracle<String, Word<String>> mqo,
@@ -244,6 +352,20 @@ public final class EQOFactory {
         return chain;
     }
 
+    /**
+     * Constructs an equivalence oracle (chain) for {@link OneSEVPA}s.
+     *
+     * @param eqos
+     *         the list of oracles to include
+     * @param eqoParams
+     *         the parameters to use by the constructed oracles
+     * @param mqo
+     *         the membership oracle to evaluate test queries on
+     * @param serializer
+     *         the serializer to use for writing the current hypothesis (only needed for {@link EQOracle#CLI})
+     *
+     * @return the equivalence oracle (chain)
+     */
     public static EQOracleChain<OneSEVPA<?, String>, String, Boolean> getVPAOracles(Collection<EQOracle> eqos,
                                                                                     EQOParams eqoParams,
                                                                                     MembershipOracle<String, Boolean> mqo,
@@ -267,7 +389,7 @@ public final class EQOFactory {
                                                                                             MembershipOracle<I, D> oracle) {
         return new RandomWellMatchedWordsEQOracle<>(new Random(eqoParams.random.seed),
                                                     oracle,
-                                                    RANDOM_CALL_PROB,
+                                                    eqoParams.random.callProb,
                                                     eqoParams.random.maxTests,
                                                     eqoParams.random.minLength,
                                                     eqoParams.random.maxLength,
@@ -334,15 +456,6 @@ public final class EQOFactory {
 
     private static String buildErrorMsg(Type type, EQOracle eqo) {
         return String.format("Type '%s' does not support oracle '%s'", type, eqo);
-    }
-
-    @FunctionalInterface
-    public interface EQOCreator<M, I, D, OR> {
-
-        EquivalenceOracle<M, I, D> create(Collection<EQOracle> oracles,
-                                          EQOParams eqoParams,
-                                          OR oracle,
-                                          InputModelSerializer<I, M> serializer);
     }
 
     private abstract static class AbstractOutputTransformer<D>

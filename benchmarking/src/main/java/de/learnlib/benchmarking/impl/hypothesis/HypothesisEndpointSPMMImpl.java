@@ -34,8 +34,8 @@ public class HypothesisEndpointSPMMImpl extends HypothesisEndpointImpl implement
 
     private final ModelServiceSPMM modelService;
 
-    public HypothesisEndpointSPMMImpl(Provider<EntityManager> em, ModelServiceSPMM modelService) {
-        super(em, Type.SPMM);
+    public HypothesisEndpointSPMMImpl(Provider<EntityManager> emp, ModelServiceSPMM modelService) {
+        super(emp, Type.SPMM);
         this.modelService = modelService;
     }
 

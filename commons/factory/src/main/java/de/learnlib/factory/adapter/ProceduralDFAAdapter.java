@@ -29,6 +29,13 @@ import de.learnlib.oracle.MembershipOracle;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.SupportsGrowingAlphabet;
 
+/**
+ * Utility interface for unifying the concepts of {@link DFALearner}, {@link SupportsGrowingAlphabet}, and
+ * {@link AccessSequenceTransformer}.
+ *
+ * @param <I>
+ *         input symbol type
+ */
 public interface ProceduralDFAAdapter<I>
         extends DFALearner<I>, SupportsGrowingAlphabet<I>, AccessSequenceTransformer<I> {
 

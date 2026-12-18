@@ -25,8 +25,8 @@ import de.learnlib.benchmarking.entity.DBLearnerExperiment;
 import de.learnlib.benchmarking.entity.DBStatistics;
 import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
-import de.learnlib.benchmarking.util.SimCountOracle;
 import de.learnlib.benchmarking.util.service.AbstractModelService;
+import de.learnlib.benchmarking.util.statistic.SimCountOracle;
 import de.learnlib.factory.option.Type;
 import de.learnlib.oracle.EquivalenceOracle;
 import de.learnlib.query.DefaultQuery;
@@ -41,18 +41,18 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, D>, D, IN, MQOUT, EQOUT, EXPOUT extends ExperimentOutput> {
 
-    private final Provider<EntityManager> entityManager;
-    protected final AbstractModelService<M, D, ?, ?, ?> modelService;
+    private final Provider<EntityManager> emp;
+    private final AbstractModelService<M, D, ?, ?, ?> modelService;
     private final JsonType<EQOConfig> eqoSerializer;
     private final JsonType<IN> alphabetSerializer;
     private final Type type;
 
-    public AbstractLearnerEndpoint(Provider<EntityManager> entityManager,
+    public AbstractLearnerEndpoint(Provider<EntityManager> emp,
                                    AbstractModelService<M, D, ?, ?, ?> modelService,
                                    JsonType<EQOConfig> eqoSerializer,
                                    JsonType<IN> alphabetSerializer,
                                    Type type) {
-        this.entityManager = entityManager;
+        this.emp = emp;
         this.modelService = modelService;
         this.eqoSerializer = eqoSerializer;
         this.alphabetSerializer = alphabetSerializer;
@@ -66,13 +66,17 @@ public abstract class AbstractLearnerEndpoint<M extends SimpleTS<?, String> & Su
     protected abstract EXPOUT toExperimentOutput(long id, IN alphabet);
 
     protected EXPOUT createExperiment(LearnerExperimentInput data, IN alphabet) {
+
+        // check whether we can later construct EQOs from the given config
+        modelService.getEQO(data.config(), _ -> {});
+
         final DBLearnerExperiment experiment = new DBLearnerExperiment(type,
                                                                        data.model(),
                                                                        data.format(),
                                                                        alphabetSerializer.toJson(alphabet),
                                                                        eqoSerializer.toJson(data.config()));
 
-        entityManager.get().persist(experiment);
+        emp.get().persist(experiment);
 
         return toExperimentOutput(experiment.getId(), alphabet);
     }

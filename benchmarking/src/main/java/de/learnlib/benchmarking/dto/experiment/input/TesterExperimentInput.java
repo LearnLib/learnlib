@@ -18,7 +18,7 @@ package de.learnlib.benchmarking.dto.experiment.input;
 import de.learnlib.factory.option.Format;
 import de.learnlib.factory.option.Learner;
 import io.avaje.jsonb.Json;
-import io.avaje.jsonb.Json.Import;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Input parameters of a new tester experiment.
@@ -31,5 +31,4 @@ import io.avaje.jsonb.Json.Import;
  *         the learner to use during learning
  */
 @Json
-@Import(Learner.class)
-public record TesterExperimentInput(String model, Format format, Learner learner) {}
+public record TesterExperimentInput(@NonNull String model, @NonNull Format format, @NonNull Learner learner) {}

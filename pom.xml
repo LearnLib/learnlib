@@ -249,6 +249,7 @@ limitations under the License.
         <dependency-plugin.version>3.11.0</dependency-plugin.version>
         <deploy-plugin.version>3.1.4</deploy-plugin.version>
         <enforcer-plugin.version>3.6.3</enforcer-plugin.version>
+        <exec-plugin.version>3.6.3</exec-plugin.version>
         <failsafe-plugin.version>${surefire-plugin.version}</failsafe-plugin.version>
         <gmavenplus-plugin.version>4.3.1</gmavenplus-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
@@ -259,6 +260,7 @@ limitations under the License.
         <jar-plugin.version>3.5.0</jar-plugin.version>
         <javadoc-plugin.version>3.12.0</javadoc-plugin.version>
         <jlink-plugin.version>3.3.0</jlink-plugin.version>
+        <jpackage-plugin.version>1.9.0</jpackage-plugin.version>
         <license-plugin.version>2.10.1</license-plugin.version>
         <lifecycle-mapping.version>1.0.0</lifecycle-mapping.version>
         <os-plugin.version>1.7.1</os-plugin.version>
@@ -275,7 +277,7 @@ limitations under the License.
         <!-- dependency versions -->
         <automatalib.version>14.0.0-SNAPSHOT</automatalib.version>
         <avaje-applog.version>1.2</avaje-applog.version>
-        <avaje-http.version>3.13</avaje-http.version>
+        <avaje-http.version>3.14-RC2</avaje-http.version>
         <avaje-inject.version>12.8</avaje-inject.version>
         <avaje-jex.version>3.7</avaje-jex.version>
         <avaje-jsonb.version>3.17</avaje-jsonb.version>
@@ -998,7 +1000,7 @@ limitations under the License.
                         <preparationProfiles>integration-tests,code-analysis</preparationProfiles>
                         <goals>deploy site site:stage scm-publish:publish-scm</goals>
                         <!-- explicitly disable preparationProfiles until https://issues.apache.org/jira/browse/MRELEASE-1124 is fixed-->
-                        <releaseProfiles>release,bundles,!examples,!benchmarking,!cli,!integration-tests,!code-analysis</releaseProfiles>
+                        <releaseProfiles>release,bundles,!examples,!benchmarking-module,!cli,!integration-tests,!code-analysis</releaseProfiles>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -1045,6 +1047,14 @@ limitations under the License.
                     </dependencies>
                 </plugin>
                 <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${exec-plugin.version}</version>
+                    <configuration>
+                        <useMavenLogger>true</useMavenLogger>
+                    </configuration>
+                </plugin>
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-antrun-plugin</artifactId>
                     <version>${antrun-plugin.version}</version>
@@ -1078,6 +1088,11 @@ limitations under the License.
                     </configuration>
                 </plugin>
                 <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>${build-helper-plugin.version}</version>
+                </plugin>
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>${compiler-plugin.version}</version>
@@ -1107,6 +1122,11 @@ limitations under the License.
                     <version>${jlink-plugin.version}</version>
                 </plugin>
                 <plugin>
+                    <groupId>org.panteleyev</groupId>
+                    <artifactId>jpackage-maven-plugin</artifactId>
+                    <version>${jpackage-plugin.version}</version>
+                </plugin>
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>${install-plugin.version}</version>
@@ -1115,6 +1135,28 @@ limitations under the License.
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-invoker-plugin</artifactId>
                     <version>${invoker-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.gmavenplus</groupId>
+                    <artifactId>gmavenplus-plugin</artifactId>
+                    <version>${gmavenplus-plugin.version}</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.groovy</groupId>
+                            <artifactId>groovy</artifactId>
+                            <version>${groovy.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.groovy</groupId>
+                            <artifactId>groovy-ant</artifactId>
+                            <version>${groovy.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.maven</groupId>
+                            <artifactId>maven-core</artifactId>
+                            <version>${maven.version}</version>
+                        </dependency>
+                    </dependencies>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
@@ -1470,16 +1512,15 @@ limitations under the License.
             </build>
         </profile>
         <profile>
-            <!-- define module in a profile so that we can disable it during a release -->
-            <id>examples</id>
+            <!-- we want -Pbenchmarking to behave similar to -Pcli, i.e., trigger the jlink build -->
+            <!-- however, we can't overload the profile name because this module won't build on Java < 25 -->
+            <id>benchmarking-module</id>
             <activation>
-                <!-- see https://stackoverflow.com/a/7481347 -->
-                <property>
-                    <name>!learnlib.release</name>
-                </property>
+                <!-- earlier versions of Java's web server are terribly slow -->
+                <jdk>[25,)</jdk>
             </activation>
             <modules>
-                <module>examples</module>
+                <module>benchmarking</module>
             </modules>
         </profile>
         <profile>
@@ -1497,13 +1538,15 @@ limitations under the License.
         </profile>
         <profile>
             <!-- define module in a profile so that we can disable it during a release -->
-            <id>benchmarking</id>
+            <id>examples</id>
             <activation>
-                <!-- earlier versions of Java's web server are terribly slow -->
-                <jdk>[25,)</jdk>
+                <!-- see https://stackoverflow.com/a/7481347 -->
+                <property>
+                    <name>!learnlib.release</name>
+                </property>
             </activation>
             <modules>
-                <module>benchmarking</module>
+                <module>examples</module>
             </modules>
         </profile>
     </profiles>

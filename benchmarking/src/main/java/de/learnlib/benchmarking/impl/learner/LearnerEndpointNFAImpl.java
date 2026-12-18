@@ -19,8 +19,8 @@ import java.io.IOException;
 import java.util.List;
 
 import de.learnlib.benchmarking.api.LearnerEndpointNFA;
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
 import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
 import de.learnlib.benchmarking.entity.DBLearnerExperiment;
@@ -41,16 +41,16 @@ public class LearnerEndpointNFAImpl
         extends AbstractAcceptorLearnerEndpoint<NFA<?, String>, RegularInputs, RegularExperimentOutput>
         implements LearnerEndpointNFA {
 
-    private final Provider<EntityManager> entityManager;
-    private final ModelServiceNFA modelServiceNFA;
+    private final Provider<EntityManager> emp;
+    private final ModelServiceNFA modelService;
 
-    public LearnerEndpointNFAImpl(Provider<EntityManager> em,
+    public LearnerEndpointNFAImpl(Provider<EntityManager> emp,
                                   JsonType<EQOConfig> eqoSerializer,
                                   JsonType<RegularInputs> alphabetSerializer,
-                                  ModelServiceNFA modelServiceNFA) {
-        super(em, modelServiceNFA, eqoSerializer, alphabetSerializer, Type.NFA);
-        this.entityManager = em;
-        this.modelServiceNFA = modelServiceNFA;
+                                  ModelServiceNFA modelService) {
+        super(emp, modelService, eqoSerializer, alphabetSerializer, Type.NFA);
+        this.emp = emp;
+        this.modelService = modelService;
     }
 
     @Override
@@ -61,19 +61,19 @@ public class LearnerEndpointNFAImpl
     @Override
     @Transactional
     public RegularExperimentOutput createExperiment(LearnerExperimentInput data) throws IOException {
-        final RegularInputs inputs = modelServiceNFA.getInputs(data.model(), data.format());
+        final RegularInputs inputs = modelService.getInputs(data.model(), data.format());
         return super.createExperiment(data, inputs);
     }
 
     @Override
     @Transactional
     public List<Boolean> answerQueries(long id, List<List<String>> queries) {
-        return super.answerQueries(entityManager.get().find(DBLearnerExperiment.class, id), queries);
+        return super.answerQueries(emp.get().find(DBLearnerExperiment.class, id), queries);
     }
 
     @Override
     @Transactional
     public @Nullable AcceptorCounterexampleOutput findCounterExample(long id, NFASpecification hypothesis) {
-        return super.findCounterExample(entityManager.get().find(DBLearnerExperiment.class, id), hypothesis.toNFA());
+        return super.findCounterExample(emp.get().find(DBLearnerExperiment.class, id), hypothesis.toNFA());
     }
 }

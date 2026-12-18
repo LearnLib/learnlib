@@ -19,6 +19,7 @@ import de.learnlib.benchmarking.exception.ExperimentNotFoundException;
 import de.learnlib.benchmarking.exception.ExperimentNotYetFinishedException;
 import de.learnlib.benchmarking.exception.KindOrTypeMismatchException;
 import de.learnlib.benchmarking.exception.ModelNotLoadableException;
+import de.learnlib.benchmarking.exception.NoResumableLearnerException;
 import de.learnlib.factory.UnsupportedCombinationException;
 import io.avaje.http.api.Controller;
 import io.avaje.http.api.ExceptionHandler;
@@ -34,18 +35,6 @@ import jakarta.inject.Singleton;
 public class ExceptionMapper {
 
     @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
-    public String exceptionCtx(KindOrTypeMismatchException ex) {
-        return ex.getMessage();
-    }
-
-    @ExceptionHandler
-    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
-    public String exceptionCtx(UnsupportedCombinationException ex) {
-        return ex.getMessage();
-    }
-
-    @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = ExperimentNotFoundException.STATUS)
     public String exceptionCtx(ExperimentNotFoundException ex) {
         return ex.getMessage();
@@ -56,10 +45,28 @@ public class ExceptionMapper {
     public String exceptionCtx(ExperimentNotYetFinishedException ex) {
         return ex.getMessage();
     }
+    @ExceptionHandler
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
+    public String exceptionCtx(KindOrTypeMismatchException ex) {
+        return ex.getMessage();
+    }
+
 
     @ExceptionHandler
     @Produces(value = MediaType.TEXT_PLAIN, statusCode = ModelNotLoadableException.STATUS)
     public String exceptionCtx(ModelNotLoadableException ex) {
+        return ex.getMessage();
+    }
+
+    @ExceptionHandler
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = NoResumableLearnerException.STATUS)
+    public String exceptionCtx(NoResumableLearnerException ex) {
+        return ex.getMessage();
+    }
+
+    @ExceptionHandler
+    @Produces(value = MediaType.TEXT_PLAIN, statusCode = KindOrTypeMismatchException.STATUS)
+    public String exceptionCtx(UnsupportedCombinationException ex) {
         return ex.getMessage();
     }
 }

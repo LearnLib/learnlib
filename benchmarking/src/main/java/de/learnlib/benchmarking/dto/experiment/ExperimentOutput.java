@@ -21,6 +21,7 @@ import de.learnlib.benchmarking.entity.AbstractDBExperiment;
 import de.learnlib.benchmarking.entity.Kind;
 import de.learnlib.factory.option.Type;
 import io.avaje.jsonb.Json;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A basic description of an experiment.
@@ -37,7 +38,8 @@ import io.avaje.jsonb.Json;
  *         the creation date of the experiment
  */
 @Json
-public record ExperimentOutput(long id, Kind kind, Type type, String model, ZonedDateTime timestamp) {
+public record ExperimentOutput(@NonNull long id, @NonNull Kind kind, @NonNull Type type, @NonNull String model,
+                               @NonNull ZonedDateTime timestamp) {
 
     public ExperimentOutput(AbstractDBExperiment experiment) {
         this(experiment.getId(),

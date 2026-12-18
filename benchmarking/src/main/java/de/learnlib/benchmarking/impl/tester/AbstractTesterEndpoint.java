@@ -39,18 +39,18 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & SuffixOutput<String, D>, D, EQOUT, SPEC, IN, EXPOUT extends ExperimentOutput> {
 
-    private final Provider<EntityManager> entityManager;
+    private final Provider<EntityManager> emp;
     private final RunnerManager runnerManager;
     private final AbstractModelService<M, D, ?, ?, SPEC> modelCache;
     private final JsonType<IN> alphabetSerializer;
     private final Type type;
 
-    public AbstractTesterEndpoint(Provider<EntityManager> entityManager,
+    public AbstractTesterEndpoint(Provider<EntityManager> emp,
                                   RunnerManager runnerManager,
                                   AbstractModelService<M, D, ?, ?, SPEC> modelCache,
                                   JsonType<IN> alphabetSerializer,
                                   Type type) {
-        this.entityManager = entityManager;
+        this.emp = emp;
         this.runnerManager = runnerManager;
         this.modelCache = modelCache;
         this.alphabetSerializer = alphabetSerializer;
@@ -63,13 +63,10 @@ public abstract class AbstractTesterEndpoint<M extends SimpleTS<?, String> & Suf
 
     protected EXPOUT createExperiment(TesterExperimentInput data, IN inputs) {
         final String model = data.model();
-        final DBTesterExperiment experiment = new DBTesterExperiment(type,
-                                                                     model,
-                                                                     data.format(),
-                                                                     alphabetSerializer.toJson(inputs),
-                                                                     data.learner());
+        final DBTesterExperiment experiment =
+                new DBTesterExperiment(type, model, data.format(), alphabetSerializer.toJson(inputs), data.learner());
 
-        entityManager.get().persist(experiment);
+        emp.get().persist(experiment);
         runnerManager.startLearningProcessSync(experiment);
 
         return toExperimentOutput(experiment.getId(), inputs);

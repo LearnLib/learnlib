@@ -68,11 +68,11 @@ public final class Main {
                                                            .route("/openapi.json")
                                                            .resourceLoader(Main.class)
                                                            .build();
-        final StaticContent licenseResource = StaticContent.ofClassPath("/licenses/")
-                                                           .route("/licenses")
-                                                           .directoryIndex("index.html")
-                                                           .resourceLoader(Main.class)
-                                                           .build();
+        final StaticContent licensesResource = StaticContent.ofClassPath("/licenses/")
+                                                            .route("/licenses")
+                                                            .directoryIndex("index.html")
+                                                            .resourceLoader(Main.class)
+                                                            .build();
 
         final List<Routing.HttpService> services;
         try (BeanScope beanScope = BeanScope.builder().build()) {
@@ -82,7 +82,7 @@ public final class Main {
         return Jex.create()
                   .plugin(swaggerResources)
                   .plugin(openAPIResource)
-                  .plugin(licenseResource)
+                  .plugin(licensesResource)
                   .routing(services)
                   .config(cfg -> cfg.maxRequestSize(-1))
                   .filter(new TransactionFilter())

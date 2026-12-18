@@ -24,19 +24,11 @@ import de.learnlib.factory.option.EQOracle;
 import de.learnlib.factory.option.Learner;
 import de.learnlib.factory.option.Type;
 import net.automatalib.serialization.json.model.DFASpecification;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Factory;
 
 public class DFARunnerTest extends AbstractRunnerTest<DFASpecification> {
 
-    @Factory(dataProvider = "configs")
-    public DFARunnerTest(Learner learner, EQOracle oracle) {
-        super(learner, DFALearnerTest.MODEL, DFALearnerTest.FORMAT, oracle);
-    }
-
-    @DataProvider(name = "configs")
-    public static Object[][] configs() {
-        return buildConfig(Util::isValidDFALearner, Util::isValidDFAOracle);
+    public DFARunnerTest() {
+        super(DFALearnerTest.MODEL, DFALearnerTest.FORMAT);
     }
 
     @Override
@@ -47,6 +39,16 @@ public class DFARunnerTest extends AbstractRunnerTest<DFASpecification> {
     @Override
     protected HypothesisEndpoint<DFASpecification> getHypothesisEndpoint() {
         return ServerLifecycleListener.provide(HypothesisEndpointDFA.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidDFALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidDFAOracle(oracle);
     }
 
 }

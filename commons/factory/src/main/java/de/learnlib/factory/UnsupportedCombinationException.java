@@ -15,6 +15,10 @@
  */
 package de.learnlib.factory;
 
+/**
+ * An exception to be thrown when trying to construct incompatible components, e.g., a serializer for an unsupported
+ * format.
+ */
 public class UnsupportedCombinationException extends IllegalArgumentException {
 
     public UnsupportedCombinationException(String message) {

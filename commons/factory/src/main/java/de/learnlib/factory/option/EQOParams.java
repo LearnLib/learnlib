@@ -19,6 +19,17 @@ import java.io.File;
 import java.util.Collections;
 import java.util.List;
 
+import de.learnlib.oracle.MembershipOracle;
+import de.learnlib.oracle.equivalence.CLIEQOracle;
+import de.learnlib.oracle.equivalence.KWayStateCoverEQOracle;
+import de.learnlib.oracle.equivalence.KWayTransitionCoverEQOracle;
+import de.learnlib.oracle.equivalence.RandomWMethodEQOracle;
+import de.learnlib.oracle.equivalence.RandomWordsEQOracle;
+import de.learnlib.oracle.equivalence.RandomWpMethodEQOracle;
+import de.learnlib.oracle.equivalence.SampleSetEQOracle;
+import de.learnlib.oracle.equivalence.WMethodEQOracle;
+import de.learnlib.oracle.equivalence.WpMethodEQOracle;
+import de.learnlib.oracle.equivalence.vpa.RandomWellMatchedWordsEQOracle;
 import io.avaje.jsonb.Json.Ignore;
 import net.automatalib.util.automaton.conformance.KWayStateCoverTestsIterator.CombinationMethod;
 import net.automatalib.util.automaton.conformance.KWayTransitionCoverTestsIterator.GenerationMethod;
@@ -27,27 +38,65 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 
+/**
+ * Parameters for equivalence oracle configurations.
+ */
 public class EQOParams {
 
-    @Option(names = "--eqo-batch-size", paramLabel = "<int>", defaultValue = "1", descriptionKey = "param.eqo.batch.size")
+    /**
+     * The batch size to use when constructing batches for the {@link MembershipOracle}s.
+     */
+    @Option(names = "--eqo-batch-size",
+            paramLabel = "<int>",
+            defaultValue = "1",
+            descriptionKey = "param.eqo.batch.size")
     public int batchSize = 1;
+    /**
+     * Configuration for {@link CLIEQOracle}s.
+     */
     @Ignore
     @ArgGroup(validate = false)
     public CLIMethod cliMethod = new CLIMethod();
+    /**
+     * Configuration for {@link KWayStateCoverEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public KWayStateMethod kWayState = new KWayStateMethod();
+    /**
+     * Configuration for {@link KWayTransitionCoverEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public KWayTransitionMethod kWayTransition = new KWayTransitionMethod();
+    /**
+     * Configuration for {@link RandomWordsEQOracle}s and {@link RandomWellMatchedWordsEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public RandomMethod random = new RandomMethod();
+    /**
+     * Configuration for {@link RandomWMethodEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public RandomWMethod randomWMethod = new RandomWMethod();
+    /**
+     * Configuration for {@link RandomWpMethodEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public RandomWpMethod randomWpMethod = new RandomWpMethod();
+    /**
+     * Configuration for {@link SampleSetEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public Samples samples = new Samples();
+    /**
+     * Configuration for {@link WMethodEQOracle}s, {@link de.learnlib.oracle.equivalence.sba.WMethodEQOracle}s,
+     * {@link de.learnlib.oracle.equivalence.spa.WMethodEQOracle}s, and
+     * {@link de.learnlib.oracle.equivalence.spmm.WMethodEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public WMethod wMethod = new WMethod();
+    /**
+     * Configuration for {@link WpMethodEQOracle}s and {@link de.learnlib.oracle.equivalence.spa.WpMethodEQOracle}s.
+     */
     @ArgGroup(validate = false)
     public WpMethod wpMethod = new WpMethod();
 
@@ -154,6 +203,12 @@ public class EQOParams {
     }
 
     public static class RandomMethod {
+
+        @Option(names = "--eqo-random-callProb",
+                defaultValue = "0.5",
+                paramLabel = "<double>",
+                descriptionKey = "param.eqo.random.callProb")
+        public double callProb = 0.5;
 
         @Option(names = "--eqo-random-minLength",
                 defaultValue = "10",

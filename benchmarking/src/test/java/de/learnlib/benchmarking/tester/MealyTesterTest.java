@@ -17,26 +17,30 @@ package de.learnlib.benchmarking.tester;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.Util;
 import de.learnlib.benchmarking.api.HypothesisEndpoint;
 import de.learnlib.benchmarking.api.HypothesisEndpointMealy;
 import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.LearnerEndpointMealy;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
-import de.learnlib.benchmarking.dto.TransducerCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.TransducerCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.MealyLearnerTest;
-import de.learnlib.factory.option.Format;
+import de.learnlib.factory.option.Learner;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.MealySpecification;
 import org.testng.Assert;
 
 public class MealyTesterTest extends AbstractTesterTest<MealySpecification, TransducerCounterexampleOutput> {
+
+    public MealyTesterTest() {
+        super(MealyLearnerTest.MODEL, MealyLearnerTest.FORMAT, MealyLearnerTest.DATA.alphabet);
+    }
 
     @Override
     protected TesterEndpointMealy getTesterEndpointModel() {
@@ -59,18 +63,8 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     }
 
     @Override
-    protected String getModel() {
-        return MealyLearnerTest.MODEL;
-    }
-
-    @Override
-    protected Format getFormat() {
-        return MealyLearnerTest.FORMAT;
-    }
-
-    @Override
-    protected Collection<String> getInputs() {
-        return MealyLearnerTest.DATA.alphabet;
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidMealyLearner(learner);
     }
 
     @Override

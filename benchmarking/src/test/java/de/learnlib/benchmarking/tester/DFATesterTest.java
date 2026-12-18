@@ -17,26 +17,30 @@ package de.learnlib.benchmarking.tester;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.Util;
 import de.learnlib.benchmarking.api.HypothesisEndpoint;
 import de.learnlib.benchmarking.api.HypothesisEndpointDFA;
 import de.learnlib.benchmarking.api.LearnerEndpoint;
 import de.learnlib.benchmarking.api.LearnerEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
-import de.learnlib.benchmarking.dto.AcceptorCounterexampleOutput;
+import de.learnlib.benchmarking.dto.counterexample.AcceptorCounterexampleOutput;
 import de.learnlib.benchmarking.dto.experiment.output.ExperimentOutput;
 import de.learnlib.benchmarking.learner.DFALearnerTest;
-import de.learnlib.factory.option.Format;
+import de.learnlib.factory.option.Learner;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.dot.DOTParsers;
 import net.automatalib.serialization.json.model.DFASpecification;
 import org.testng.Assert;
 
 public class DFATesterTest extends AbstractTesterTest<DFASpecification, AcceptorCounterexampleOutput> {
+
+    public DFATesterTest() {
+        super(DFALearnerTest.MODEL, DFALearnerTest.FORMAT, DFALearnerTest.DATA.alphabet);
+    }
 
     @Override
     protected TesterEndpointDFA getTesterEndpointModel() {
@@ -59,18 +63,8 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     }
 
     @Override
-    protected String getModel() {
-        return DFALearnerTest.MODEL;
-    }
-
-    @Override
-    protected Format getFormat() {
-        return DFALearnerTest.FORMAT;
-    }
-
-    @Override
-    protected Collection<String> getInputs() {
-        return DFALearnerTest.DATA.alphabet;
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidDFALearner(learner);
     }
 
     @Override
