@@ -22,6 +22,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -74,12 +75,15 @@ public class EQOFactoryTest {
     private final String stdinAccPath;
     private final String cliOutputPath;
     private final String stdinOutputPath;
+    private final File sulPath;
 
-    public EQOFactoryTest() throws URISyntaxException {
+    public EQOFactoryTest() throws URISyntaxException, IOException {
         cliAccPath = resourceToPath("/eqo/cli_acc.py");
         stdinAccPath = resourceToPath("/eqo/stdin_acc.py");
         cliOutputPath = resourceToPath("/eqo/cli_output.py");
         stdinOutputPath = resourceToPath("/eqo/stdin_output.py");
+        sulPath = Files.createTempFile("learnlib-", null).toFile();
+        sulPath.deleteOnExit();
     }
 
     private static String resourceToPath(String resource) throws URISyntaxException {
@@ -293,7 +297,7 @@ public class EQOFactoryTest {
 
         eqoParams.batchSize = batchSize;
 
-        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.path = sulPath;
         eqoParams.cliMethod.additionalArguments = Arrays.asList("arg1", "arg2");
         eqoParams.cliMethod.stdin = false;
         eqoParams.cliMethod.outputDelimiter = "-";
@@ -490,7 +494,7 @@ public class EQOFactoryTest {
         eqoParams.wMethod.lookahead = r.nextInt(randomBound);
         eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.path = sulPath;
         eqoParams.cliMethod.stdin = true;
 
         // Mock constructors and spy on calls
@@ -570,7 +574,7 @@ public class EQOFactoryTest {
         eqoParams.wpMethod.lookahead = r.nextInt(randomBound);
         eqoParams.wpMethod.expectedSize = r.nextInt(randomBound);
 
-        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.path = sulPath;
         eqoParams.cliMethod.stdin = true;
 
         // Mock constructors and spy on calls
@@ -657,7 +661,7 @@ public class EQOFactoryTest {
         eqoParams.wMethod.lookahead = r.nextInt(randomBound);
         eqoParams.wMethod.expectedSize = r.nextInt(randomBound);
 
-        eqoParams.cliMethod.path = new File("/dev/null");
+        eqoParams.cliMethod.path = sulPath;
 
         // Mock constructors and spy on calls
         final TransducerNullOracle oracle = new TransducerNullOracle();
