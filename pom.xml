@@ -1014,6 +1014,9 @@ limitations under the License.
                     <version>${javadoc-plugin.version}</version>
                     <configuration>
                         <quiet>true</quiet>
+                        <!-- the module requires Java 25 -->
+                        <!-- since we don't deploy this module to Maven Central anyway, skip it -->
+                        <skippedModules>learnlib-benchmarking</skippedModules>
                         <links>
                             <!-- TODO -->
                             <!-- JDK 17+ seems to fail on missing (SNAPSHOT) docs. reactivate before release -->
