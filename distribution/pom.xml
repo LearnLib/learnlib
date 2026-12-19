@@ -620,6 +620,11 @@ limitations under the License.
                                     <version>${build-tools.version}</version>
                                 </additionalDependency>
                                 <additionalDependency>
+                                    <groupId>info.picocli</groupId>
+                                    <artifactId>picocli</artifactId>
+                                    <version>${picocli.version}</version>
+                                </additionalDependency>
+                                <additionalDependency>
                                     <groupId>org.kohsuke.metainf-services</groupId>
                                     <artifactId>metainf-services</artifactId>
                                     <version>${metainf-services.version}</version>
