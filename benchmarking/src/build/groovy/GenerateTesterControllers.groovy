@@ -30,6 +30,7 @@ def baseCode = baseFile.getText('UTF-8')
 
 specs.each { spec ->
     def generated = baseCode
+            .replaceFirst('(?s)/\\*\\*.*?\\*/\\s*', '') // remove class-level JavaDoc
             .replace('public interface TesterEndpoint<CEOUT, EXPOUT extends ExperimentOutput>',
                     """${spec.imports.collect { "import ${it};" }.join('\n')}
                        @io.avaje.http.api.Path("${spec.path}")
