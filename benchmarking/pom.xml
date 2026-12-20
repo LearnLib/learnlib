@@ -426,7 +426,7 @@ limitations under the License.
                         <configuration>
                             <type>APP_IMAGE</type>
                             <name>${project.artifactId}</name>
-                            <appVersion>${project.version}</appVersion>
+                            <appVersion>${jpackage.appVersion}</appVersion>
                             <runtimeImage>${project.build.directory}/maven-jlink/default</runtimeImage>
                             <module>de.learnlib.benchmarking/de.learnlib.benchmarking.Main</module>
                             <destination>${project.build.directory}/maven-jpackage</destination>
@@ -479,9 +479,6 @@ limitations under the License.
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
-                        <configuration>
-                            <appVersion>${jpackage.appVersion}</appVersion>
-                        </configuration>
                         <executions>
                             <execution>
                                 <id>jpackage-build</id>
