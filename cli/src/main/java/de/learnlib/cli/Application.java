@@ -17,6 +17,7 @@ package de.learnlib.cli;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
+import de.learnlib.cli.factory.RunnerFactory;
 import de.learnlib.cli.option.Options;
 import de.learnlib.cli.util.VersionProvider;
 import org.slf4j.LoggerFactory;
@@ -50,7 +51,7 @@ public class Application implements Runnable {
     @Override
     public void run() {
         setLogLevel(options);
-        options.type.runner(options).run(options);
+        RunnerFactory.getRunner(options.type, options).run(options);
     }
 
     private void setLogLevel(Options options) {

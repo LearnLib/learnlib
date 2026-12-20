@@ -1,0 +1,67 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.learnlib.benchmarking.runner;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.Util;
+import de.learnlib.benchmarking.api.HypothesisEndpoint;
+import de.learnlib.benchmarking.api.HypothesisEndpointSPMM;
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.learner.SPMMLearnerTest;
+import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.factory.option.Type;
+import net.automatalib.serialization.json.model.SPMMSpecification;
+
+public class SPMMRunnerTest extends AbstractRunnerTest<SPMMSpecification> {
+
+    public SPMMRunnerTest() {
+        super(SPMMLearnerTest.MODEL, SPMMLearnerTest.FORMAT);
+    }
+
+    @Override
+    protected Type getType() {
+        return Type.SPMM;
+    }
+
+    @Override
+    protected HypothesisEndpoint<SPMMSpecification> getHypothesisEndpoint() {
+        return ServerLifecycleListener.provide(HypothesisEndpointSPMM.class);
+    }
+
+    @Override
+    protected boolean isValidLeaner(Learner learner) {
+        return Util.isValidSPMMLearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPMMOracle(oracle);
+    }
+
+    @Override
+    protected EQOConfig buildConfig(EQOracle oracle) {
+        var config = super.buildConfig(oracle);
+        var params = config.params();
+        params.samples.samples = Collections.singletonList("F a F G c R R a R");
+        params.samples.split = " ";
+
+        return new EQOConfig(Arrays.asList(EQOracle.SAMPLE, config.oracles().getFirst()), params);
+    }
+}

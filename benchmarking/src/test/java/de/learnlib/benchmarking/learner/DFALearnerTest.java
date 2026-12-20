@@ -1,0 +1,134 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.learnlib.benchmarking.learner;
+
+import java.io.IOException;
+import java.util.Collection;
+
+import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.Util;
+import de.learnlib.benchmarking.api.LearnerEndpointDFA;
+import de.learnlib.benchmarking.api.LearnerEndpointMealy;
+import de.learnlib.benchmarking.api.TesterEndpointDFA;
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.input.TesterExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.output.RegularExperimentOutput;
+import de.learnlib.benchmarking.util.service.ModelServiceDFA;
+import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.oracle.EquivalenceOracle;
+import de.learnlib.oracle.MembershipOracle;
+import de.learnlib.util.Experiment;
+import net.automatalib.alphabet.Alphabet;
+import net.automatalib.automaton.fsa.DFA;
+import net.automatalib.serialization.InputModelData;
+import net.automatalib.serialization.json.model.DFASpecification;
+import net.automatalib.util.automaton.Automata;
+
+public class DFALearnerTest
+        extends AbstractLearnerTest<DFA<?, String>, Boolean, DFASpecification, Alphabet<String>, RegularExperimentOutput> {
+
+    public static final String MODEL = "dfa/AngluinDFA.dot";
+    public static final Format FORMAT = Format.DOT;
+    public static final InputModelData<String, ? extends DFA<?, String>> DATA;
+
+    static {
+        try {
+            DATA = ModelServiceDFA.readDFA(MODEL, FORMAT);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public DFALearnerTest() {
+        super(MODEL, FORMAT, DATA.alphabet);
+    }
+
+    @Override
+    protected LearnerEndpointDFA getLearnerEndpoint() {
+        return ServerLifecycleListener.provide(LearnerEndpointDFA.class);
+    }
+
+    @Override
+    protected RegularExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointMealy.class);
+        return endpoint.createExperiment(new LearnerExperimentInput(MealyLearnerTest.MODEL,
+                                                                    MealyLearnerTest.FORMAT,
+                                                                    config));
+    }
+
+    @Override
+    protected RegularExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
+        var endpoint = ServerLifecycleListener.provide(TesterEndpointDFA.class);
+        return endpoint.createExperiment(new TesterExperimentInput(MODEL, FORMAT, Learner.TTT));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidDFALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidDFAOracle(oracle);
+    }
+
+    @Override
+    protected DFASpecification getPayload(String model) {
+        return DFASpecification.fromDFA(DATA.model, DATA.alphabet);
+    }
+
+    @Override
+    protected CountingMQO<String, Boolean> buildMQO(RegularExperimentOutput experiment) {
+        return new AccMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<DFA<?, String>, String, Boolean> buildEQO(RegularExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
+    protected Experiment<DFA<?, String>, String, ?> buildExperiment(RegularExperimentOutput experiment,
+                                                                    Learner learner,
+                                                                    MembershipOracle<String, Boolean> mqo,
+                                                                    EquivalenceOracle<DFA<?, String>, String, Boolean> eqo) {
+        var alphabet = experiment.alphabet().toAlphabet();
+        var l = LearnerFactory.<String>getDFALearner(learner).constructLearner(alphabet, mqo);
+        return new Experiment<>(l, eqo, alphabet);
+    }
+
+    @Override
+    protected boolean checkEquivalence(DFA<?, String> hypothesis, Alphabet<String> inputs) {
+        return Automata.testEquivalence(hypothesis, DATA.model, inputs);
+    }
+
+    private static final class EQO extends AbstractAccEQO<DFA<?, String>, DFASpecification> {
+
+        private EQO(LearnerEndpointDFA endpoint, RegularExperimentOutput experiment) {
+            super(endpoint, experiment.id());
+        }
+
+        @Override
+        protected DFASpecification toSpec(DFA<?, String> hypothesis, Collection<? extends String> inputs) {
+            return DFASpecification.fromDFA(hypothesis, inputs);
+        }
+    }
+
+}

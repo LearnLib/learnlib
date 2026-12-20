@@ -1,0 +1,1 @@
+{"inputs":{"internalSymbols":["a","b"],"callSymbols":["S"],"returnSymbol":"R"},"initialCall":"S","procedures":{"S":{"initial":"0","accepting":["1"],"transitions":[{"src":"0","in":"a","tgt":"1"},{"src":"0","in":"b","tgt":"1"},{"src":"0","in":"S","tgt":"0"},{"src":"1","in":"a","tgt":"0"},{"src":"1","in":"b","tgt":"0"},{"src":"1","in":"S","tgt":"0"}]}}}

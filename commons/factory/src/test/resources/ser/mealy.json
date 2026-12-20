@@ -1,0 +1,1 @@
+{"inputs":{"symbols":["a","b"]},"structure":{"initial":"0","transitions":[{"src":"0","in":"a","out":"97","tgt":"0"},{"src":"0","in":"b","out":"98","tgt":"0"}]}}

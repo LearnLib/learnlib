@@ -19,6 +19,11 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 
+import de.learnlib.factory.option.EQOParams;
+import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.factory.option.Type;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -57,7 +62,7 @@ public class Options {
     public List<String> additionalArgs;
 
     @Option(names = {"-f", "--format"}, defaultValue = "DOT", descriptionKey = "option.format")
-    public Output format;
+    public Format format;
 
     @Option(names = {"-o", "--output"}, paramLabel = "<path>", descriptionKey = "option.output")
     public Path output;

@@ -1,0 +1,380 @@
+{
+  "inputs" : {
+    "internalSymbols" : [ "a", "b", "c" ],
+    "callSymbols" : [ "F", "G" ],
+    "returnSymbol" : "R"
+  },
+  "initialCall" : "F",
+  "initialOutput" : "+",
+  "errorOutput" : "error",
+  "procedures" : {
+    "F" : {
+      "initial" : "0",
+      "transitions" : [ {
+        "src" : "0",
+        "in" : "a",
+        "out" : "x",
+        "tgt" : "1"
+      }, {
+        "src" : "0",
+        "in" : "b",
+        "out" : "y",
+        "tgt" : "6"
+      }, {
+        "src" : "0",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "0",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "0",
+        "in" : "G",
+        "out" : "+",
+        "tgt" : "3"
+      }, {
+        "src" : "0",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "2"
+      }, {
+        "src" : "1",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "1",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "1",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "1",
+        "in" : "F",
+        "out" : "+",
+        "tgt" : "4"
+      }, {
+        "src" : "1",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "1",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "2",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "3",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "2"
+      }, {
+        "src" : "4",
+        "in" : "a",
+        "out" : "x",
+        "tgt" : "3"
+      }, {
+        "src" : "4",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "4",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "4",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "4",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "4",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "5",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "5",
+        "in" : "b",
+        "out" : "y",
+        "tgt" : "3"
+      }, {
+        "src" : "5",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "5",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "5",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "5",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "6",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "6",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "6",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "6",
+        "in" : "F",
+        "out" : "+",
+        "tgt" : "5"
+      }, {
+        "src" : "6",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "2"
+      }, {
+        "src" : "6",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "2"
+      } ]
+    },
+    "G" : {
+      "initial" : "0",
+      "transitions" : [ {
+        "src" : "0",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "0",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "0",
+        "in" : "c",
+        "out" : "z",
+        "tgt" : "2"
+      }, {
+        "src" : "0",
+        "in" : "F",
+        "out" : "+",
+        "tgt" : "3"
+      }, {
+        "src" : "0",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "0",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "1",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "2",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "2",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "2",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "2",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "2",
+        "in" : "G",
+        "out" : "+",
+        "tgt" : "4"
+      }, {
+        "src" : "2",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "c",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "3",
+        "in" : "R",
+        "out" : "+",
+        "tgt" : "1"
+      }, {
+        "src" : "4",
+        "in" : "a",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "4",
+        "in" : "b",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "4",
+        "in" : "c",
+        "out" : "z",
+        "tgt" : "3"
+      }, {
+        "src" : "4",
+        "in" : "F",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "4",
+        "in" : "G",
+        "out" : "error",
+        "tgt" : "1"
+      }, {
+        "src" : "4",
+        "in" : "R",
+        "out" : "error",
+        "tgt" : "1"
+      } ]
+    }
+  }
+}

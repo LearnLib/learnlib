@@ -60,6 +60,12 @@ limitations under the License.
                             <exclude>**/RivestSchapire*Builder.class</exclude>
                             <exclude>**/TTTLearner*Builder.class</exclude>
 
+                            <!-- generated JSON adapters -->
+                            <exclude>de/jsonb/GeneratedJsonComponent.class</exclude>
+                            <exclude>de/learnlib/benchmarking/**/*JsonAdapter.class</exclude>
+                            <exclude>de/learnlib/benchmarking/BenchmarkingModule.class</exclude>
+                            <exclude>de/learnlib/benchmarking/**/*$DI*.class</exclude>
+
                             <!-- generated builders for reuse trees/oracles -->
                             <exclude>de/learnlib/filter/reuse/**/Reuse*Builder.class</exclude>
                             <exclude>de/learnlib/oracle/equivalence/KWay*Builder.class</exclude>

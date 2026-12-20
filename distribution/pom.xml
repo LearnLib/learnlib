@@ -146,6 +146,11 @@ limitations under the License.
 
         <dependency>
             <groupId>de.learnlib</groupId>
+            <artifactId>learnlib-factory</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>de.learnlib</groupId>
             <artifactId>learnlib-settings</artifactId>
         </dependency>
 
@@ -270,16 +275,23 @@ limitations under the License.
                 </plugins>
             </build>
             <dependencies>
-                <!-- when checking coverage, make sure we run the example and cli tests before report aggregation -->
+                <!-- when checking coverage, make sure we run the benchmark, cli, and example tests before report aggregation -->
+                <!-- benchmarking is only available on JDK25 -->
+                <!--dependency>
+                    <groupId>de.learnlib</groupId>
+                    <artifactId>learnlib-benchmarking</artifactId>
+                    <version>${project.version}</version>
+                    <scope>test</scope>
+                </dependency-->
                 <dependency>
                     <groupId>de.learnlib</groupId>
-                    <artifactId>learnlib-examples</artifactId>
+                    <artifactId>learnlib-cli</artifactId>
                     <version>${project.version}</version>
                     <scope>test</scope>
                 </dependency>
                 <dependency>
                     <groupId>de.learnlib</groupId>
-                    <artifactId>learnlib-cli</artifactId>
+                    <artifactId>learnlib-examples</artifactId>
                     <version>${project.version}</version>
                     <scope>test</scope>
                 </dependency>
@@ -417,6 +429,13 @@ limitations under the License.
                 <dependency>
                     <groupId>de.learnlib</groupId>
                     <artifactId>learnlib-datastructures</artifactId>
+                    <version>${project.version}</version>
+                    <classifier>sources</classifier>
+                </dependency>
+
+                <dependency>
+                    <groupId>de.learnlib</groupId>
+                    <artifactId>learnlib-factory</artifactId>
                     <version>${project.version}</version>
                     <classifier>sources</classifier>
                 </dependency>
@@ -600,6 +619,11 @@ limitations under the License.
                                     <groupId>de.learnlib.tooling</groupId>
                                     <artifactId>annotations</artifactId>
                                     <version>${build-tools.version}</version>
+                                </additionalDependency>
+                                <additionalDependency>
+                                    <groupId>info.picocli</groupId>
+                                    <artifactId>picocli</artifactId>
+                                    <version>${picocli.version}</version>
                                 </additionalDependency>
                                 <additionalDependency>
                                     <groupId>org.kohsuke.metainf-services</groupId>

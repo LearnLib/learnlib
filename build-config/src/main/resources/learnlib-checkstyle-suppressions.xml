@@ -20,7 +20,11 @@ limitations under the License.
 
 <suppressions>
     <suppress checks="AbstractClassName" files="Query.java|Lasso.java"/>
+    <!-- PMD checks for exhaustiveness and SpotBugs for missing branches -->
+    <suppress checks="MissingSwitchDefault" files="."/>
+
+    <!-- ignore generated sources -->
     <suppress checks="." files="target/*"/>
 
-    <suppress checks="MagicNumber" files="src/test/*"/>
+    <suppress checks="MagicNumber" files="src/test/*|EQOParams.java"/>
 </suppressions>

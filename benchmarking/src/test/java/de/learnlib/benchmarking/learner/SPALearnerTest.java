@@ -1,0 +1,162 @@
+/* Copyright (C) 2013-2026 TU Dortmund University
+ * This file is part of LearnLib <https://learnlib.de>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.learnlib.benchmarking.learner;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+
+import de.learnlib.benchmarking.ServerLifecycleListener;
+import de.learnlib.benchmarking.Util;
+import de.learnlib.benchmarking.api.LearnerEndpointDFA;
+import de.learnlib.benchmarking.api.LearnerEndpointSPA;
+import de.learnlib.benchmarking.api.RunnerEndpoint;
+import de.learnlib.benchmarking.dto.EQOConfig;
+import de.learnlib.benchmarking.dto.experiment.input.LearnerExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.input.RunnerExperimentInput;
+import de.learnlib.benchmarking.dto.experiment.output.ProceduralExperimentOutput;
+import de.learnlib.benchmarking.util.service.ModelServiceSPA;
+import de.learnlib.factory.LearnerFactory;
+import de.learnlib.factory.option.EQOParams;
+import de.learnlib.factory.option.EQOracle;
+import de.learnlib.factory.option.Format;
+import de.learnlib.factory.option.Learner;
+import de.learnlib.factory.option.Type;
+import de.learnlib.oracle.EquivalenceOracle;
+import de.learnlib.oracle.MembershipOracle;
+import de.learnlib.util.Experiment;
+import net.automatalib.alphabet.ProceduralInputAlphabet;
+import net.automatalib.automaton.procedural.SPA;
+import net.automatalib.serialization.InputModelData;
+import net.automatalib.serialization.json.model.SPASpecification;
+import net.automatalib.serialization.json.model.input.ProceduralInputs;
+import net.automatalib.util.automaton.procedural.SPAs;
+
+public class SPALearnerTest
+        extends AbstractLearnerTest<SPA<?, String>, Boolean, SPASpecification, ProceduralInputAlphabet<String>, ProceduralExperimentOutput> {
+
+    public static final String MODEL = "spa/palindrome.json";
+    public static final Format FORMAT = Format.JSON;
+    public static final InputModelData<String, ? extends SPA<?, String>> DATA;
+
+    static {
+        try {
+            DATA = ModelServiceSPA.readSPA(MODEL, FORMAT);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public SPALearnerTest() {
+        super(MODEL, FORMAT, (ProceduralInputAlphabet<String>) DATA.alphabet);
+    }
+
+    @Override
+    protected LearnerEndpointSPA getLearnerEndpoint() {
+        return ServerLifecycleListener.provide(LearnerEndpointSPA.class);
+    }
+
+    @Override
+    protected ProceduralExperimentOutput createExperimentWithWrongType(EQOConfig config) throws IOException {
+        var endpoint = ServerLifecycleListener.provide(LearnerEndpointDFA.class);
+        var experiment = endpoint.createExperiment(new LearnerExperimentInput(DFALearnerTest.MODEL,
+                                                                              DFALearnerTest.FORMAT,
+                                                                              config));
+        return new ProceduralExperimentOutput(experiment.id(),
+                                              new ProceduralInputs(experiment.alphabet().symbols().subList(0, 1),
+                                                                   experiment.alphabet().symbols().subList(1, 2),
+                                                                   "R"));
+    }
+
+    @Override
+    protected ProceduralExperimentOutput createExperimentWithWrongKind(EQOConfig config) throws IOException {
+        var endpoint = ServerLifecycleListener.provide(RunnerEndpoint.class);
+        var experiment =
+                endpoint.createExperiment(new RunnerExperimentInput(Type.SPA, MODEL, FORMAT, Learner.TTT, config));
+        return new ProceduralExperimentOutput(experiment,
+                                              new ProceduralInputs((ProceduralInputAlphabet<String>) DATA.alphabet));
+    }
+
+    @Override
+    protected boolean isValidLearner(Learner learner) {
+        return Util.isValidSPALearner(learner);
+    }
+
+    @Override
+    protected boolean isValidOracle(EQOracle oracle) {
+        return Util.isValidSPAOracle(oracle);
+    }
+
+    @Override
+    protected SPASpecification getPayload(String model) {
+        return SPASpecification.fromSPA(DATA.model, DATA.alphabet);
+    }
+
+    @Override
+    protected CountingMQO<String, Boolean> buildMQO(ProceduralExperimentOutput experiment) {
+        return new AccMQO(getLearnerEndpoint(), experiment.id());
+    }
+
+    @Override
+    protected CountingEQO<SPA<?, String>, String, Boolean> buildEQO(ProceduralExperimentOutput experiment) {
+        return new EQO(getLearnerEndpoint(), experiment);
+    }
+
+    @Override
+    protected Experiment<SPA<?, String>, String, ?> buildExperiment(ProceduralExperimentOutput experiment,
+                                                                    Learner learner,
+                                                                    MembershipOracle<String, Boolean> mqo,
+                                                                    EquivalenceOracle<SPA<?, String>, String, Boolean> eqo) {
+        var alphabet = experiment.alphabet().toAlphabet();
+        var l = LearnerFactory.<String>getSPALearner(learner).constructLearner(alphabet, mqo);
+        return new Experiment<>(l, eqo, alphabet);
+    }
+
+    @Override
+    protected boolean checkEquivalence(SPA<?, String> hypothesis, ProceduralInputAlphabet<String> inputs) {
+        return SPAs.testEquivalence(DATA.model, hypothesis, inputs);
+    }
+
+    @Override
+    protected EQOConfig buildLearningConfig() {
+        var eqos = Collections.singletonList(EQOracle.SAMPLE);
+        var eqoParams = new EQOParams();
+        eqoParams.samples.samples = Arrays.asList("F a F G c R R a R",
+                                                  "F b a R",
+                                                  "F b F R b R",
+                                                  "F G c R F R b R",
+                                                  "F G a c R R",
+                                                  "F G c G c R F R R R",
+                                                  "F G F R G c R c R R");
+        eqoParams.samples.split = " ";
+
+        return new EQOConfig(eqos, eqoParams);
+    }
+
+    private static final class EQO extends AbstractAccEQO<SPA<?, String>, SPASpecification> {
+
+        private EQO(LearnerEndpointSPA endpoint, ProceduralExperimentOutput experiment) {
+            super(endpoint, experiment.id());
+        }
+
+        @Override
+        protected SPASpecification toSpec(SPA<?, String> hypothesis, Collection<? extends String> inputs) {
+            return SPASpecification.fromSPA(hypothesis, inputs);
+        }
+    }
+
+}
