@@ -42,6 +42,7 @@ limitations under the License.
         <learnlib.binary.path>
             ${project.build.directory}/maven-jpackage/${project.artifactId}/bin/${project.artifactId}
         </learnlib.binary.path>
+        <jpackage.appVersion>${project.version}</jpackage.appVersion>
     </properties>
 
     <dependencies>
@@ -478,6 +479,9 @@ limitations under the License.
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
+                        <configuration>
+                            <appVersion>${jpackage.appVersion}</appVersion>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>jpackage-build</id>
@@ -676,6 +680,22 @@ limitations under the License.
                 <learnlib.binary.path>
                     ${project.build.directory}/maven-jpackage/${project.artifactId}/bin/${project.artifactId}.exe
                 </learnlib.binary.path>
+                <!-- set a dummy version because we cannot use the -SNAPSHOT suffix -->
+                <!-- since we only build the artifact for integration testing, we don't need a real version -->
+                <jpackage.appVersion>1.0.0</jpackage.appVersion>
+            </properties>
+        </profile>
+        <profile>
+            <id>macos</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                </os>
+            </activation>
+            <properties>
+                <!-- set a dummy version because we cannot use the -SNAPSHOT suffix -->
+                <!-- since we only build the artifact for integration testing, we don't need a real version -->
+                <jpackage.appVersion>1.0.0</jpackage.appVersion>
             </properties>
         </profile>
     </profiles>
