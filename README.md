@@ -44,7 +44,7 @@ Contributions -- whether it is in the form of new features, improved documentati
 
 * **Maven Project Site:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
 * **API Documentation:** [latest release](https://learnlib.github.io/learnlib/maven-site/latest/apidocs/) | [older versions](https://learnlib.github.io/learnlib/maven-site/)
-* **learnlib-benchmarking:** [README](./benchmarking/README.md)
+* **learnlib-benchmarking:** [Overview](https://github.com/LearnLib/learnlib/pkgs/container/learnlib-benchmarking) | [README](./benchmarking/README.md)
 
 
 ## Build Instructions
