@@ -276,12 +276,13 @@ limitations under the License.
             </build>
             <dependencies>
                 <!-- when checking coverage, make sure we run the benchmark, cli, and example tests before report aggregation -->
-                <dependency>
+                <!-- benchmarking is only available on JDK25 -->
+                <!--dependency>
                     <groupId>de.learnlib</groupId>
                     <artifactId>learnlib-benchmarking</artifactId>
                     <version>${project.version}</version>
                     <scope>test</scope>
-                </dependency>
+                </dependency-->
                 <dependency>
                     <groupId>de.learnlib</groupId>
                     <artifactId>learnlib-cli</artifactId>
