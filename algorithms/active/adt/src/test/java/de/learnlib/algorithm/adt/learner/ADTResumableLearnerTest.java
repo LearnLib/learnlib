@@ -25,11 +25,12 @@ import de.learnlib.testsupport.AbstractResumableLearnerTest;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.automaton.transducer.MealyMachine;
+import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.random.RandomAutomata;
 import net.automatalib.word.Word;
 
 public class ADTResumableLearnerTest
-        extends AbstractResumableLearnerTest<ADTLearner<Integer, Character>, MealyMachine<?, Integer, ?, Character>, AdaptiveMembershipOracle<Integer, Character>, Integer, Word<Character>, ADTLearnerState<ADTState<Integer, Character>, Integer, Character>> {
+        extends AbstractResumableLearnerTest<ADTLearner<Integer, Character>, MealyMachine<?, Integer, ?, Character>, Alphabet<Integer>, AdaptiveMembershipOracle<Integer, Character>, Integer, Word<Character>, ADTLearnerState<ADTState<Integer, Character>, Integer, Character>> {
 
     @Override
     protected Alphabet<Integer> getInitialAlphabet() {
@@ -39,6 +40,13 @@ public class ADTResumableLearnerTest
     @Override
     protected MealyMachine<?, Integer, ?, Character> getTarget(Alphabet<Integer> alphabet) {
         return RandomAutomata.randomMealy(new Random(42), 15, alphabet, Alphabets.characters('a', 'f'));
+    }
+
+    @Override
+    protected Word<Integer> findSeparatingWord(MealyMachine<?, Integer, ?, Character> target,
+                                               MealyMachine<?, Integer, ?, Character> hyp,
+                                               Alphabet<Integer> alphabet) {
+        return Automata.findSeparatingWord(target, hyp, alphabet);
     }
 
     @Override

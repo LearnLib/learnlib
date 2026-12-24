@@ -24,11 +24,12 @@ import de.learnlib.oracle.membership.MooreSimulatorOracle;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.automaton.transducer.MooreMachine;
+import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.random.RandomAutomata;
 import net.automatalib.word.Word;
 
 public abstract class AbstractResumableLearnerMooreTest<L extends Resumable<T> & LearningAlgorithm<MooreMachine<?, Character, ?, Character>, Character, Word<Character>>, T>
-        extends AbstractResumableLearnerTest<L, MooreMachine<?, Character, ?, Character>, MooreMembershipOracle<Character, Character>, Character, Word<Character>, T> {
+        extends AbstractResumableLearnerTest<L, MooreMachine<?, Character, ?, Character>, Alphabet<Character>, MooreMembershipOracle<Character, Character>, Character, Word<Character>, T> {
 
     private static final int AUTOMATON_SIZE = 20;
 
@@ -48,5 +49,12 @@ public abstract class AbstractResumableLearnerMooreTest<L extends Resumable<T> &
     @Override
     protected MooreMembershipOracle<Character, Character> getOracle(MooreMachine<?, Character, ?, Character> target) {
         return new MooreSimulatorOracle<>(target);
+    }
+
+    @Override
+    protected Word<Character> findSeparatingWord(MooreMachine<?, Character, ?, Character> target,
+                                                 MooreMachine<?, Character, ?, Character> hyp,
+                                                 Alphabet<Character> alphabet) {
+        return Automata.findSeparatingWord(target, hyp, alphabet);
     }
 }

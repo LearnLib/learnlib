@@ -24,11 +24,12 @@ import de.learnlib.oracle.membership.MealySimulatorOracle;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.automaton.transducer.MealyMachine;
+import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.random.RandomAutomata;
 import net.automatalib.word.Word;
 
 public abstract class AbstractResumableLearnerMealyTest<L extends Resumable<T> & LearningAlgorithm<MealyMachine<?, Character, ?, Character>, Character, Word<Character>>, T>
-        extends AbstractResumableLearnerTest<L, MealyMachine<?, Character, ?, Character>, MealyMembershipOracle<Character, Character>, Character, Word<Character>, T> {
+        extends AbstractResumableLearnerTest<L, MealyMachine<?, Character, ?, Character>, Alphabet<Character>, MealyMembershipOracle<Character, Character>, Character, Word<Character>, T> {
 
     private static final int AUTOMATON_SIZE = 20;
 
@@ -48,5 +49,12 @@ public abstract class AbstractResumableLearnerMealyTest<L extends Resumable<T> &
     @Override
     protected MealyMembershipOracle<Character, Character> getOracle(MealyMachine<?, Character, ?, Character> target) {
         return new MealySimulatorOracle<>(target);
+    }
+
+    @Override
+    protected Word<Character> findSeparatingWord(MealyMachine<?, Character, ?, Character> target,
+                                                 MealyMachine<?, Character, ?, Character> hyp,
+                                                 Alphabet<Character> alphabet) {
+        return Automata.findSeparatingWord(target, hyp, alphabet);
     }
 }

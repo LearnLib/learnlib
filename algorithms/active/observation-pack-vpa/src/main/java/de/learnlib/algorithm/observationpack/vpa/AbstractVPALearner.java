@@ -21,6 +21,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import de.learnlib.LearnerStateTracker;
+import de.learnlib.Resumable;
 import de.learnlib.acex.AcexAnalyzer;
 import de.learnlib.acex.AcexAnalyzers;
 import de.learnlib.algorithm.LearningAlgorithm;
@@ -42,15 +43,15 @@ import net.automatalib.common.smartcollection.UnorderedCollection;
 import net.automatalib.word.Word;
 
 public abstract class AbstractVPALearner<I>
-        implements LearningAlgorithm<OneSEVPA<?, I>, I, Boolean>, LearnerStateTracker {
+        implements LearningAlgorithm<OneSEVPA<?, I>, I, Boolean>, Resumable<OPLearnerState<I>>, LearnerStateTracker {
 
     protected final VPAlphabet<I> alphabet;
 
     protected final MembershipOracle<I, Boolean> oracle;
 
-    protected final DTree<I> dtree;
+    protected DTree<I> dtree;
 
-    protected final OneSEVPAHypothesis<I> hypothesis;
+    protected OneSEVPAHypothesis<I> hypothesis;
 
     protected final TransList<I> openTransitions = new TransList<>();
 
@@ -270,6 +271,18 @@ public abstract class AbstractVPALearner<I>
 
     protected HypLoc<I> createLocation(AbstractHypTrans<I> trans) {
         return hypothesis.createLocation(false, trans);
+    }
+
+    @Override
+    public void resume(OPLearnerState<I> state) {
+        this.hypothesis = state.getHypothesis();
+        this.dtree = state.getDiscriminationTree();
+        this.dtree.setOracle(oracle);
+    }
+
+    @Override
+    public OPLearnerState<I> suspend() {
+        return new OPLearnerState<>(this.hypothesis, this.dtree);
     }
 
     public static final class BuilderDefaults {

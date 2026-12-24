@@ -121,6 +121,7 @@ public class TTTLearnerVPA<I> extends OPLearnerVPA<I> {
 
     @Override
     protected boolean refineHypothesisSingle(DefaultQuery<I, Boolean> ceQuery) {
+        assert blockList.isEmpty(); // assert that we don't need to store this data structure during suspending
         Word<I> ceWord = ceQuery.getInput();
 
         Boolean out = computeHypothesisOutput(ceWord);

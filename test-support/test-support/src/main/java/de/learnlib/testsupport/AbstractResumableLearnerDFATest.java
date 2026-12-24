@@ -24,10 +24,12 @@ import de.learnlib.oracle.membership.DFASimulatorOracle;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.automaton.fsa.DFA;
+import net.automatalib.util.automaton.Automata;
 import net.automatalib.util.automaton.random.RandomAutomata;
+import net.automatalib.word.Word;
 
 public abstract class AbstractResumableLearnerDFATest<L extends Resumable<T> & LearningAlgorithm<DFA<?, Character>, Character, Boolean>, T>
-        extends AbstractResumableLearnerTest<L, DFA<?, Character>, DFAMembershipOracle<Character>, Character, Boolean, T> {
+        extends AbstractResumableLearnerTest<L, DFA<?, Character>, Alphabet<Character>, DFAMembershipOracle<Character>, Character, Boolean, T> {
 
     private static final int AUTOMATON_SIZE = 50;
 
@@ -44,5 +46,12 @@ public abstract class AbstractResumableLearnerDFATest<L extends Resumable<T> & L
     @Override
     protected DFAMembershipOracle<Character> getOracle(DFA<?, Character> target) {
         return new DFASimulatorOracle<>(target);
+    }
+
+    @Override
+    protected Word<Character> findSeparatingWord(DFA<?, Character> target,
+                                                 DFA<?, Character> hyp,
+                                                 Alphabet<Character> alphabet) {
+        return Automata.findSeparatingWord(target, hyp, alphabet);
     }
 }

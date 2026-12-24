@@ -19,9 +19,7 @@ import de.learnlib.Resumable;
 import de.learnlib.algorithm.LearningAlgorithm;
 import de.learnlib.query.DefaultQuery;
 import net.automatalib.alphabet.Alphabet;
-import net.automatalib.automaton.UniversalDeterministicAutomaton.RegularAutomaton;
 import net.automatalib.automaton.concept.Output;
-import net.automatalib.util.automaton.Automata;
 import net.automatalib.word.Word;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -34,6 +32,8 @@ import org.testng.annotations.Test;
  *         learner type
  * @param <M>
  *         hypothesis type
+ * @param <A>
+ *         alphabet type
  * @param <OR>
  *         membership oracle type
  * @param <I>
@@ -43,7 +43,7 @@ import org.testng.annotations.Test;
  * @param <T>
  *         state type
  */
-public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & LearningAlgorithm<M, I, D>, M extends RegularAutomaton<?, I, ?, ?, ?> & Output<I, D>, OR, I, D, T> {
+public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & LearningAlgorithm<M, I, D>, M extends Output<I, D>, A extends Alphabet<I>, OR, I, D, T> {
 
     protected static final int RANDOM_SEED = 42;
 
@@ -51,7 +51,7 @@ public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & Lear
 
     private L learner;
 
-    private Alphabet<I> inputAlphabet;
+    private A inputAlphabet;
 
     private int rounds;
 
@@ -67,15 +67,17 @@ public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & Lear
         this.rounds = getRounds();
     }
 
-    protected abstract Alphabet<I> getInitialAlphabet();
+    protected abstract A getInitialAlphabet();
 
-    protected abstract M getTarget(Alphabet<I> alphabet);
+    protected abstract M getTarget(A alphabet);
 
     protected abstract OR getOracle(M target);
 
-    protected abstract L getLearner(OR oracle, Alphabet<I> alphabet);
+    protected abstract L getLearner(OR oracle, A alphabet);
 
     protected abstract int getRounds();
+
+    protected abstract Word<I> findSeparatingWord(M target, M hyp, A alphabet);
 
     @Test
     public void testSuspendAndResumeLearner() {
@@ -86,7 +88,7 @@ public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & Lear
 
         while (true) {
             final M hyp = learner.getHypothesisModel();
-            final Word<I> ce = Automata.findSeparatingWord(target, hyp, inputAlphabet);
+            final Word<I> ce = findSeparatingWord(target, hyp, inputAlphabet);
             if (ce == null) {
                 break;
             }
@@ -110,7 +112,7 @@ public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & Lear
 
         while (true) {
             final M hyp = learner2.getHypothesisModel();
-            final Word<I> ce = Automata.findSeparatingWord(target, hyp, inputAlphabet);
+            final Word<I> ce = findSeparatingWord(target, hyp, inputAlphabet);
             if (ce == null) {
                 break;
             }
@@ -118,10 +120,9 @@ public abstract class AbstractResumableLearnerTest<L extends Resumable<T> & Lear
             roundsPost++;
         }
 
-        final boolean modelsAreEquivalent =
-                Automata.testEquivalence(learner.getHypothesisModel(), learner2.getHypothesisModel(), inputAlphabet);
-
-        Assert.assertTrue(modelsAreEquivalent);
+        Assert.assertNull(findSeparatingWord(learner.getHypothesisModel(),
+                                             learner2.getHypothesisModel(),
+                                             inputAlphabet));
         Assert.assertEquals(roundsPre - roundsPost, rounds);
     }
 }

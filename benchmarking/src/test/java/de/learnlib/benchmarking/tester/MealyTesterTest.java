@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.tester;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
@@ -91,17 +92,22 @@ public class MealyTesterTest extends AbstractTesterTest<MealySpecification, Tran
     }
 
     @Override
-    protected List<String> getCounterexample() {
-        return Arrays.asList("5ct?", "10ct?", "button?");
+    protected List<List<String>> getCounterexamples() {
+        return Collections.singletonList(Arrays.asList("5ct?", "10ct?", "button?"));
     }
 
     @Override
     protected boolean testCounterexampleInput(TransducerCounterexampleOutput counterexample) {
-        return counterexample.input().equals(getCounterexample());
+        return getCounterexamples().contains(counterexample.input());
     }
 
     @Override
     protected boolean testCounterexampleOutput(TransducerCounterexampleOutput counterexample) {
         return counterexample.output().equals(Arrays.asList("-", "5ct!", "coffee!"));
+    }
+
+    @Override
+    protected boolean testEquality(MealySpecification hyp, MealySpecification expected) {
+        return hyp.equals(expected);
     }
 }

@@ -30,6 +30,7 @@
                 LearnerEndpointVPA.class,
                 TesterEndpointDFA.class,
                 TesterEndpointMealy.class,
+                TesterEndpointVPA.class,
                 RunnerEndpoint.class,
                 StatisticsEndpoint.class})
 package de.learnlib.benchmarking;
@@ -53,4 +54,5 @@ import de.learnlib.benchmarking.api.RunnerEndpoint;
 import de.learnlib.benchmarking.api.StatisticsEndpoint;
 import de.learnlib.benchmarking.api.TesterEndpointDFA;
 import de.learnlib.benchmarking.api.TesterEndpointMealy;
+import de.learnlib.benchmarking.api.TesterEndpointVPA;
 import io.avaje.http.api.Client;

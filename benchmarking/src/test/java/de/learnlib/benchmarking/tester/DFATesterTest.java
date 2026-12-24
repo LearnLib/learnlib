@@ -17,6 +17,7 @@ package de.learnlib.benchmarking.tester;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import de.learnlib.benchmarking.ServerLifecycleListener;
@@ -91,17 +92,22 @@ public class DFATesterTest extends AbstractTesterTest<DFASpecification, Acceptor
     }
 
     @Override
-    protected List<String> getCounterexample() {
-        return Arrays.asList("0", "1", "0", "1");
+    protected List<List<String>> getCounterexamples() {
+        return Collections.singletonList(Arrays.asList("0", "1", "0", "1"));
     }
 
     @Override
     protected boolean testCounterexampleInput(AcceptorCounterexampleOutput counterexample) {
-        return counterexample.input().equals(getCounterexample());
+        return getCounterexamples().contains(counterexample.input());
     }
 
     @Override
     protected boolean testCounterexampleOutput(AcceptorCounterexampleOutput counterexample) {
         return counterexample.output();
+    }
+
+    @Override
+    protected boolean testEquality(DFASpecification hyp, DFASpecification expected) {
+        return hyp.equals(expected);
     }
 }

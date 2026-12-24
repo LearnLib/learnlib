@@ -1,0 +1,110 @@
+{
+  "inputs": {
+    "internalSymbols": [
+      "a",
+      "b",
+      "c"
+    ],
+    "callSymbols": [
+      "F",
+      "G"
+    ],
+    "returnSymbols": [
+      "R"
+    ]
+  },
+  "initial": "0",
+  "accepting": [
+    "1"
+  ],
+  "internalTransitions": [
+    {
+      "src": "0",
+      "in": "a",
+      "tgt": "0"
+    },
+    {
+      "src": "0",
+      "in": "b",
+      "tgt": "0"
+    },
+    {
+      "src": "0",
+      "in": "c",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "a",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "b",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "c",
+      "tgt": "0"
+    }
+  ],
+  "returnTransitions": [
+    {
+      "src": "0",
+      "in": "R",
+      "callLoc": "0",
+      "callSym": "F",
+      "tgt": "1"
+    },
+    {
+      "src": "0",
+      "in": "R",
+      "callLoc": "1",
+      "callSym": "F",
+      "tgt": "0"
+    },
+    {
+      "src": "0",
+      "in": "R",
+      "callLoc": "0",
+      "callSym": "G",
+      "tgt": "0"
+    },
+    {
+      "src": "0",
+      "in": "R",
+      "callLoc": "1",
+      "callSym": "G",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "R",
+      "callLoc": "0",
+      "callSym": "F",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "R",
+      "callLoc": "1",
+      "callSym": "F",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "R",
+      "callLoc": "0",
+      "callSym": "G",
+      "tgt": "0"
+    },
+    {
+      "src": "1",
+      "in": "R",
+      "callLoc": "1",
+      "callSym": "G",
+      "tgt": "0"
+    }
+  ]
+}

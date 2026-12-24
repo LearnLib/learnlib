@@ -98,11 +98,13 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
 
     protected abstract List<List<String>> getNonCounterexamples();
 
-    protected abstract List<String> getCounterexample();
+    protected abstract List<List<String>> getCounterexamples();
 
     protected abstract boolean testCounterexampleInput(CEOUT counterexample);
 
     protected abstract boolean testCounterexampleOutput(CEOUT counterexample);
+
+    protected abstract boolean testEquality(SPEC hyp, SPEC expected);
 
     @Test
     public void testCreateExperiment() throws IOException {
@@ -148,7 +150,7 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         final var hypothesis = hypothesisEndpoint.getHypothesis(experiment.id());
 
         Assert.assertNotNull(hypothesis);
-        Assert.assertEquals(hypothesis, getInitialHypothesis());
+        Assert.assertTrue(testEquality(hypothesis, getInitialHypothesis()));
 
         final var statistics = statisticsEndpoint.getStatistics(experiment.id());
 
@@ -193,30 +195,34 @@ public abstract class AbstractTesterTest<SPEC, CEOUT> {
         Assert.assertEquals(statistics.numberOfTesterSymbols(), newNumberOfTesterSymbols);
         Assert.assertEquals(statistics.numberOfCounterexamples(), 0);
 
-        final var inputs = getCounterexample();
-        counterexample = testerEndpointModel.checkForCounterexamples(experiment.id(),
-                                                                     Arrays.asList(nonCEs.get(0),
-                                                                                   inputs,
-                                                                                   nonCEs.get(1)));
+        final var ces = getCounterexamples();
+        final var nonCE1 = nonCEs.getFirst();
+        final var nonCE2 = nonCEs.getLast();
+        for (List<String> ce : ces) {
+            counterexample =
+                    testerEndpointModel.checkForCounterexamples(experiment.id(), Arrays.asList(nonCE1, ce, nonCE2));
 
-        Assert.assertNotNull(counterexample);
-        Assert.assertTrue(testCounterexampleInput(counterexample));
-        Assert.assertTrue(testCounterexampleOutput(counterexample));
+            Assert.assertNotNull(counterexample, ce.toString());
+            Assert.assertTrue(testCounterexampleInput(counterexample), counterexample.toString());
+            Assert.assertTrue(testCounterexampleOutput(counterexample), counterexample.toString());
+
+            newNumberOfTesterQueries += 2;
+            newNumberOfTesterSymbols += nonCE1.size() + ce.size();
+        }
 
         // query hyp here, so that refinement has finished and stats have been committed.
         final var hypothesis = hypothesisEndpoint.getHypothesis(experiment.id());
 
         Assert.assertNotNull(hypothesis);
-        Assert.assertEquals(hypothesis, getFinalHypothesis());
+        Assert.assertTrue(testEquality(hypothesis, getFinalHypothesis()));
 
         statistics = statisticsEndpoint.getStatistics(experiment.id());
 
         Assert.assertTrue(statistics.numberOfLearnerQueries() > oldLearnerQueries);
         Assert.assertTrue(statistics.numberOfLearnerSymbols() > oldLearnerSymbols);
-        Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries + 2);
-        Assert.assertEquals(statistics.numberOfTesterSymbols(),
-                            newNumberOfTesterSymbols + nonCEs.getFirst().size() + inputs.size());
-        Assert.assertEquals(statistics.numberOfCounterexamples(), 1);
+        Assert.assertEquals(statistics.numberOfTesterQueries(), newNumberOfTesterQueries);
+        Assert.assertEquals(statistics.numberOfTesterSymbols(), newNumberOfTesterSymbols);
+        Assert.assertEquals(statistics.numberOfCounterexamples(), ces.size());
     }
 
     @Test(dependsOnMethods = "testPostQueries")
